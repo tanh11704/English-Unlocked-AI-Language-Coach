@@ -4,6 +4,8 @@ spring-boot = "4.2.0"
 spring-modulith = "2.0.8"
 archunit = "1.5.1"
 ktlint-gradle = "15.0.1"
+# ktlint engine; keep equal to ktlint in mise.toml (checked by .claude/hooks/test_workflow.py)
+ktlint = "1.5.0"
 detekt = "1.23.8"
 mockk = "1.14.13"
 springmockk = "5.0.1"

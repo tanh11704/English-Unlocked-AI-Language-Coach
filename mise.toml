@@ -3,3 +3,5 @@ java = "temurin-21"
 node = "22"
 pnpm = "10"
 gradle = "8.14"
+# Keep equal to versions.ktlint in gradle/libs.versions.toml
+ktlint = "1.5.0"

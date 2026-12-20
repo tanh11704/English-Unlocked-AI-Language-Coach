@@ -1,19 +1,14 @@
-# Module `identity`
+# Identity · module mẫu
 
-Đây là module mẫu: module mới sao chép cấu trúc này (`domain`, `application`, `infrastructure`, `presentation`, `api`).
+Identity quản lý tài khoản. Module khác chỉ dùng `IdentityQueries.userExists(UUID)`. Không trả UserAccount ra khỏi biên module.
 
-## Trách nhiệm
-Quản lý tài khoản người dùng (`UserAccount`), đăng ký bằng email và truy vấn thông tin người dùng.
+Đọc theo luồng trong [package identity](src/main/kotlin/com/englishunlocked/identity) như sau.
 
-## Use cases (port in)
-- `RegisterUserUseCase` (`RegisterUserService`): đăng ký user mới theo email và `displayName`.
-- `GetUserUseCase` (`GetUserService`): lấy thông tin user theo `UserId`.
+1. presentation/UserController chuyển request vào port in RegisterUserUseCase hoặc GetUserUseCase.
+2. application/RegisterUserService mở transaction, tạo Email, kiểm tra trùng, gọi UserAccount.register với thời gian từ Clock rồi lưu qua port out UserRepository.
+3. domain/Email và UserAccount giữ bất biến. infrastructure/persistence/InMemoryUserRepository là adapter tạm, dữ liệu mất khi khởi động lại. Kiểm tra trùng trong service chưa thay thế được unique constraint khi ghi đồng thời.
+4. application/IdentityQueriesService hiện thực api/IdentityQueries cho truy vấn liên module.
 
-## Ports (out)
-- `UserRepository`: lưu và tìm kiếm `UserAccount` (hiện dùng `InMemoryUserRepository`, sẽ thay bằng `JooqUserRepository` ở EUALC-15).
+Từ root chạy `mise exec -- ./gradlew :modules:identity:test :app:test`. Xem [test mẫu](src/test/kotlin/com/englishunlocked/identity) cho Email và RegisterUserService. Khi nhân bản cấu trúc, đăng ký project trong settings.gradle.kts, nối vào app và kiểm tra ModuleBoundaryTest. Không sao chép logic tài khoản sang module mới.
 
-## Public API cho module khác (`api/`)
-- `IdentityQueries.userExists(id: UUID): Boolean`: kiểm tra user tồn tại mà không làm lộ `UserAccount`.
-
-## Domain events
-- Chưa có (sẽ bổ sung cùng outbox khi cần).
+GetUserService tìm theo UserId. Kế hoạch EUALC-15 thay adapter tạm bằng JooqUserRepository. Hiện chưa phát domain event, khi cần sẽ bổ sung cùng outbox.

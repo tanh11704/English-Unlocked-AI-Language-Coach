@@ -15,6 +15,10 @@ kotlin {
     }
 }
 
+ktlint {
+    version.set(libs.findVersion("ktlint").get().requiredVersion)
+}
+
 detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootProject.files("config/detekt/detekt.yml"))

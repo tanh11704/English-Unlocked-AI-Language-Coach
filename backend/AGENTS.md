@@ -1,0 +1,7 @@
+# Backend
+Từ root chạy `mise exec -- ./gradlew build`, hoặc `mise exec -- ./gradlew :modules:identity:test :app:test` (thay identity theo module). Chỉ format file đã sửa bằng `mise exec -- ktlint -F <file.kt>`, đọc lại file rồi chạy :modules:identity:detekt và ktlintCheck. Kiểm tra diff sau format.
+
+Đọc [module mẫu](modules/identity/README.md), API_SPEC.yaml và spec module trên ENGLISH.
+- presentation → application → domain ← infrastructure. api chỉ chứa hợp đồng liên module.
+- Domain Kotlin thuần, value class cho ID, bất biến, inject Clock. Transaction ở public use case. Không JPA hay FK xuyên schema.
+- JUnit, Kotest assertions và MockK. Kiểm tra cả trường hợp vi phạm biên trong backend/app.
