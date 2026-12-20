@@ -4,7 +4,7 @@ paths:
 ---
 # Tầng Domain
 
-- Không import `org.springframework..`, `org.jooq..`, `com.fasterxml..` hay package của module khác. Chỉ Kotlin stdlib và `kotlinx-datetime`.
+- Không import `org.springframework..`, `org.jooq..`, `com.fasterxml..`, `tools.jackson..`, `jakarta..` hay package của module khác. Chỉ Kotlin stdlib và JDK (`java.time`, `java.util.UUID`).
 - ID là `@JvmInline value class` (`CardId`, `UserId`), không truyền `UUID` trần.
 - Value object kiểm tra bất biến trong `init { require(...) { "message" } }`.
 - Trạng thái hữu hạn dùng `sealed interface`; `when` exhaustive, không nhánh `else` thừa.

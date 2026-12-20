@@ -1,0 +1,18 @@
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+    excludes: ['**/test/**']
+
+naming:
+  InvalidPackageDeclaration:
+    excludes: ['**/application/port/**']
+
+style:
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'TODO phải có mã EUALC'
+        value: 'TODO:'
+        allowedPatterns: 'TODO\(EUALC-\d+\)'
+  MagicNumber:
+    excludes: ['**/test/**']
