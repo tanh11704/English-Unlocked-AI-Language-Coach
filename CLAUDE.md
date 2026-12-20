@@ -1,14 +1,15 @@
 # English Unlocked – AI Language Coach
 
 Ứng dụng học tiếng Anh 4 kỹ năng. Người dùng MVP: người mới bắt đầu (A0–A1). Jira: `EUALC`.
-Kotlin 2.x · Spring Boot 3.x · JVM 21 · PostgreSQL 16 + pgvector · Flyway · jOOQ + Spring Data JDBC (KHÔNG dùng JPA) · Next.js (`apps/web`) · Swift/SwiftUI (`apps/ios`).
+Kotlin 2.x · Spring Boot 4.x · JVM 21 · PostgreSQL 16 + pgvector · Flyway · jOOQ + Spring Data JDBC (KHÔNG dùng JPA) · Next.js (`apps/web`) · Swift/SwiftUI (`apps/ios`).
 
 ## Lệnh
 - DB/Redis/MinIO local: `docker compose -f infra/docker-compose.yml up -d`
-- Build + test: `./gradlew build`
-- Test một module: `./gradlew :modules:<name>:test`
-- Format + lint: `./gradlew ktlintFormat detekt`
-- Eval prompt: `./gradlew aiEval`
+- Build + test: `mise exec -- ./gradlew build`
+- Chạy backend local: `SPRING_PROFILES_ACTIVE=local mise exec -- ./gradlew :app:bootRun`
+- Test một module: `mise exec -- ./gradlew :modules:<name>:test`
+- Format + lint: `mise exec -- ./gradlew ktlintFormat detekt`
+- Eval prompt: `mise exec -- ./gradlew aiEval`
 - Web: `cd apps/web && pnpm dev | pnpm test | pnpm lint`
 
 ## Kiến trúc – KHÔNG phá vỡ

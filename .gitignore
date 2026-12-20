@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+
+# Environment
+.env*
+
+# Web
+node_modules/
+.next/
+apps/web/out/
+apps/web/src/api/schema.d.ts
+
+# iOS
+apps/ios/DerivedData/
+apps/ios/**/xcuserdata/
+apps/ios/**/*.xcuserstate

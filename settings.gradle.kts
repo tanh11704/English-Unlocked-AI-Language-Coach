@@ -1,0 +1,22 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = "english-unlocked"
+
+include(":app", ":platform", ":api-contract", ":modules:identity")
+
+project(":app").projectDir = file("backend/app")
+project(":platform").projectDir = file("backend/platform")
+project(":api-contract").projectDir = file("backend/api-contract")
+project(":modules:identity").projectDir = file("backend/modules/identity")
