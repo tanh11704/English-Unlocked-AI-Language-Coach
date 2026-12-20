@@ -25,3 +25,10 @@ apps/web/src/api/schema.d.ts
 apps/ios/DerivedData/
 apps/ios/**/xcuserdata/
 apps/ios/**/*.xcuserstate
+
+# Claude Code local overrides
+.claude/settings.local.json
+.claude/hooks/__pycache__/
+
+# Local training reference
+/AI-Agent-Kotlin-SpringBoot-Training.pdf

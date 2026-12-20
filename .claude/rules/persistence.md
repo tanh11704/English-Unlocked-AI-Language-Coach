@@ -1,6 +1,6 @@
 ---
 paths:
-  - "backend/modules/*/infrastructure/persistence/**"
+  - "backend/modules/*/src/main/kotlin/**/infrastructure/persistence/**"
   - "backend/**/db/migration/**/*.sql"
 ---
 # Persistence & migration

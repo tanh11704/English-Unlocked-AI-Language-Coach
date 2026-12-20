@@ -1,6 +1,6 @@
 ---
 paths:
-  - "backend/modules/*/domain/**/*.kt"
+  - "backend/modules/*/src/main/kotlin/**/domain/**/*.kt"
 ---
 # Tầng Domain
 
