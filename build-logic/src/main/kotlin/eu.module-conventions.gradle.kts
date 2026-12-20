@@ -9,6 +9,8 @@ val libs = the<VersionCatalogsExtension>().named("libs")
 
 dependencies {
     implementation(platform(SpringBootPlugin.BOM_COORDINATES))
+    implementation(platform(libs.findLibrary("spring-modulith-bom").get()))
+    implementation("org.springframework.modulith:spring-modulith-api")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework:spring-tx")
