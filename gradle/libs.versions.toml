@@ -1,6 +1,8 @@
 [versions]
 kotlin = "2.4.21"
 spring-boot = "4.2.0"
+spring-modulith = "2.0.8"
+archunit = "1.5.1"
 ktlint-gradle = "15.0.1"
 detekt = "1.23.8"
 mockk = "1.14.13"
@@ -20,6 +22,8 @@ mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 springmockk = { module = "com.ninja-squad:springmockk", version.ref = "springmockk" }
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
