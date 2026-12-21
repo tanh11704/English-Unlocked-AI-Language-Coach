@@ -8,6 +8,8 @@ Monorepo chứa backend (Kotlin + Spring Boot 4), web (Next.js) và iOS (SwiftUI
 - Xcode (cho iOS)
 
 ## Chạy Backend
+Xem [hướng dẫn Docker Compose và Spring profiles](infra/README.md) để chạy PostgreSQL, Redis và MinIO local.
+
 ```bash
 ./gradlew build
 ./gradlew :app:bootRun
