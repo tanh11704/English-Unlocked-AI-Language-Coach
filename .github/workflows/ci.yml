@@ -1,0 +1,50 @@
+name: Backend CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check CI configuration
+        run: python3 -m unittest discover -s tests/ci -v
+
+      - name: Build and run unit, Testcontainers, ArchUnit and contract tests
+        run: ./gradlew build
+
+      - name: Reject breaking OpenAPI changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          # The first push creating main has no previous commit.
+          if [[ "$BASE_SHA" == 0000000000000000000000000000000000000000 ]]; then
+            exit 0
+          fi
+          git show "$BASE_SHA:api/API_SPEC.yaml" > "$RUNNER_TEMP/base.yaml"
+          archive="$RUNNER_TEMP/oasdiff.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            https://github.com/oasdiff/oasdiff/releases/download/v1.46.0/oasdiff_1.46.0_linux_amd64.tar.gz
+          echo "f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" oasdiff
+          "$RUNNER_TEMP/oasdiff" breaking "$RUNNER_TEMP/base.yaml" api/API_SPEC.yaml --fail-on ERR
+
+      - name: Build backend image locally
+        run: ./gradlew :app:bootBuildImage
