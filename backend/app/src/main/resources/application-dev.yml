@@ -1,0 +1,5 @@
+app:
+  environment: dev
+server:
+  error:
+    include-stacktrace: never

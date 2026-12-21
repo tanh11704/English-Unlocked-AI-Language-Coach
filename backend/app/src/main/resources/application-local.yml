@@ -1,0 +1,10 @@
+app:
+  environment: local
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:${MINIO_PORT:9000}}
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:english}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
