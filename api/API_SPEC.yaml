@@ -23,6 +23,8 @@ paths:
                 $ref: '#/components/schemas/UserResponse'
         '400':
           $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
         '409':
           $ref: '#/components/responses/Problem'
   /api/v1/users/{id}:
@@ -44,6 +46,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
 components:
@@ -99,4 +105,9 @@ components:
           type: string
         errorCode:
           type: string
-          description: Mã lỗi nghiệp vụ, vd IDENTITY_EMAIL_ALREADY_USED
+          description: Mã lỗi ổn định cho client
+          enum:
+            - IDENTITY_EMAIL_ALREADY_USED
+            - IDENTITY_USER_NOT_FOUND
+            - INVALID_REQUEST
+            - INTERNAL_ERROR

@@ -12,3 +12,10 @@ Identity quản lý tài khoản. Module khác chỉ dùng `IdentityQueries.user
 Từ root chạy `mise exec -- ./gradlew :modules:identity:test :app:test`. Xem [test mẫu](src/test/kotlin/com/englishunlocked/identity) cho Email và RegisterUserService. Khi nhân bản cấu trúc, đăng ký project trong settings.gradle.kts, nối vào app và kiểm tra ModuleBoundaryTest. Không sao chép logic tài khoản sang module mới.
 
 GetUserService tìm theo UserId. Kế hoạch EUALC-15 thay adapter tạm bằng JooqUserRepository. Hiện chưa phát domain event, khi cần sẽ bổ sung cùng outbox.
+
+## Lỗi HTTP
+
+Client đọc `errorCode` trong `application/problem+json` theo [OpenAPI](../../../api/API_SPEC.yaml).
+Email trùng trả 409 với `IDENTITY_EMAIL_ALREADY_USED`. Người dùng không tồn tại trả 404 với `IDENTITY_USER_NOT_FOUND`.
+Request không hợp lệ trả 400 với `INVALID_REQUEST`. Lỗi ngoài dự kiến trả 500 với `INTERNAL_ERROR`.
+Không đưa email, ID hay chi tiết exception nội bộ vào thông báo lỗi.
