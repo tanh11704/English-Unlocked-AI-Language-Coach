@@ -85,4 +85,34 @@ class AfterCommitRegistrationMailOutboxTest {
         output.all shouldNotContain "an@example.com"
         output.all shouldNotContain "smtp rejected"
     }
+
+    // Bổ sung (T2): hàng đợi đầy thì bỏ thư và ghi log, không gửi trên thread của request
+    @Test
+    @ExtendWith(OutputCaptureExtension::class)
+    fun `should drop the mail and log when the executor is saturated without sending on the caller thread`(
+        output: CapturedOutput,
+    ) {
+        val release = java.util.concurrent.CountDownLatch(1)
+        val executor =
+            org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor().apply {
+                corePoolSize = 1
+                maxPoolSize = 1
+                queueCapacity = 0
+                initialize()
+            }
+        try {
+            executor.execute { release.await() } // chiếm luồng duy nhất
+            val callers = mutableListOf<Thread>()
+            val outbox = AfterCommitRegistrationMailOutbox({ callers += Thread.currentThread() }, executor)
+
+            outbox.enqueue(id, mail)
+
+            callers.shouldBeEmpty()
+            output.all shouldContain id.value.toString()
+            output.all shouldContain "TaskRejectedException"
+        } finally {
+            release.countDown()
+            executor.shutdown()
+        }
+    }
 }

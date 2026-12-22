@@ -11,6 +11,8 @@ paths:
       description: >
         Luôn trả 202 với cùng cấu trúc cho email mới, email chưa xác thực và email đã có tài khoản
         (chống dò email). Thư được gửi bất đồng bộ và có giới hạn theo email.
+        Mật khẩu sai độ dài (8–128 ký tự sau chuẩn hoá NFC) trả 400 IDENTITY_PASSWORD_INVALID;
+        email hoặc tên hiển thị không hợp lệ trả 400 INVALID_REQUEST.
       parameters:
         - $ref: '#/components/parameters/AcceptLanguage'
       requestBody:
@@ -67,6 +69,8 @@ paths:
       responses:
         '202':
           description: Accepted
+        '400':
+          $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
         '429':
@@ -87,6 +91,9 @@ paths:
       tags:
         - Auth
       operationId: login
+      description: >
+        Mọi lỗi đăng nhập (sai email, sai mật khẩu, mật khẩu sai độ dài, email chưa xác thực,
+        tài khoản không hoạt động) trả cùng một 401 IDENTITY_INVALID_CREDENTIALS (chống dò email).
       requestBody:
         required: true
         content:
@@ -104,8 +111,6 @@ paths:
           $ref: '#/components/responses/Problem'
         '401':
           $ref: '#/components/responses/Problem'
-        '403':
-          $ref: '#/components/responses/Problem'
         '500':
           $ref: '#/components/responses/Problem'
   /api/v1/me:
@@ -113,6 +118,7 @@ paths:
       tags:
         - Me
       operationId: getMe
+      description: Thiếu/sai JWT hoặc tài khoản không còn ACTIVE trả 401 UNAUTHENTICATED.
       security:
         - bearerAuth: []
       responses:
@@ -344,7 +350,7 @@ components:
             - IDENTITY_VERIFICATION_CODE_EXPIRED
             - IDENTITY_RESEND_TOO_SOON
             - IDENTITY_INVALID_CREDENTIALS
-            - IDENTITY_EMAIL_NOT_VERIFIED
+            - IDENTITY_PASSWORD_INVALID
             - UNAUTHENTICATED
             - IDENTITY_EMAIL_ALREADY_USED
             - IDENTITY_USER_NOT_FOUND
@@ -353,7 +359,3 @@ components:
         remainingAttempts:
           type: integer
           description: Số lượt nhập mã còn lại (IDENTITY_VERIFICATION_CODE_*)
-        registrationId:
-          type: string
-          format: uuid
-          description: Có khi IDENTITY_EMAIL_NOT_VERIFIED để app gọi resend

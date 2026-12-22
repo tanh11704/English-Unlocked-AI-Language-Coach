@@ -106,20 +106,18 @@ class JooqPendingRegistrationRepository
                 .and(t.INVALIDATED_AT.isNull)
                 .execute()
 
-        override fun findLatestOpen(
+        override fun invalidateOpen(
             email: Email,
-            limit: Int,
-        ): List<PendingRegistration> =
+            now: Instant,
+        ): Int =
             dsl
                 .get()
-                .selectFrom(t)
+                .update(t)
+                .set(t.INVALIDATED_AT, now.toUtc())
                 .where(t.EMAIL.eq(email.value))
                 .and(t.CONSUMED_AT.isNull)
                 .and(t.INVALIDATED_AT.isNull)
-                .and(t.IS_DECOY.isFalse)
-                .orderBy(t.CREATED_AT.desc(), t.ID.desc())
-                .limit(limit)
-                .fetch { it.toDomain() }
+                .execute()
 
         private fun PendingRegistrationRecord.toDomain() =
             PendingRegistration(

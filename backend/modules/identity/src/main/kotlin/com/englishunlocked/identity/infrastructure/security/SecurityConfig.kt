@@ -27,10 +27,6 @@ import javax.crypto.spec.SecretKeySpec
  */
 @Configuration
 class SecurityConfig {
-    private companion object {
-        val LEGACY_CREATION_PROFILES = setOf("local", "test")
-    }
-
     @Bean
     fun securityFilterChain(
         http: HttpSecurity,
@@ -39,7 +35,7 @@ class SecurityConfig {
         @Qualifier("handlerExceptionResolver") resolver: HandlerExceptionResolver,
     ): SecurityFilterChain {
         val entryPoint = ProblemAuthenticationEntryPoint()
-        val legacyCreationAllowed = environment.activeProfiles.any { it in LEGACY_CREATION_PROFILES }
+        val legacyCreationAllowed = AuthSecrets.isLocalOrTestOnly(environment.activeProfiles.toList())
         return http
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }

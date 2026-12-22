@@ -21,11 +21,18 @@ data class UserAccount(
     /** Hoàn tất tài khoản chưa xác thực (tạo từ POST /users cũ) bằng đúng lần đăng ký. */
     fun completeWith(registration: PendingRegistration): UserAccount {
         check(!emailVerified) { "Không ghi đè tài khoản đã xác thực" }
-        return copy(emailVerified = true, passwordHash = registration.verifiedPassword())
+        return copy(
+            displayName = registration.displayName,
+            emailVerified = true,
+            passwordHash = registration.verifiedPassword(),
+        )
     }
 
     companion object {
         const val MAX_DISPLAY_NAME_LENGTH = 50
+
+        /** Tên hiển thị (đã trim) không rỗng và tối đa [MAX_DISPLAY_NAME_LENGTH] ký tự. */
+        fun isValidDisplayName(value: String): Boolean = value.isNotBlank() && value.length <= MAX_DISPLAY_NAME_LENGTH
 
         fun register(
             email: Email,

@@ -25,8 +25,10 @@ class JooqRefreshTokenStoreIT {
 
         JooqRefreshTokenStore(IdentityPostgres.dsl).insert(token)
 
-        IdentityPostgres.dsl
-            .fetchOne("select token_hash, family_id from identity.refresh_token where id = ?", token.id)!!
+        requireNotNull(
+            IdentityPostgres.dsl
+                .fetchOne("select token_hash, family_id from identity.refresh_token where id = ?", token.id),
+        ) { "Không tìm thấy refresh token" }
             .let { it.get(0, String::class.java) to it.get(1, UUID::class.java) } shouldBe
             ("a".repeat(64) to token.familyId)
     }

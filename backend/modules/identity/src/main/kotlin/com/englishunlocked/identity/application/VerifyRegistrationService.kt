@@ -9,6 +9,7 @@ import com.englishunlocked.identity.domain.VerificationCode
 import com.englishunlocked.identity.domain.VerificationCodeExhaustedException
 import com.englishunlocked.identity.domain.VerificationCodeExpiredException
 import com.englishunlocked.identity.domain.VerificationCodeInvalidException
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -25,8 +26,10 @@ class VerifyRegistrationService(
     private val codeHasher: VerificationCodeHasher,
     private val sessions: SessionIssuer,
     private val clock: Clock,
-    private val emailLock: EmailLock = EmailLock.NONE,
+    private val emailLock: EmailLock,
 ) : VerifyRegistrationUseCase {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     // Lượt sai phải được lưu dù request trả lỗi.
     @Transactional(noRollbackFor = [VerificationCodeInvalidException::class, VerificationCodeExhaustedException::class])
     override fun verify(
@@ -51,17 +54,30 @@ class VerifyRegistrationService(
     ): TokenPair {
         emailLock.lock(registration.email)
         val existing = users.findByEmail(registration.email)
-        if (existing?.emailVerified == true) rejectAttempt(registration.id)
+        if (existing?.emailVerified == true) {
+            // Email đã xác thực qua đường khác: lần đăng ký này bị hủy hẳn, trả lời như lần đăng ký đã hủy.
+            registrations.invalidateOpen(registration.email, now)
+            rejectAttempt(registration.id)
+        }
         if (!registrations.markConsumed(registration.id, now)) rejectAttempt(registration.id)
 
+        // Từ đây mọi lỗi phải rollback cả consumed_at: không dùng ngoại lệ thuộc noRollbackFor.
         val user =
             if (existing == null) {
                 UserAccount.fromRegistration(registration, now).also(users::save)
             } else {
-                existing
-                    .completeWith(
-                        registration,
-                    ).also { if (!users.completeUnverified(it)) rejectAttempt(registration.id) }
+                existing.completeWith(registration).also {
+                    if (!users.completeUnverified(it)) {
+                        val error = IllegalStateException("Tài khoản đã đổi trạng thái trong lúc xác thực")
+                        // Chỉ registrationId và loại lỗi; không ghi email.
+                        log.error(
+                            "Hoàn tất tài khoản thất bại cho lần đăng ký {}: {}",
+                            registration.id.value,
+                            error.javaClass.name,
+                        )
+                        throw error
+                    }
+                }
             }
         registrations.invalidateOthers(registration.email, registration.id, now)
         return sessions.issue(user.id, now)

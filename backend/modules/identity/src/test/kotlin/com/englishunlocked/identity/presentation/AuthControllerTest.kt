@@ -7,7 +7,6 @@ import com.englishunlocked.identity.application.RegistrationStarted
 import com.englishunlocked.identity.application.ResendVerificationUseCase
 import com.englishunlocked.identity.application.TokenPair
 import com.englishunlocked.identity.application.VerifyRegistrationUseCase
-import com.englishunlocked.identity.domain.EmailNotVerifiedException
 import com.englishunlocked.identity.domain.InvalidCredentialsException
 import com.englishunlocked.identity.domain.MailLocale
 import com.englishunlocked.identity.domain.RegistrationId
@@ -166,21 +165,6 @@ class AuthControllerTest(
             }
     }
 
-    @Test
-    fun `should return 403 with registration id when email is not verified`() {
-        every { login.login(any(), any()) } throws EmailNotVerifiedException(id)
-
-        mockMvc
-            .post("/api/v1/auth/login") {
-                contentType = MediaType.APPLICATION_JSON
-                content = """{"email":"an@example.com","password":"mat khau 123"}"""
-            }.andExpect {
-                status { isForbidden() }
-                jsonPath("$.errorCode") { value("IDENTITY_EMAIL_NOT_VERIFIED") }
-                jsonPath("$.registrationId") { value(id.value.toString()) }
-            }
-    }
-
     // Bổ sung (lượt duyệt Red thứ hai)
     @Test
     fun `should return resendAfterSeconds rounded up to whole seconds`() {
@@ -194,5 +178,14 @@ class AuthControllerTest(
                 status { isAccepted() }
                 jsonPath("$.resendAfterSeconds") { value(42) }
             }
+    }
+
+    // Bổ sung (EUALC-24 vòng review): resend với id không phải UUID
+    @Test
+    fun `should return 400 INVALID_REQUEST when registration id is not a uuid`() {
+        mockMvc.post("/api/v1/auth/registrations/not-a-uuid/resend").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errorCode") { value("INVALID_REQUEST") }
+        }
     }
 }

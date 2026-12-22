@@ -3,6 +3,7 @@ package com.englishunlocked.identity.presentation
 import com.englishunlocked.contract.api.MeApi
 import com.englishunlocked.contract.model.UserResponse
 import com.englishunlocked.identity.application.GetUserUseCase
+import com.englishunlocked.identity.domain.AccountStatus
 import com.englishunlocked.identity.domain.UnauthenticatedException
 import com.englishunlocked.identity.domain.UserId
 import com.englishunlocked.platform.error.NotFoundException
@@ -29,7 +30,7 @@ class MeController(
                 getUser.get(UserId(subject))
             } catch (_: NotFoundException) {
                 throw UnauthenticatedException()
-            }
+            }.takeIf { it.status == AccountStatus.ACTIVE } ?: throw UnauthenticatedException()
         return ResponseEntity.ok(
             UserResponse(
                 id = user.id.value,

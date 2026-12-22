@@ -24,8 +24,10 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.util.UUID
+import kotlin.reflect.jvm.javaMethod
 
 /** AC1-d, AC1-f, thiết kế C: xác thực cần registrationId + mã, không ghi đè tài khoản. */
 class VerifyRegistrationServiceTest {
@@ -34,7 +36,8 @@ class VerifyRegistrationServiceTest {
     private val users = FakeUsers()
     private val registrations = FakeRegistrations()
     private val sessions = FakeSessions()
-    private val service = VerifyRegistrationService(users, registrations, FakeCodeHasher(), sessions, clock)
+    private val service =
+        VerifyRegistrationService(users, registrations, FakeCodeHasher(), sessions, clock, EmailLock.NONE)
     private val email = Email.of("an@example.com")
     private val right = "111111"
     private val wrong = "999999"
@@ -177,5 +180,58 @@ class VerifyRegistrationServiceTest {
     @Test
     fun `should report unknown registration`() {
         shouldThrow<RegistrationNotFoundException> { service.verify(RegistrationId(UUID.randomUUID()), right) }
+    }
+
+    // Bổ sung (T4): lỗi khi tạo tài khoản thì rollback cả consumed_at
+    private val keptOnRollback: Set<Class<*>> by lazy {
+        VerifyRegistrationService::verify
+            .javaMethod
+            .shouldNotBeNull()
+            .getAnnotation(Transactional::class.java)
+            .shouldNotBeNull()
+            .noRollbackFor
+            .map { it.java }
+            .toSet()
+    }
+
+    @Test
+    fun `should cancel this registration without consuming it when the email was verified by another path`() {
+        users.save(verifiedUser(email, t0, "oauth or earlier"))
+        val id = seeded()
+
+        shouldThrow<VerificationCodeInvalidException> { service.verify(id, right) }
+
+        val after = registrations.findById(id).shouldNotBeNull()
+        after.invalidatedAt shouldBe clock.instant()
+        after.consumedAt.shouldBeNull()
+    }
+
+    @Test
+    fun `should roll back the whole verification when completing the legacy account fails`() {
+        users.save(UserAccount.register(email, "Old", t0.minusSeconds(3600)))
+        users.refuseCompleteUnverified = true
+        val id = seeded()
+
+        val error = shouldThrow<RuntimeException> { service.verify(id, right) }
+
+        (error.javaClass in keptOnRollback) shouldBe false
+        sessions.issuedFor.shouldBeEmpty()
+    }
+
+    @Test
+    fun `should roll back the whole verification when creating the account fails`() {
+        users.failOnSave = IllegalStateException("duplicate key")
+        val id = seeded()
+
+        val error = shouldThrow<IllegalStateException> { service.verify(id, right) }
+
+        (error.javaClass in keptOnRollback) shouldBe false
+        sessions.issuedFor.shouldBeEmpty()
+    }
+
+    @Test
+    fun `should only keep wrong-guess counting when rolling back is skipped`() {
+        keptOnRollback shouldBe
+            setOf(VerificationCodeInvalidException::class.java, VerificationCodeExhaustedException::class.java)
     }
 }

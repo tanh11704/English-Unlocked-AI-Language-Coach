@@ -34,9 +34,9 @@ interface PendingRegistrationRepository {
         now: Instant,
     ): Int
 
-    /** Tối đa [limit] lần đăng ký mới nhất chưa dùng, chưa hủy, không decoy, kể cả đã hết hạn. */
-    fun findLatestOpen(
+    /** Hủy hẳn mọi lần đăng ký mở của email (dùng khi email đã được xác thực qua đường khác). */
+    fun invalidateOpen(
         email: Email,
-        limit: Int,
-    ): List<PendingRegistration>
+        now: Instant,
+    ): Int
 }

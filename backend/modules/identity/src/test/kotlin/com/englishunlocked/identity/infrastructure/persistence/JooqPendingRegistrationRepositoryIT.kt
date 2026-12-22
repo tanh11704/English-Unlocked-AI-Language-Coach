@@ -5,7 +5,6 @@ import com.englishunlocked.identity.domain.Email
 import com.englishunlocked.identity.domain.PasswordHash
 import com.englishunlocked.identity.domain.PendingRegistration
 import com.englishunlocked.identity.domain.RegistrationId
-import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -133,19 +132,5 @@ class JooqPendingRegistrationRepositoryIT {
         repo.findById(other.id).shouldNotBeNull().invalidatedAt shouldBe t0
         repo.findById(keep.id).shouldNotBeNull().invalidatedAt shouldBe null
         repo.findById(foreign.id).shouldNotBeNull().invalidatedAt shouldBe null
-    }
-
-    @Test
-    fun `should list newest open non-decoy registrations including expired ones`() {
-        val old = row(createdAt = t0.minus(2, ChronoUnit.DAYS)) // đã hết hạn
-        val a = row(createdAt = t0)
-        row(createdAt = t0.plusSeconds(5), decoy = true)
-        val b = row(createdAt = t0.plusSeconds(10))
-
-        @Suppress("UnusedPrivateProperty") // biến đặt tên để test dễ đọc (chỉ thêm suppress)
-        val consumed = row(createdAt = t0.plusSeconds(20)).also { repo.markConsumed(it.id, t0) }
-
-        repo.findLatestOpen(email, 3).map { it.id } shouldContainExactly listOf(b.id, a.id, old.id)
-        repo.findLatestOpen(email, 2).map { it.id } shouldContainExactly listOf(b.id, a.id)
     }
 }

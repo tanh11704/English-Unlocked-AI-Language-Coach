@@ -1,8 +1,8 @@
 package com.englishunlocked.identity.presentation
 
 import com.englishunlocked.contract.model.ProblemDetail
-import com.englishunlocked.identity.domain.EmailNotVerifiedException
 import com.englishunlocked.identity.domain.InvalidCredentialsException
+import com.englishunlocked.identity.domain.PasswordInvalidException
 import com.englishunlocked.identity.domain.RegistrationId
 import com.englishunlocked.identity.domain.RegistrationNotFoundException
 import com.englishunlocked.identity.domain.ResendTooSoonException
@@ -26,7 +26,7 @@ class AuthProblemContractTest {
                 VerificationCodeExpiredException(),
                 ResendTooSoonException(Duration.ofSeconds(1)),
                 InvalidCredentialsException(),
-                EmailNotVerifiedException(id),
+                PasswordInvalidException(),
             ).map { it.errorCode } + "UNAUTHENTICATED"
         val declared =
             ProblemDetail::class.java

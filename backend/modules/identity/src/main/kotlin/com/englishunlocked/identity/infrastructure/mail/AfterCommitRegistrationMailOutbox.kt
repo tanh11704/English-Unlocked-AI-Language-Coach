@@ -5,6 +5,7 @@ import com.englishunlocked.identity.application.RegistrationMailSender
 import com.englishunlocked.identity.domain.RegistrationId
 import com.englishunlocked.identity.domain.RegistrationMail
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.core.task.TaskExecutor
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionSynchronization
@@ -14,7 +15,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Component
 class AfterCommitRegistrationMailOutbox(
     private val sender: RegistrationMailSender,
-    private val executor: TaskExecutor,
+    @Qualifier(RegistrationMailExecutorConfig.BEAN_NAME) private val executor: TaskExecutor,
 ) : RegistrationMailOutbox {
     private val log = LoggerFactory.getLogger(javaClass)
 

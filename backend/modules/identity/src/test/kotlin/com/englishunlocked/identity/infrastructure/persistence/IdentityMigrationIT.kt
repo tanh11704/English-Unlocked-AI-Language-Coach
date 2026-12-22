@@ -29,8 +29,7 @@ class IdentityMigrationIT {
     @Test
     fun `should name new migrations with a timestamp`() {
         val dir = File(System.getProperty("identity.flyway.locations").removePrefix("filesystem:"))
-        dir
-            .listFiles()!!
+        requireNotNull(dir.listFiles()) { "Không đọc được thư mục migration" }
             .map { it.name }
             .filter { it != "V1__baseline.sql" }
             .also { it.isNotEmpty() shouldBe true }

@@ -9,11 +9,11 @@ import com.englishunlocked.identity.application.fakes.pending
 import com.englishunlocked.identity.application.fakes.verifiedUser
 import com.englishunlocked.identity.domain.AccountStatus
 import com.englishunlocked.identity.domain.Email
-import com.englishunlocked.identity.domain.EmailNotVerifiedException
 import com.englishunlocked.identity.domain.InvalidCredentialsException
 import com.englishunlocked.identity.domain.UserAccount
 import com.englishunlocked.identity.domain.UserId
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -27,7 +27,7 @@ class LoginServiceTest {
     private val registrations = FakeRegistrations()
     private val passwords = FakePasswordHasher()
     private val sessions = FakeSessions()
-    private val service = LoginService(users, registrations, passwords, sessions, clock)
+    private val service = LoginService(users, passwords, sessions, clock)
     private val email = Email.of("an@example.com")
 
     @Test
@@ -64,47 +64,15 @@ class LoginServiceTest {
         passwords.matchCalls shouldBe 1
     }
 
+    // N1 (b): login không tra pending_registration; mọi lỗi là cùng một 401
     @Test
-    fun `should return 403 with registration id when password matches an open registration even if code expired`() {
-        val r = pending(email, t0, password = "cho xac thuc").also { registrations.save(it) }
+    fun `should refuse with 401 and no tokens even when password matches an open registration`() {
+        registrations.save(pending(email, t0, password = "cho xac thuc"))
 
-        val error = shouldThrow<EmailNotVerifiedException> { service.login("an@example.com", "cho xac thuc") }
+        shouldThrow<InvalidCredentialsException> { service.login("an@example.com", "cho xac thuc") }
 
-        error.registrationId shouldBe r.id
         sessions.issuedFor.shouldBeEmpty()
-    }
-
-    @Test
-    fun `should find the matching registration among the 3 newest open ones`() {
-        pending(email, t0, password = "p1").also { registrations.save(it) }
-        val match = pending(email, t0.plusSeconds(60), password = "p2").also { registrations.save(it) }
-        pending(email, t0.plusSeconds(120), password = "p3").also { registrations.save(it) }
-        pending(email, t0.plusSeconds(180), password = "p4").also { registrations.save(it) }
-
-        shouldThrow<EmailNotVerifiedException> { service.login("an@example.com", "p2") }.registrationId shouldBe
-            match.id
-    }
-
-    @Test
-    fun `should not look beyond the 3 newest open registrations`() {
-        pending(email, t0, password = "oldest").also { registrations.save(it) }
-        (1..3).forEach {
-            val phrase = "newer $it"
-            pending(email, t0.plusSeconds(it * 60L), password = phrase).also { r ->
-                registrations.save(r)
-            }
-        }
-
-        shouldThrow<InvalidCredentialsException> { service.login("an@example.com", "oldest") }
-    }
-
-    @Test
-    fun `should ignore cancelled and consumed registrations`() {
-        registrations.save(pending(email, t0, password = "huy", invalidatedAt = t0))
-        registrations.save(pending(email, t0, password = "dung roi", consumedAt = t0))
-
-        shouldThrow<InvalidCredentialsException> { service.login("an@example.com", "huy") }
-        shouldThrow<InvalidCredentialsException> { service.login("an@example.com", "dung roi") }
+        passwords.matchCalls shouldBe 1
     }
 
     @Test
@@ -123,6 +91,43 @@ class LoginServiceTest {
 
             shouldThrow<InvalidCredentialsException> { service.login(other.value, CORRECT) }
         }
+        sessions.issuedFor.shouldBeEmpty()
+    }
+
+    // Bổ sung (N1, N2): đúng một lần Argon2 trên mọi đường, mật khẩu ngắn là 401
+    @Test
+    fun `should run exactly one hash check on every login path`() {
+        users.save(verifiedUser(email, t0, CORRECT))
+        users.save(UserAccount(UserId.new(), Email.of("legacy@example.com"), "Old", t0))
+        users.save(
+            verifiedUser(Email.of("suspended@example.com"), t0, CORRECT).copy(status = AccountStatus.SUSPENDED),
+        )
+        registrations.save(pending(Email.of("pending@example.com"), t0, password = "cho xac thuc"))
+        val attempts =
+            listOf(
+                "an@example.com" to CORRECT,
+                "an@example.com" to WRONG,
+                "an@example.com" to "short",
+                "nobody@example.com" to "bat ky mat khau",
+                "not-an-email" to "bat ky mat khau",
+                "legacy@example.com" to "bat ky mat khau",
+                "suspended@example.com" to CORRECT,
+                "pending@example.com" to "cho xac thuc",
+            )
+
+        for ((address, password) in attempts) {
+            val before = passwords.matchCalls
+            runCatching { service.login(address, password) }
+            withClue("$address / ${password.length} ký tự") { passwords.matchCalls - before shouldBe 1 }
+        }
+    }
+
+    @Test
+    fun `should refuse a too short password like a wrong password`() {
+        users.save(verifiedUser(email, t0, CORRECT))
+
+        shouldThrow<InvalidCredentialsException> { service.login("an@example.com", "short") }
+
         sessions.issuedFor.shouldBeEmpty()
     }
 

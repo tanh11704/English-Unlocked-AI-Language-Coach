@@ -14,11 +14,13 @@ import com.englishunlocked.identity.domain.CodeHash
 import com.englishunlocked.identity.domain.Email
 import com.englishunlocked.identity.domain.MailLocale
 import com.englishunlocked.identity.domain.PasswordHash
+import com.englishunlocked.identity.domain.PasswordInvalidException
 import com.englishunlocked.identity.domain.PendingRegistration
 import com.englishunlocked.identity.domain.RegistrationMail
 import com.englishunlocked.identity.domain.UserAccount
 import com.englishunlocked.identity.domain.UserId
 import com.englishunlocked.identity.domain.VerificationCode
+import com.englishunlocked.platform.error.InvalidRequestException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -27,6 +29,7 @@ import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
+import org.springframework.transaction.support.TransactionOperations
 import java.time.Duration
 import java.time.Instant
 
@@ -40,7 +43,17 @@ class RegisterWithPasswordServiceTest {
     private val outbox = FakeOutbox()
     private val codes = SequenceCodes(111_111, 222_222, 333_333)
     private val service =
-        RegisterWithPasswordService(users, registrations, sendLog, passwords, FakeCodeHasher(), codes, outbox, clock)
+        RegisterWithPasswordService(
+            users,
+            registrations,
+            sendLog,
+            passwords,
+            FakeCodeHasher(),
+            codes,
+            outbox,
+            clock,
+            TransactionOperations.withoutTransaction(),
+        )
     private val email = Email.of("an@example.com")
 
     private fun command(
@@ -150,7 +163,8 @@ class RegisterWithPasswordServiceTest {
 
     @Test
     fun `should reject short password before storing anything`() {
-        shouldThrow<IllegalArgumentException> { service.register(command(password = "short")) }
+        // N2: lỗi domain 400 IDENTITY_PASSWORD_INVALID thay cho IllegalArgumentException (500)
+        shouldThrow<PasswordInvalidException> { service.register(command(password = "short")) }
 
         registrations.byId.values
             .toList()
@@ -192,5 +206,25 @@ class RegisterWithPasswordServiceTest {
         decoy.version() shouldBe 7
         (real.mostSignificantBits ushr 16) shouldBe clock.now.toEpochMilli()
         (decoy.mostSignificantBits ushr 16) shouldBe clock.now.toEpochMilli()
+    }
+
+    // Bổ sung (N2): email và tên hiển thị sai trả mã validation của platform, không lưu, không hash
+    @Test
+    fun `should reject invalid email or blank display name with INVALID_REQUEST before hashing`() {
+        val invalid =
+            listOf(
+                RegisterWithPasswordCommand("an@localhost", "mat khau 123", "An", MailLocale.VI),
+                RegisterWithPasswordCommand("an@example.com", "mat khau 123", "   ", MailLocale.VI),
+                RegisterWithPasswordCommand("an@example.com", "mat khau 123", "A".repeat(51), MailLocale.VI),
+            )
+
+        for (bad in invalid) {
+            shouldThrow<InvalidRequestException> { service.register(bad) }
+        }
+        passwords.hashCalls shouldBe 0
+        registrations.byId.values
+            .toList()
+            .shouldBeEmpty()
+        outbox.mails.shouldBeEmpty()
     }
 }

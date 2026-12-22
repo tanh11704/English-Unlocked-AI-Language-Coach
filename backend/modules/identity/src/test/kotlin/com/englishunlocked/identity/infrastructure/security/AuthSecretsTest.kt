@@ -91,4 +91,32 @@ class AuthSecretsTest {
             )
         }
     }
+
+    // Bổ sung (M1): chỉ nới lỏng khi có ít nhất một profile và mọi profile thuộc {local, test}
+    @Test
+    fun `should refuse dev or test secrets when a non-local profile is active alongside local or test`() {
+        shouldThrow<IllegalStateException> {
+            AuthSecrets.validate(setOf("prod", "local"), AuthSecrets.DEV_JWT_SECRET, AuthSecrets.DEV_CODE_KEY)
+        }.message shouldContain "app.auth.jwt-secret"
+        shouldThrow<IllegalStateException> {
+            AuthSecrets.validate(setOf("staging", "test"), AuthSecrets.TEST_JWT_SECRET, AuthSecrets.TEST_CODE_KEY)
+        }.message shouldContain "app.auth.jwt-secret"
+    }
+
+    @Test
+    fun `should refuse dev or test secrets when no profile is active`() {
+        shouldThrow<IllegalStateException> {
+            AuthSecrets.validate(emptySet(), AuthSecrets.DEV_JWT_SECRET, AuthSecrets.DEV_CODE_KEY)
+        }
+        shouldThrow<IllegalStateException> {
+            AuthSecrets.validate(emptySet(), AuthSecrets.TEST_JWT_SECRET, AuthSecrets.TEST_CODE_KEY)
+        }
+    }
+
+    @Test
+    fun `should stay relaxed when only local and test are active together`() {
+        shouldNotThrowAny {
+            AuthSecrets.validate(setOf("local", "test"), AuthSecrets.DEV_JWT_SECRET, AuthSecrets.DEV_CODE_KEY)
+        }
+    }
 }

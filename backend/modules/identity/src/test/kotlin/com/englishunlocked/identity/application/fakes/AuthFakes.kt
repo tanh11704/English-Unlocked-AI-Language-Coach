@@ -41,6 +41,10 @@ class MutableClock(
 class FakeUsers : UserRepository {
     val byId = linkedMapOf<UserId, UserAccount>()
 
+    /** Giả lập lỗi khi ghi tài khoản (T4). */
+    var failOnSave: RuntimeException? = null
+    var refuseCompleteUnverified = false
+
     override fun findById(id: UserId) = byId[id]
 
     override fun findByEmail(email: Email) = byId.values.firstOrNull { it.email == email }
@@ -48,11 +52,13 @@ class FakeUsers : UserRepository {
     override fun existsByEmail(email: Email) = findByEmail(email) != null
 
     override fun save(user: UserAccount) {
+        failOnSave?.let { throw it }
         byId[user.id] = user
     }
 
     @Suppress("ReturnCount") // fake cho test (chỉ thêm suppress, không đổi hành vi)
     override fun completeUnverified(user: UserAccount): Boolean {
+        if (refuseCompleteUnverified) return false
         val current = byId[user.id] ?: return false
         if (current.emailVerified) return false
         byId[user.id] = user
@@ -113,13 +119,14 @@ class FakeRegistrations : PendingRegistrationRepository {
         return others.size
     }
 
-    override fun findLatestOpen(
+    override fun invalidateOpen(
         email: Email,
-        limit: Int,
-    ) = byId.values
-        .filter { it.email == email && !it.decoy && it.consumedAt == null && it.invalidatedAt == null }
-        .sortedByDescending { it.createdAt }
-        .take(limit)
+        now: Instant,
+    ): Int {
+        val open = byId.values.filter { it.email == email && it.consumedAt == null && it.invalidatedAt == null }
+        open.forEach { byId[it.id] = it.copy(invalidatedAt = now) }
+        return open.size
+    }
 }
 
 class FakeSendLog : EmailSendLog {

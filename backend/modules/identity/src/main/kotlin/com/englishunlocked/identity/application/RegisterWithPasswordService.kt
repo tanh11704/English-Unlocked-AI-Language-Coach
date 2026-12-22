@@ -2,9 +2,12 @@ package com.englishunlocked.identity.application
 
 import com.englishunlocked.identity.domain.Email
 import com.englishunlocked.identity.domain.Password
+import com.englishunlocked.identity.domain.PasswordInvalidException
 import com.englishunlocked.identity.domain.PendingRegistration
 import com.englishunlocked.identity.domain.RegistrationMail
 import com.englishunlocked.identity.domain.SendDecision
+import com.englishunlocked.identity.domain.UserAccount
+import com.englishunlocked.platform.error.InvalidRequestException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionOperations
 import java.time.Clock
@@ -25,11 +28,12 @@ class RegisterWithPasswordService(
     private val codes: VerificationCodeGenerator,
     private val outbox: RegistrationMailOutbox,
     private val clock: Clock,
-    private val tx: TransactionOperations = TransactionOperations.withoutTransaction(),
+    private val tx: TransactionOperations,
 ) : RegisterWithPasswordUseCase {
     override fun register(command: RegisterWithPasswordCommand): RegistrationStarted {
-        val password = Password.of(command.password)
-        val email = Email.of(command.email)
+        val email = parseEmail(command.email)
+        if (!UserAccount.isValidDisplayName(command.displayName.trim())) throw InvalidRequestException()
+        val password = parsePassword(command.password)
         val passwordHash = passwordHasher.hash(password)
         val code = codes.next()
         return checkNotNull(
@@ -62,4 +66,20 @@ class RegisterWithPasswordService(
             },
         )
     }
+
+    // Domain từ chối bằng IllegalArgumentException; đổi sang lỗi 400 theo contract.
+    // Không chuyển message vì có thể chứa email.
+    private fun parseEmail(raw: String): Email =
+        try {
+            Email.of(raw)
+        } catch (_: IllegalArgumentException) {
+            throw InvalidRequestException()
+        }
+
+    private fun parsePassword(raw: String): Password =
+        try {
+            Password.of(raw)
+        } catch (_: IllegalArgumentException) {
+            throw PasswordInvalidException()
+        }
 }

@@ -64,4 +64,12 @@ class UserAccountRegistrationTest {
             UserAccount.fromRegistration(pending(null, decoy = true), now)
         }
     }
+
+    // Bổ sung (EUALC-24 vòng review): dùng tên hiển thị vừa nhập
+    @Test
+    fun `should take the display name entered in this registration when completing a legacy account`() {
+        val legacy = UserAccount.register(email, "Old", now.minusSeconds(3600))
+
+        legacy.completeWith(registration).displayName shouldBe "An"
+    }
 }

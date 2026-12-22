@@ -33,9 +33,13 @@ internal object LegacyUsersAccess {
     /** Đúng chủ tài khoản thì cho qua. Ẩn danh bị từ chối → 401; người khác bị từ chối → [notFoundHandler]. */
     val ownerOnly =
         AuthorizationManager<RequestAuthorizationContext> { authentication: Supplier<out Authentication?>, context ->
-            val subject = (authentication.get() as? JwtAuthenticationToken)?.token?.subject
-            AuthorizationDecision(subject != null && subject == context.variables[ID_VARIABLE])
+            val subject = (authentication.get() as? JwtAuthenticationToken)?.token?.subject?.let(::uuidOrNull)
+            val requested = context.variables[ID_VARIABLE]?.let(::uuidOrNull)
+            // So theo giá trị UUID, không theo chuỗi (chữ hoa/thường)
+            AuthorizationDecision(subject != null && subject == requested)
         }
+
+    private fun uuidOrNull(value: String): UUID? = runCatching { UUID.fromString(value) }.getOrNull()
 
     /** Từ chối GET /users/{id} của người khác được trả như UserNotFoundException qua ProblemDetailsHandler. */
     fun notFoundHandler(resolver: HandlerExceptionResolver) =

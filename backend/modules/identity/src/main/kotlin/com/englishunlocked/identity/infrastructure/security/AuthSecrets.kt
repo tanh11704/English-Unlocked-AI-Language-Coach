@@ -16,6 +16,13 @@ object AuthSecrets {
     private val RELAXED_PROFILES = setOf("local", "test")
     private val NON_PRODUCTION_VALUES = setOf(DEV_JWT_SECRET, DEV_CODE_KEY, TEST_JWT_SECRET, TEST_CODE_KEY)
 
+    /**
+     * Quy tắc duy nhất cho mọi chỗ nới lỏng (secret dev/test, POST /users cũ): có ít nhất một profile
+     * và mọi profile đang bật thuộc {local, test}. Không có profile hoặc có profile khác (prod, dev, staging…) → không.
+     */
+    fun isLocalOrTestOnly(activeProfiles: Collection<String>): Boolean =
+        activeProfiles.isNotEmpty() && activeProfiles.all { it in RELAXED_PROFILES }
+
     fun validate(
         activeProfiles: Set<String>,
         jwtSecret: String?,
@@ -31,7 +38,7 @@ object AuthSecrets {
         jwtSecret: String?,
         codeHmacKey: String?,
     ): List<String> {
-        val relaxed = activeProfiles.any { it in RELAXED_PROFILES }
+        val relaxed = isLocalOrTestOnly(activeProfiles)
         val problems = mutableListOf<String>()
         for ((name, value) in listOf(JWT_PROPERTY to jwtSecret, CODE_PROPERTY to codeHmacKey)) {
             when {
