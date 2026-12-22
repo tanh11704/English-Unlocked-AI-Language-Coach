@@ -26,5 +26,17 @@
     "ai": "You will chat and practise speaking with AI here.",
     "progress": "Your progress will appear after your first lesson.",
     "profile": "Your account settings and learning goals will live here."
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "invalidCredentials": "Your email or password isn't right. Please check and try again."
+  },
+  "errors": {
+    "sessionExpired": "Your session has ended. Please log in again.",
+    "network": "We couldn't connect. Please try again in a few minutes.",
+    "generic": "Something went wrong. Please try again in a few minutes."
   }
 }

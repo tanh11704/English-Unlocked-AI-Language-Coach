@@ -26,5 +26,17 @@
     "ai": "Bạn sẽ trò chuyện và luyện nói cùng AI ở đây.",
     "progress": "Tiến độ của bạn sẽ xuất hiện sau buổi học đầu tiên.",
     "profile": "Cài đặt tài khoản và mục tiêu học của bạn sẽ nằm ở đây."
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "invalidCredentials": "Email hoặc mật khẩu chưa đúng. Bạn kiểm tra lại nhé."
+  },
+  "errors": {
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.",
+    "network": "Không kết nối được. Bạn thử lại sau ít phút nhé.",
+    "generic": "Đã có trục trặc. Bạn thử lại sau ít phút nhé."
   }
 }

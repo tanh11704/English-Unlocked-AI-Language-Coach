@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { QueryProvider } from "@/components/providers/QueryProvider";
 import { getTheme } from "@/theme/getTheme";
 import "./globals.css";
 
@@ -18,7 +19,9 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={theme === "dark" ? "dark" : undefined}>
       <body className="bg-background text-foreground antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );
