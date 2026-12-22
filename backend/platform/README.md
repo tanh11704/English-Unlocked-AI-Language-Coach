@@ -12,6 +12,9 @@ Khai báo mã mới trong [OpenAPI](../../api/API_SPEC.yaml) trước khi thêm 
 Thông báo của `DomainException` được trả cho client nên chỉ dùng nội dung an toàn.
 `ProblemDetailsHandler` giữ HTTP status và header của Spring MVC, trả thông báo chung cho lỗi request và lỗi hệ thống.
 
+Status theo lớp cha của `DomainException`: `BadRequestException` 400, `UnauthorizedException` 401, `ForbiddenException` 403, `NotFoundException` 404, `ConflictException` 409, `TooManyRequestsException` 429 (header `Retry-After` làm tròn lên theo giây), còn lại 422.
+`DomainException.properties` được thêm vào body (ví dụ `remainingAttempts`); chỉ đặt giá trị an toàn và đã khai báo trong OpenAPI.
+
 ## Log và trace
 
 [application.yml](../app/src/main/resources/application.yml) cấu hình console JSON.
