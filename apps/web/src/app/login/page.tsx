@@ -1,5 +1,8 @@
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { pageMetadata } from "@/i18n/pageMetadata";
+
+export const generateMetadata = () => pageMetadata("login", "title");
 
 export default function LoginPage() {
   return (
