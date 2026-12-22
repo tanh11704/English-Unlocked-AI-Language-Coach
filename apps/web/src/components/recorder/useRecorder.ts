@@ -12,6 +12,7 @@ export type RecorderStatus =
   | "requesting"
   | "denied"
   | "noDevice"
+  | "busy"
   | "ready"
   | "recording"
   | "recorded"
@@ -107,11 +108,17 @@ export function useRecorder(): Recorder {
     } catch (error) {
       if (!aliveRef.current) return;
       const name = error instanceof DOMException ? error.name : "";
-      if (name === "NotFoundError" || name === "OverconstrainedError") {
-        setStatus("noDevice");
-      } else {
+      if (name === "NotAllowedError") {
         setStillBlocked(isRetry);
         setStatus("denied");
+      } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+        setStatus("noDevice");
+      } else if (name === "NotReadableError" || name === "AbortError") {
+        // Quyền đã có nhưng phần cứng đang bị ứng dụng khác giữ.
+        setStatus("busy");
+      } else {
+        // Lỗi lạ: không đổ cho quyền, cho thử lại.
+        setStatus("recordError");
       }
     }
   }, []);
@@ -125,6 +132,7 @@ export function useRecorder(): Recorder {
   const start = useCallback(() => {
     const stream = streamRef.current;
     if (!stream) return;
+    clearTimer();
     revokeUrl();
     setAudioUrl(undefined);
 
@@ -135,6 +143,8 @@ export function useRecorder(): Recorder {
         if (e.data.size > 0) chunks.push(e.data);
       });
       recorder.addEventListener("stop", () => {
+        // Có thể do trình duyệt tự dừng (track kết thúc), không qua finish(): luôn dừng đồng hồ.
+        clearTimer();
         // Sự kiện đến sau khi đã rời màn hình: bỏ dữ liệu, không tạo URL.
         if (!aliveRef.current) return;
         urlRef.current = URL.createObjectURL(new Blob(chunks, { type: RECORDING_MIME_TYPE }));

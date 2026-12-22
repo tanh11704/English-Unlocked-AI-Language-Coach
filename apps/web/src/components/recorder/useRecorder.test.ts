@@ -1,7 +1,17 @@
 import { act, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { deferred, denied, FakeMediaRecorder, fakeStream, flushMicrotasks, installMedia, noDevice } from "@/test/mediaFakes";
+import {
+  busy,
+  deferred,
+  denied,
+  FakeMediaRecorder,
+  fakeStream,
+  failWith,
+  flushMicrotasks,
+  installMedia,
+  noDevice,
+} from "@/test/mediaFakes";
 import { MAX_RECORDING_SECONDS, useRecorder } from "./useRecorder";
 
 describe("useRecorder", () => {
@@ -72,6 +82,72 @@ describe("useRecorder", () => {
     const { result } = renderHook(() => useRecorder());
     await act(() => result.current.requestPermission());
     expect(result.current.status).toBe("noDevice");
+  });
+
+  it.each(["NotReadableError", "AbortError"])("%s (micro đang bị ứng dụng khác dùng) thì busy, không phải denied", async (name) => {
+    installMedia({ getUserMedia: failWith(name) });
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.requestPermission());
+    expect(result.current.status).toBe("busy");
+  });
+
+  it("busy: đóng ứng dụng kia rồi Thử lại thì sẵn sàng", async () => {
+    let free = false;
+    installMedia({ getUserMedia: () => (free ? Promise.resolve(fakeStream().stream) : busy()) });
+    const { result } = renderHook(() => useRecorder());
+
+    await act(() => result.current.requestPermission());
+    free = true;
+    await act(() => result.current.retry());
+
+    expect(result.current.status).toBe("ready");
+  });
+
+  it.each([
+    ["NotFoundError", "noDevice"],
+    ["OverconstrainedError", "noDevice"],
+    ["SecurityError", "recordError"],
+    ["TypeError", "recordError"],
+    ["SomethingNew", "recordError"],
+  ])("%s không bị báo là micro đang tắt (denied) mà là %s", async (name, expected) => {
+    installMedia({ getUserMedia: failWith(name) });
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.requestPermission());
+    expect(result.current.status).toBe(expected);
+  });
+
+  it("lỗi không phải DOMException cũng không bị báo là denied", async () => {
+    installMedia({ getUserMedia: () => Promise.reject(new Error("lạ")) });
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.requestPermission());
+    expect(result.current.status).toBe("recordError");
+  });
+
+  it("recorder tự dừng giữa chừng: thoát trạng thái đang ghi, đồng hồ dừng, lần ghi sau chạy đúng tốc độ và không bị cắt sớm", async () => {
+    installMedia({ getUserMedia: async () => fakeStream().stream });
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.requestPermission());
+
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(5_000));
+    await act(async () => {
+      FakeMediaRecorder.instances[0].endBySystem();
+      await flushMicrotasks();
+    });
+    expect(result.current.status).toBe("recorded");
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(result.current.elapsedSeconds).toBe(5);
+
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(result.current.elapsedSeconds).toBe(3);
+    await act(async () => vi.advanceTimersByTime(11_000));
+    expect(result.current.status).toBe("recording");
+    expect(result.current.elapsedSeconds).toBe(14);
+
+    await act(async () => vi.advanceTimersByTime(1_000));
+    expect(result.current.status).toBe("recorded");
+    expect(result.current.autoStopped).toBe(true);
   });
 
   it("ghi bằng audio/webm;codecs=opus, đếm giây và tự dừng ở 15 giây", async () => {

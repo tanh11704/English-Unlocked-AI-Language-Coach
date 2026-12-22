@@ -2,7 +2,7 @@ import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../messages/en.json";
-import { denied, fakeStream, installMedia } from "@/test/mediaFakes";
+import { busy, denied, failWith, fakeStream, installMedia } from "@/test/mediaFakes";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { MicCheck } from "./MicCheck";
 
@@ -54,6 +54,39 @@ describe("MicCheck", () => {
     expect(screen.queryByText(/gõ chữ/i)).toBeNull();
   });
 
+  it("micro bận: nói rõ có thể ứng dụng khác đang dùng, focus vào Thử lại, không nói micro đang tắt", async () => {
+    installMedia({ getUserMedia: busy });
+    renderWithIntl(<MicCheck />);
+    await user().click(screen.getByRole("button", { name: "Cho phép micro" }));
+
+    expect(await screen.findByRole("heading", { name: "Chưa dùng được micro" })).toBeInTheDocument();
+    expect(screen.getByText("Có thể ứng dụng khác đang dùng. Bạn đóng ứng dụng đó rồi chạm Thử lại nhé.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thử lại" })).toHaveFocus();
+    expect(screen.queryByText(/Micro đang tắt|cài đặt quyền/)).toBeNull();
+  });
+
+  it("micro bận, giao diện EN", async () => {
+    installMedia({ getUserMedia: busy });
+    renderWithIntl(<MicCheck />, en);
+    await user().click(screen.getByRole("button", { name: "Allow microphone" }));
+
+    expect(await screen.findByRole("heading", { name: "We can't use your microphone" })).toBeInTheDocument();
+    expect(screen.getByText("Another app may be using it. Close that app, then tap Try again.")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["NotFoundError", "Chưa tìm thấy micro"],
+    ["SecurityError", "Chưa ghi được"],
+  ])("%s: hiện '%s', không nói micro đang tắt", async (name, heading) => {
+    installMedia({ getUserMedia: failWith(name) });
+    renderWithIntl(<MicCheck />);
+    await user().click(screen.getByRole("button", { name: "Cho phép micro" }));
+
+    expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
+    expect(screen.queryByText(/Micro đang tắt|cài đặt quyền/)).toBeNull();
+  });
+
   it("Thử lại mà vẫn bị chặn thì báo rõ", async () => {
     installMedia({ getUserMedia: denied });
     renderWithIntl(<MicCheck />);
@@ -75,7 +108,7 @@ describe("MicCheck", () => {
       "Hello, my name is …",
       "Xin chào, tôi tên là …",
       "Đọc tên của bạn vào chỗ …",
-      "Bạn nói tiếng Việt cũng được.",
+      "Đây chỉ là thử micro, bạn nói tiếng Việt cũng được.",
     ].map((s) => text.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);

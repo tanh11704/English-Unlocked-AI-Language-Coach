@@ -103,6 +103,17 @@ export function MicCheck() {
         </Notice>
       )}
 
+      {status === "busy" && (
+        <Notice title={t("busyTitle")}>
+          <p>{t("busyBody")}</p>
+          <div>
+            <Button ref={primaryRef} type="button" onClick={recorder.retry}>
+              {t("retry")}
+            </Button>
+          </div>
+        </Notice>
+      )}
+
       {status === "noDevice" && (
         <Notice title={t("noDeviceTitle")}>
           <p>{t("noDeviceBody")}</p>

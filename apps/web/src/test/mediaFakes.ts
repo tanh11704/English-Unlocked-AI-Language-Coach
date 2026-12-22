@@ -39,6 +39,15 @@ export class FakeMediaRecorder extends EventTarget {
 
   stop() {
     if (this.state === "inactive") return;
+    this.emitStop();
+  }
+
+  /** Trình duyệt tự dừng (ví dụ track kết thúc khi tai nghe Bluetooth ngắt), không qua stop(). */
+  endBySystem() {
+    this.emitStop();
+  }
+
+  private emitStop() {
     this.state = "inactive";
     queueMicrotask(() => {
       const data = Object.assign(new Event("dataavailable"), { data: new Blob(["audio"], { type: "audio/webm" }) });
@@ -77,6 +86,9 @@ export function installMedia({
 
 export const denied = () => Promise.reject(new DOMException("denied", "NotAllowedError"));
 export const noDevice = () => Promise.reject(new DOMException("none", "NotFoundError"));
+/** Micro đang bị ứng dụng khác giữ. */
+export const busy = () => Promise.reject(new DOMException("busy", "NotReadableError"));
+export const failWith = (name: string) => () => Promise.reject(new DOMException("x", name));
 
 /** Promise do test tự resolve, để giả lập người học trả lời hộp thoại quyền sau một lúc. */
 export function deferred<T>() {
