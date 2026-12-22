@@ -7,11 +7,11 @@ Xem [OpenAPI](../../api/API_SPEC.yaml), [EUALC-24](EUALC-24.md) và [quy ước 
 
 - AC-1: shell 5 tab (Trang chủ · Học · Luyện AI · Tiến độ · Cá nhân), trang tạm không có số liệu giả. Theme sáng/tối lưu trong cookie `eu_theme` và được render phía server.
 - Design tokens: nguồn là `packages/design-tokens/tokens.json`. Chạy `pnpm --dir apps/web tokens` để sinh `tokens.css`, không sửa tay file CSS. Swift constant cho iOS thuộc EUALC-123.
-- AC-2: next-intl VI/EN, mặc định `vi`, chọn qua cookie `NEXT_LOCALE`. Lint chặn chuỗi cứng trong JSX và trong `aria-label`, `placeholder`, `alt`, `title`.
+- AC-2: next-intl VI/EN, mặc định `vi`, không theo `Accept-Language`. Người học chọn ở trang Cá nhân; lựa chọn lưu trong cookie `NEXT_LOCALE` (Path=/, SameSite=Lax, 1 năm, chỉ `vi`/`en`). Màn đăng nhập chưa có bộ chọn. Lint chặn chuỗi cứng trong JSX và trong `aria-label`, `placeholder`, `alt`, `title`.
 - AC-3: BFF `/bff`. Proxy chỉ cho phép `GET api/v1/me`. Request thay đổi dữ liệu phải có `Origin` cùng origin. Token nằm trong cookie httpOnly `eu_access` (Path=/) và `eu_refresh` (Path=/bff/auth).
   - Lỗi do BFF trả dùng `INVALID_REQUEST`. Không gọi được backend thì trả 502 với `INTERNAL_ERROR`.
   - **Đăng xuất hiện chỉ xóa cookie.** Refresh token vẫn còn hiệu lực ở backend cho tới khi xong AC3 của EUALC-24.
-- AC-4: manifest, icon (sinh bằng `pnpm --dir apps/web icons`) và `public/sw.js`.
+- AC-4: manifest (chuỗi lấy từ `messages/vi.json`, luôn là tiếng Việt vì manifest không đổi theo cookie), icon (sinh bằng `pnpm --dir apps/web icons`) và `public/sw.js`.
   - Service worker chỉ cache `/_next/static/` và `/icons/`. Không cache `/bff`, trang HTML hay request khác origin.
   - Trang `/mic-check` cho ghi thử tối đa 15 giây bằng `audio/webm;codecs=opus`. Hỗ trợ được nhận biết bằng `MediaRecorder.isTypeSupported`.
   - Bản ghi chỉ nằm trong blob URL, không upload, không log. Rời trang thì dừng ghi, tắt micro và thu hồi blob URL.

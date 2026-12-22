@@ -26,6 +26,28 @@ test("mở app, đăng nhập, vào shell tiếng Việt với phiên trong cook
   expect(me).toMatchObject({ email: USER.email, displayName: "An" });
 });
 
+test("Cá nhân: chọn English đổi giao diện và html lang, tải lại vẫn giữ; chọn lại Tiếng Việt thì về VI", async ({ page }) => {
+  await page.goto("/login?next=%2Fprofile");
+  await page.getByLabel("Email").fill(USER.email);
+  await page.getByLabel("Mật khẩu").fill(USER.password);
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+
+  await page.getByRole("radiogroup", { name: "Ngôn ngữ giao diện" }).getByRole("radio", { name: "English" }).check();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Profile");
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expect(page).toHaveTitle("Profile · English Unlocked");
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Profile");
+
+  await page.getByRole("radiogroup", { name: "Interface language" }).getByRole("radio", { name: "Tiếng Việt" }).check();
+  await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cá nhân");
+});
+
 test("sai mật khẩu: báo nhẹ nhàng, vẫn ở trang đăng nhập", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill(USER.email);
