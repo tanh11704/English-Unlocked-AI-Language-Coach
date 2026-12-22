@@ -86,7 +86,10 @@ class MeSecurityIT(
                     content = """{"email":"$email","password":"mat khau 123","displayName":"An"}"""
                 }.andReturn()
         start.response.status shouldBe 202
-        val id = Regex("[0-9a-f-]{36}").find(start.response.contentAsString)!!.value
+        val id =
+            requireNotNull(
+                Regex("[0-9a-f-]{36}").find(start.response.contentAsString),
+            ) { "thiếu registrationId" }.value
         await().atMost(Duration.ofSeconds(5)).until { mail.textsTo(email).isNotEmpty() }
         val tokens =
             mvc
@@ -95,7 +98,10 @@ class MeSecurityIT(
                     content = """{"code":"${mail.lastCodeFor(email)}"}"""
                 }.andReturn()
                 .response.contentAsString
-        val access = Regex("\"accessToken\":\"([^\"]+)\"").find(tokens)!!.groupValues[1]
+        val access =
+            requireNotNull(
+                Regex("\"accessToken\":\"([^\"]+)\"").find(tokens),
+            ) { "thiếu accessToken" }.groupValues[1]
 
         mvc.get("/api/v1/me") { header("Authorization", "Bearer $access") }.andExpect {
             status { isOk() }

@@ -105,4 +105,12 @@ class LegacyUsersAccessIT(
         foreign.snapshot() shouldBe unknown.snapshot()
         foreign.response.contentAsString.contains(other) shouldBe false
     }
+
+    // Bổ sung (vòng review): so UUID theo giá trị
+    @Test
+    fun `should return my own user when the path uses upper case uuid`() {
+        val me = createUser()
+
+        getUser(me.uppercase(), tokenFor(me)).response.status shouldBe 200
+    }
 }

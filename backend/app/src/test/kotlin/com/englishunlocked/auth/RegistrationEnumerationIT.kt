@@ -51,16 +51,18 @@ class RegistrationEnumerationIT(
             response.contentAsString.replace(uuid, "<id>"),
         )
 
-    private fun register(email: String) =
-        mvc
-            .post("/api/v1/auth/registrations") {
-                contentType = MediaType.APPLICATION_JSON
-                content = """{"email":"$email","password":"mat khau 123","displayName":"An"}"""
-            }.andReturn()
+    private fun register(
+        email: String,
+        password: String = "mat khau 123",
+    ) = mvc
+        .post("/api/v1/auth/registrations") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"$email","password":"$password","displayName":"An"}"""
+        }.andReturn()
 
     private fun idOf(result: MvcResult): String {
         withClue("register phải trả 202 kèm registrationId") { result.response.status shouldBe 202 }
-        return uuid.find(result.response.contentAsString)!!.value
+        return requireNotNull(uuid.find(result.response.contentAsString)) { "thiếu registrationId" }.value
     }
 
     private fun verify(
@@ -166,5 +168,29 @@ class RegistrationEnumerationIT(
         // Lượt đăng ký đã được lưu: verify sai trả 400 chứ không phải 404
         verify(idOf(result), "000000").response.status shouldBe 400
         mail.textsTo(failing) shouldHaveSize 0
+    }
+
+    // Bổ sung (N1): đăng ký bằng mật khẩu tự chọn rồi đăng nhập không được lộ email đã có tài khoản
+    private fun login(
+        email: String,
+        password: String,
+    ) = mvc
+        .post("/api/v1/auth/login") {
+            contentType = MediaType.APPLICATION_JSON
+            content = """{"email":"$email","password":"$password"}"""
+        }.andReturn()
+
+    @Test
+    fun `should answer login identically after registering with the same password for new and existing email`() {
+        val attackerPassword = "mat khau ke do tham"
+        register(fresh, attackerPassword).response.status shouldBe 202
+        register(owner, attackerPassword).response.status shouldBe 202
+
+        val real = login(fresh, attackerPassword)
+        val existing = login(owner, attackerPassword)
+
+        real.response.status shouldBe 401
+        real.response.contentAsString.contains("IDENTITY_INVALID_CREDENTIALS") shouldBe true
+        real.snapshot() shouldBe existing.snapshot()
     }
 }
