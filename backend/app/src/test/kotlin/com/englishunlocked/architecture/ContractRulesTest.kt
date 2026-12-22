@@ -30,4 +30,9 @@ class ContractRulesTest {
     fun `C3 should pass when rest controllers declare no mappings outside the spec`() {
         ContractRules.controllersDeclareNoOwnMappingRule().check(productionClasses)
     }
+
+    @Test
+    fun `C4 should pass when every contract interface has exactly one controller`() {
+        ContractRules.everyContractInterfaceHasOneControllerRule().check(productionClasses)
+    }
 }

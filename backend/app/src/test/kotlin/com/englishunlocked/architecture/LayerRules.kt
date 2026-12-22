@@ -1,69 +1,82 @@
 package com.englishunlocked.architecture
 
-import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
-import com.lemonappdev.konsist.api.verify.assertFalse
+import com.tngtech.archunit.base.DescribedPredicate
+import com.tngtech.archunit.core.domain.JavaClass
+import com.tngtech.archunit.lang.ArchCondition
+import com.tngtech.archunit.lang.ArchRule
+import com.tngtech.archunit.lang.ConditionEvents
+import com.tngtech.archunit.lang.SimpleConditionEvent
+import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 
 /**
  * Layer dependency rules, shared by the production check and the negative tests.
  * A layer is the package segment right after the module: `<root>.<module>.<layer>`.
+ * Rules read bytecode, so fully qualified names and annotations count, not only imports.
  */
 object LayerRules {
-    private val frameworkPrefixes =
+    const val ROOT = "com.englishunlocked"
+
+    private val frameworkPackages =
         listOf("org.springframework", "org.jooq", "jakarta", "com.fasterxml", "tools.jackson")
 
     private fun layerOf(
-        name: String,
+        packageName: String,
         root: String,
-    ): String? = name.removePrefix("$root.").split(".").getOrNull(1)
+    ): String? =
+        packageName
+            .takeIf { it.startsWith("$root.") }
+            ?.removePrefix("$root.")
+            ?.split(".")
+            ?.getOrNull(1)
 
-    private fun List<KoFileDeclaration>.inLayer(
+    private fun inLayer(
         layer: String,
         root: String,
-    ) = filter { file -> file.packagee?.name?.let { layerOf(it, root) } == layer }
-
-    private fun List<KoFileDeclaration>.assertNoImportFromLayers(
-        root: String,
-        forbidden: Set<String>,
-        rule: String,
-        message: String,
-    ) = assertFalse(additionalMessage = message, testName = rule) { file ->
-        file.imports.any { layerOf(it.name, root) in forbidden }
+    ) = object : DescribedPredicate<JavaClass>("reside in layer '$layer'") {
+        override fun test(input: JavaClass) = layerOf(input.packageName, root) == layer
     }
 
-    /** L1: domain must not import Spring, jOOQ, Jakarta or Jackson. */
-    fun domainMustNotDependOnFrameworks(
-        files: List<KoFileDeclaration>,
+    private fun layerRule(
+        id: String,
+        layer: String,
         root: String,
-    ) = files
-        .inLayer(
-            "domain",
-            root,
-        ).assertFalse(
-            additionalMessage = "L1 violation: domain imports a framework",
-            testName = "L1 domain must not depend on frameworks",
-        ) { file ->
-            file.imports.any { imp -> frameworkPrefixes.any { imp.name.startsWith(it) } }
+        description: String,
+        forbidden: (JavaClass) -> Boolean,
+    ): ArchRule =
+        classes()
+            .that(inLayer(layer, root))
+            .should(
+                object : ArchCondition<JavaClass>(description) {
+                    override fun check(
+                        item: JavaClass,
+                        events: ConditionEvents,
+                    ) {
+                        item.directDependenciesFromSelf
+                            .filter { forbidden(it.targetClass) }
+                            .forEach { dep ->
+                                val message = "$id violation: ${item.name} depends on ${dep.targetClass.name}"
+                                events.add(SimpleConditionEvent.violated(dep, message))
+                            }
+                    }
+                },
+            ).allowEmptyShould(true)
+            .because("$id: $layer must $description")
+
+    /** L1: domain must not depend on Spring, jOOQ, Jakarta or Jackson. */
+    fun domainMustNotDependOnFrameworks(root: String = ROOT): ArchRule =
+        layerRule("L1", "domain", root, "not depend on frameworks") { target ->
+            frameworkPackages.any { target.packageName.startsWith(it) }
         }
 
-    /** L2: application must not import infrastructure or presentation. */
-    fun applicationMustNotDependOnInfrastructureOrPresentation(
-        files: List<KoFileDeclaration>,
-        root: String,
-    ) = files.inLayer("application", root).assertNoImportFromLayers(
-        root,
-        setOf("infrastructure", "presentation"),
-        "L2 application must not depend on infrastructure or presentation",
-        "L2 violation: application imports infrastructure or presentation",
-    )
+    /** L2: application must not depend on infrastructure or presentation. */
+    fun applicationMustNotDependOnInfrastructureOrPresentation(root: String = ROOT): ArchRule =
+        layerRule("L2", "application", root, "not depend on infrastructure or presentation") {
+            layerOf(it.packageName, root) in setOf("infrastructure", "presentation")
+        }
 
-    /** L3: domain must not import application, infrastructure or presentation. */
-    fun domainMustNotDependOnOtherLayers(
-        files: List<KoFileDeclaration>,
-        root: String,
-    ) = files.inLayer("domain", root).assertNoImportFromLayers(
-        root,
-        setOf("application", "infrastructure", "presentation"),
-        "L3 domain must not depend on other layers",
-        "L3 violation: domain imports application, infrastructure or presentation",
-    )
+    /** L3: domain must not depend on application, infrastructure or presentation. */
+    fun domainMustNotDependOnOtherLayers(root: String = ROOT): ArchRule =
+        layerRule("L3", "domain", root, "not depend on application, infrastructure or presentation") {
+            layerOf(it.packageName, root) in setOf("application", "infrastructure", "presentation")
+        }
 }

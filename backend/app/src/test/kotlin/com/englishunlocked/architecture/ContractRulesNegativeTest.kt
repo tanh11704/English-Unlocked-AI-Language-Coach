@@ -3,6 +3,7 @@ package com.englishunlocked.architecture
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import org.junit.jupiter.api.Test
 
 class ContractRulesNegativeTest {
@@ -27,7 +28,8 @@ class ContractRulesNegativeTest {
                 ContractRules.controllersImplementContractRule("$base.api").check(fixtures("api", "nocontract"))
             }
         error.message shouldContain "C2 violation"
-        error.message shouldContain "ControllerWithoutContract"
+        error.message shouldContain "nocontract.ControllerWithoutContract"
+        error.message shouldContain "ResponseBodyControllerWithoutContract"
     }
 
     @Test
@@ -39,5 +41,20 @@ class ContractRulesNegativeTest {
         error.message shouldContain "C3 violation"
         error.message shouldContain "ControllerWithExtraMapping"
         error.message shouldContain "ControllerWithClassMapping"
+        error.message shouldContain "ResponseBodyControllerWithMapping"
+    }
+
+    @Test
+    fun `C4 should fail when a contract interface has no controller or more than one`() {
+        val error =
+            shouldThrow<AssertionError> {
+                ContractRules
+                    .everyContractInterfaceHasOneControllerRule("$base.coverage.api")
+                    .check(fixtures("coverage"))
+            }
+        error.message shouldContain "C4 violation"
+        error.message shouldContain "coverage.api.UnimplementedApi"
+        error.message shouldContain "coverage.api.TwiceImplementedApi"
+        error.message shouldNotContain "coverage.api.ImplementedApi "
     }
 }

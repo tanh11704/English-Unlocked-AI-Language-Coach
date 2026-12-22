@@ -4,6 +4,8 @@ import com.englishunlocked.architecture.LayerRules
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
+import com.tngtech.archunit.core.importer.ClassFileImporter
+import com.tngtech.archunit.core.importer.ImportOption
 import org.junit.jupiter.api.Test
 
 private const val ROOT = "com.englishunlocked"
@@ -14,6 +16,11 @@ private fun moduleOf(name: String): String = name.removePrefix("$ROOT.").substri
 private fun layerOf(name: String): String? = name.removePrefix("$ROOT.").split(".").getOrNull(1)
 
 class ArchitectureTest {
+    private val productionClasses =
+        ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(ROOT)
+
     private val files =
         Konsist
             .scopeFromProduction()
@@ -24,12 +31,12 @@ class ArchitectureTest {
 
     @Test
     fun `domain should not depend on frameworks`() {
-        LayerRules.domainMustNotDependOnFrameworks(files, ROOT)
+        LayerRules.domainMustNotDependOnFrameworks().check(productionClasses)
     }
 
     @Test
     fun `application should not depend on infrastructure or presentation`() {
-        LayerRules.applicationMustNotDependOnInfrastructureOrPresentation(files, ROOT)
+        LayerRules.applicationMustNotDependOnInfrastructureOrPresentation().check(productionClasses)
     }
 
     @Test
@@ -54,6 +61,6 @@ class ArchitectureTest {
 
     @Test
     fun `domain should not depend on other layers`() {
-        LayerRules.domainMustNotDependOnOtherLayers(files, ROOT)
+        LayerRules.domainMustNotDependOnOtherLayers().check(productionClasses)
     }
 }
