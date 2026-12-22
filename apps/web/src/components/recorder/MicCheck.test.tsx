@@ -89,6 +89,17 @@ describe("MicCheck", () => {
     expect(await screen.findByText("Hello, my name is …")).toHaveAttribute("lang", "en");
   });
 
+  it.each([
+    ["vi", undefined],
+    ["en", en],
+  ])("giao diện %s: nghĩa tiếng Việt gắn lang=vi để trình đọc màn hình đọc đúng giọng (L2)", async (_locale, messages) => {
+    installMedia({ getUserMedia: async () => fakeStream().stream });
+    renderWithIntl(<MicCheck />, messages);
+    await user().click(screen.getByRole("button", { name: messages ? "Allow microphone" : "Cho phép micro" }));
+
+    expect(await screen.findByText("Xin chào, tôi tên là …")).toHaveAttribute("lang", "vi");
+  });
+
   it("đang ghi: đồng hồ 0:06 / 0:15 và nút Dừng; tự dừng ở 15 giây rồi cho nghe lại", async () => {
     installMedia({ getUserMedia: async () => fakeStream().stream });
     const { container } = renderWithIntl(<MicCheck />);

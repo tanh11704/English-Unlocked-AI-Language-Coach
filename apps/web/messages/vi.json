@@ -55,7 +55,6 @@
     "noDeviceTitle": "Chưa tìm thấy micro",
     "noDeviceBody": "Bạn kiểm tra tai nghe hoặc micro rồi chạm Thử lại nhé.",
     "instruction": "Chạm nút ghi rồi đọc câu này:",
-    "meaning": "Xin chào, tôi tên là …",
     "blankHint": "Đọc tên của bạn vào chỗ …",
     "start": "Bắt đầu ghi",
     "recording": "Đang ghi… {elapsed} / {max}",
