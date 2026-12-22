@@ -9,9 +9,13 @@ export function fakeStream() {
   return { track, stream: { getTracks: () => [track], getAudioTracks: () => [track] } as unknown as MediaStream };
 }
 
-/** MediaRecorder giả: phát dataavailable rồi stop khi gọi stop(), hỗ trợ cả on* lẫn addEventListener. */
+/**
+ * MediaRecorder giả. Như trình duyệt thật, dataavailable và stop đến bất đồng bộ (microtask) sau stop().
+ * Hỗ trợ cả on* lẫn addEventListener. failOn giả lập lỗi khi tạo hoặc khi start().
+ */
 export class FakeMediaRecorder extends EventTarget {
   static supported = true;
+  static failOn: "construct" | "start" | null = null;
   static instances: FakeMediaRecorder[] = [];
   static isTypeSupported = vi.fn((type: string) => FakeMediaRecorder.supported && type === "audio/webm;codecs=opus");
 
@@ -24,27 +28,40 @@ export class FakeMediaRecorder extends EventTarget {
     readonly options?: MediaRecorderOptions,
   ) {
     super();
+    if (FakeMediaRecorder.failOn === "construct") throw new DOMException("bad options", "NotSupportedError");
     FakeMediaRecorder.instances.push(this);
   }
 
   start() {
+    if (FakeMediaRecorder.failOn === "start") throw new DOMException("track ended", "InvalidStateError");
     this.state = "recording";
   }
 
   stop() {
     if (this.state === "inactive") return;
     this.state = "inactive";
-    const data = Object.assign(new Event("dataavailable"), { data: new Blob(["audio"], { type: "audio/webm" }) });
-    this.ondataavailable?.(data);
-    this.dispatchEvent(data);
-    const stop = new Event("stop");
-    this.onstop?.(stop);
-    this.dispatchEvent(stop);
+    queueMicrotask(() => {
+      const data = Object.assign(new Event("dataavailable"), { data: new Blob(["audio"], { type: "audio/webm" }) });
+      this.ondataavailable?.(data);
+      this.dispatchEvent(data);
+      const stop = new Event("stop");
+      this.onstop?.(stop);
+      this.dispatchEvent(stop);
+    });
   }
 }
 
-export function installMedia({ supported = true, getUserMedia }: { supported?: boolean; getUserMedia: () => Promise<MediaStream> }) {
+export function installMedia({
+  supported = true,
+  failOn = null,
+  getUserMedia,
+}: {
+  supported?: boolean;
+  failOn?: (typeof FakeMediaRecorder)["failOn"];
+  getUserMedia: () => Promise<MediaStream>;
+}) {
   FakeMediaRecorder.supported = supported;
+  FakeMediaRecorder.failOn = failOn;
   FakeMediaRecorder.instances = [];
   FakeMediaRecorder.isTypeSupported.mockClear();
   vi.stubGlobal("MediaRecorder", FakeMediaRecorder);
@@ -60,3 +77,13 @@ export function installMedia({ supported = true, getUserMedia }: { supported?: b
 
 export const denied = () => Promise.reject(new DOMException("denied", "NotAllowedError"));
 export const noDevice = () => Promise.reject(new DOMException("none", "NotFoundError"));
+
+/** Promise do test tự resolve, để giả lập người học trả lời hộp thoại quyền sau một lúc. */
+export function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+/** Chờ các microtask đang xếp hàng (sự kiện của MediaRecorder giả). */
+export const flushMicrotasks = () => new Promise<void>((r) => queueMicrotask(r));

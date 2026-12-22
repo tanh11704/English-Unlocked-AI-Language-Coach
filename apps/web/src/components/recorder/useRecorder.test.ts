@@ -1,6 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { denied, FakeMediaRecorder, fakeStream, installMedia, noDevice } from "@/test/mediaFakes";
+import { deferred, denied, FakeMediaRecorder, fakeStream, flushMicrotasks, installMedia, noDevice } from "@/test/mediaFakes";
 import { MAX_RECORDING_SECONDS, useRecorder } from "./useRecorder";
 
 describe("useRecorder", () => {
@@ -86,7 +87,7 @@ describe("useRecorder", () => {
     act(() => vi.advanceTimersByTime(6_000));
     expect(result.current.elapsedSeconds).toBe(6);
 
-    act(() => vi.advanceTimersByTime(9_000));
+    await act(async () => vi.advanceTimersByTime(9_000));
     expect(result.current.status).toBe("recorded");
     expect(result.current.autoStopped).toBe(true);
     expect(result.current.audioUrl).toBe("blob:mic-check-1");
@@ -99,7 +100,7 @@ describe("useRecorder", () => {
 
     act(() => result.current.start());
     act(() => vi.advanceTimersByTime(3_000));
-    act(() => result.current.stop());
+    await act(async () => result.current.stop());
 
     expect(result.current.status).toBe("recorded");
     expect(result.current.autoStopped).toBe(false);
@@ -110,7 +111,7 @@ describe("useRecorder", () => {
     const { result } = renderHook(() => useRecorder());
     await act(() => result.current.requestPermission());
     act(() => result.current.start());
-    act(() => result.current.stop());
+    await act(async () => result.current.stop());
 
     act(() => result.current.discard());
 
@@ -129,10 +130,12 @@ describe("useRecorder", () => {
 
     expect(FakeMediaRecorder.instances).toHaveLength(1);
     unmount();
+    await flushMicrotasks(); // sự kiện stop đến sau khi đã rời màn hình, như trình duyệt thật
 
     expect(FakeMediaRecorder.instances[0].state).toBe("inactive");
     expect(track.stop).toHaveBeenCalled();
-    expect(media.revokeObjectURL).toHaveBeenCalledWith("blob:mic-check-1");
+    // Không được tạo blob URL mới sau khi rời màn hình (bản ghi không bị giữ lại).
+    expect(media.createObjectURL).not.toHaveBeenCalled();
     expect(media.fetchSpy).not.toHaveBeenCalled();
   });
 
@@ -142,11 +145,79 @@ describe("useRecorder", () => {
     const { result, unmount } = renderHook(() => useRecorder());
     await act(() => result.current.requestPermission());
     act(() => result.current.start());
-    act(() => result.current.stop());
+    await act(async () => result.current.stop());
 
     unmount();
 
     expect(track.stop).toHaveBeenCalled();
     expect(media.revokeObjectURL).toHaveBeenCalledWith("blob:mic-check-1");
+  });
+
+  it("H2: rời màn hình khi hộp thoại quyền đang mở, cấp quyền sau đó: micro vẫn bị tắt", async () => {
+    const { stream, track } = fakeStream();
+    const answer = deferred<MediaStream>();
+    installMedia({ getUserMedia: () => answer.promise });
+    const { result, unmount } = renderHook(() => useRecorder());
+
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.requestPermission();
+    });
+    unmount();
+    answer.resolve(stream);
+    await act(() => pending);
+
+    expect(track.stop).toHaveBeenCalled();
+  });
+
+  it("M1: trong StrictMode (dev) xin quyền xong vẫn giữ micro để ghi", async () => {
+    const { stream, track } = fakeStream();
+    installMedia({ getUserMedia: async () => stream });
+    const { result } = renderHook(() => useRecorder(), { wrapper: StrictMode });
+
+    await act(() => result.current.requestPermission());
+
+    expect(result.current.status).toBe("ready");
+    expect(track.stop).not.toHaveBeenCalled();
+  });
+
+  it("M1: trong StrictMode (dev) ghi rồi dừng thì có bản ghi", async () => {
+    installMedia({ getUserMedia: async () => fakeStream().stream });
+    const { result } = renderHook(() => useRecorder(), { wrapper: StrictMode });
+    await act(() => result.current.requestPermission());
+
+    act(() => result.current.start());
+    await act(async () => result.current.stop());
+
+    expect(result.current.status).toBe("recorded");
+    expect(result.current.audioUrl).toBe("blob:mic-check-1");
+  });
+
+  it.each(["construct", "start"] as const)(
+    "L4: MediaRecorder lỗi khi %s: báo lỗi ghi, tắt micro, không ném lỗi ra ngoài",
+    async (failOn) => {
+      const { stream, track } = fakeStream();
+      installMedia({ failOn, getUserMedia: async () => stream });
+      const { result } = renderHook(() => useRecorder());
+      await act(() => result.current.requestPermission());
+
+      expect(() => act(() => result.current.start())).not.toThrow();
+
+      expect(result.current.status).toBe("recordError");
+      expect(track.stop).toHaveBeenCalled();
+    },
+  );
+
+  it("L4: sau lỗi ghi, Thử lại xin micro mới và sẵn sàng", async () => {
+    const media = installMedia({ failOn: "start", getUserMedia: async () => fakeStream().stream });
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.requestPermission());
+    act(() => result.current.start());
+
+    FakeMediaRecorder.failOn = null;
+    await act(() => result.current.retry());
+
+    expect(media.getUserMedia).toHaveBeenCalledTimes(2);
+    expect(result.current.status).toBe("ready");
   });
 });

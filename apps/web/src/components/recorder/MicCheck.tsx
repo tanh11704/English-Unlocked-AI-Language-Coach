@@ -2,10 +2,10 @@
 
 import { Mic, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { micCheckSample } from "@/content/micCheck";
-import { MAX_RECORDING_SECONDS, useRecorder } from "./useRecorder";
+import { MAX_RECORDING_SECONDS, type RecorderStatus, useRecorder } from "./useRecorder";
 
 function clock(seconds: number) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -25,6 +25,17 @@ export function MicCheck() {
   const recorder = useRecorder();
   const audioRef = useRef<HTMLAudioElement>(null);
   const { status } = recorder;
+
+  // Nút chính của mỗi bước. Khi bước đổi, focus chuyển sang đó để người dùng bàn phím
+  // và trình đọc màn hình không bị rơi về đầu trang khi nút cũ biến mất.
+  const primaryRef = useRef<HTMLButtonElement>(null);
+  const previousStatus = useRef<RecorderStatus>(status);
+  useEffect(() => {
+    const from = previousStatus.current;
+    previousStatus.current = status;
+    if (from === status || from === "checking") return;
+    primaryRef.current?.focus();
+  }, [status]);
 
   const sample = (
     <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-6">
@@ -53,7 +64,11 @@ export function MicCheck() {
           <p>{t("intro")}</p>
           {status === "requesting" && <p role="status">{t("requesting")}</p>}
           <div>
-            <Button type="button" onClick={recorder.requestPermission} disabled={status === "requesting"}>
+            <Button
+              type="button"
+              onClick={recorder.requestPermission}
+              disabled={status === "requesting"}
+            >
               <Mic aria-hidden="true" />
               {t("allow")}
             </Button>
@@ -67,7 +82,18 @@ export function MicCheck() {
           {recorder.stillBlocked && <p role="status">{t("stillBlocked")}</p>}
           <p className="text-muted-foreground">{t("otherParts")}</p>
           <div>
-            <Button type="button" onClick={recorder.retry}>
+            <Button ref={primaryRef} type="button" onClick={recorder.retry}>
+              {t("retry")}
+            </Button>
+          </div>
+        </Notice>
+      )}
+
+      {status === "recordError" && (
+        <Notice title={t("recordErrorTitle")}>
+          <p>{t("recordErrorBody")}</p>
+          <div>
+            <Button ref={primaryRef} type="button" onClick={recorder.retry}>
               {t("retry")}
             </Button>
           </div>
@@ -78,7 +104,7 @@ export function MicCheck() {
         <Notice title={t("noDeviceTitle")}>
           <p>{t("noDeviceBody")}</p>
           <div>
-            <Button type="button" onClick={recorder.retry}>
+            <Button ref={primaryRef} type="button" onClick={recorder.retry}>
               {t("retry")}
             </Button>
           </div>
@@ -93,7 +119,7 @@ export function MicCheck() {
             <div className="flex flex-col gap-3">
               {recorder.deleted && <p role="status">{t("deleted")}</p>}
               <div>
-                <Button type="button" onClick={recorder.start} className="min-h-14 px-6 text-lg">
+                <Button ref={primaryRef} type="button" onClick={recorder.start} className="min-h-14 px-6 text-lg">
                   <Mic aria-hidden="true" />
                   {t("start")}
                 </Button>
@@ -103,6 +129,9 @@ export function MicCheck() {
 
           {status === "recording" && (
             <div className="flex flex-col gap-3">
+              <p role="status" className="sr-only">
+                {t("recordingStarted")}
+              </p>
               <p role="timer" aria-live="off" className="text-lg font-semibold tabular-nums">
                 {t("recording", {
                   elapsed: clock(recorder.elapsedSeconds),
@@ -110,7 +139,7 @@ export function MicCheck() {
                 })}
               </p>
               <div>
-                <Button type="button" onClick={recorder.stop} className="min-h-14 px-6 text-lg">
+                <Button ref={primaryRef} type="button" onClick={recorder.stop} className="min-h-14 px-6 text-lg">
                   <Square aria-hidden="true" />
                   {t("stop")}
                 </Button>
@@ -125,7 +154,7 @@ export function MicCheck() {
               </p>
               <audio ref={audioRef} src={recorder.audioUrl} preload="auto" />
               <div className="flex flex-wrap gap-3">
-                <Button type="button" onClick={() => void audioRef.current?.play().catch(() => {})}>
+                <Button ref={primaryRef} type="button" onClick={() => void audioRef.current?.play().catch(() => {})}>
                   {t("play")}
                 </Button>
                 <Button type="button" variant="outline" onClick={recorder.start}>

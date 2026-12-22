@@ -118,4 +118,54 @@ describe("MicCheck", () => {
     expect(container.textContent).not.toMatch(/điểm|phát âm|giọng (của bạn )?(chuẩn|tốt|kém)/i);
     expect(media.fetchSpy).not.toHaveBeenCalled();
   });
+
+  it("L4: không bắt đầu ghi được thì báo nhẹ nhàng và có Thử lại", async () => {
+    installMedia({ failOn: "start", getUserMedia: async () => fakeStream().stream });
+    renderWithIntl(<MicCheck />);
+    await toReady();
+
+    await user().click(screen.getByRole("button", { name: "Bắt đầu ghi" }));
+
+    expect(await screen.findByRole("heading", { name: "Chưa ghi được" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
+  });
+
+  it("M3: dùng bàn phím, focus luôn chuyển sang nút chính của bước mới", async () => {
+    installMedia({ getUserMedia: async () => fakeStream().stream });
+    renderWithIntl(<MicCheck />);
+    const u = user();
+
+    await u.tab();
+    expect(screen.getByRole("button", { name: "Cho phép micro" })).toHaveFocus();
+    await u.keyboard("{Enter}");
+    expect(await screen.findByRole("button", { name: "Bắt đầu ghi" })).toHaveFocus();
+
+    await u.keyboard("{Enter}");
+    expect(await screen.findByRole("button", { name: "Dừng" })).toHaveFocus();
+
+    await u.keyboard("{Enter}");
+    expect(await screen.findByRole("button", { name: "Nghe lại" })).toHaveFocus();
+
+    await u.click(screen.getByRole("button", { name: "Xóa" }));
+    expect(await screen.findByRole("button", { name: "Bắt đầu ghi" })).toHaveFocus();
+  });
+
+  it("M3: bắt đầu ghi thì trình đọc màn hình được báo đang ghi", async () => {
+    installMedia({ getUserMedia: async () => fakeStream().stream });
+    renderWithIntl(<MicCheck />);
+    await toReady();
+
+    await user().click(screen.getByRole("button", { name: "Bắt đầu ghi" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Đang ghi");
+  });
+
+  it("M3: bị từ chối thì focus vào Thử lại", async () => {
+    installMedia({ getUserMedia: denied });
+    renderWithIntl(<MicCheck />);
+
+    await user().click(screen.getByRole("button", { name: "Cho phép micro" }));
+
+    expect(await screen.findByRole("button", { name: "Thử lại" })).toHaveFocus();
+  });
 });

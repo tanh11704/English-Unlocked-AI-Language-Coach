@@ -66,6 +66,9 @@
     "again": "Record again",
     "delete": "Delete",
     "localOnly": "The recording stays on your device and is deleted when you leave this page.",
-    "deleted": "Recording deleted."
+    "deleted": "Recording deleted.",
+    "recordErrorTitle": "Couldn't start recording",
+    "recordErrorBody": "Something went wrong when recording started. Tap Try again.",
+    "recordingStarted": "Recording."
   }
 }

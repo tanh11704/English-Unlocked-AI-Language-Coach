@@ -66,6 +66,9 @@
     "again": "Ghi lại",
     "delete": "Xóa",
     "localOnly": "Bản ghi chỉ ở trên máy và sẽ tự xóa khi bạn rời trang này.",
-    "deleted": "Đã xóa bản ghi."
+    "deleted": "Đã xóa bản ghi.",
+    "recordErrorTitle": "Chưa ghi được",
+    "recordErrorBody": "Có trục trặc khi bắt đầu ghi. Bạn chạm Thử lại nhé.",
+    "recordingStarted": "Đang ghi."
   }
 }
