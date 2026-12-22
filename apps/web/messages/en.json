@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "English Unlocked",
+    "description": "Your AI English coach"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "learn": "Learn",
+    "ai": "AI Practice",
+    "progress": "Progress",
+    "profile": "Profile"
+  },
+  "locale": {
+    "label": "Interface language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}

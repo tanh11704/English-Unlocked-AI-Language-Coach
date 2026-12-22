@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "English Unlocked",
+    "description": "Huấn luyện viên tiếng Anh cùng AI"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Trang chủ",
+    "learn": "Học",
+    "ai": "Luyện AI",
+    "progress": "Tiến độ",
+    "profile": "Cá nhân"
+  },
+  "locale": {
+    "label": "Ngôn ngữ giao diện",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  }
+}
