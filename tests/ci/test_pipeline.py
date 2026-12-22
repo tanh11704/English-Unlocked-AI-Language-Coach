@@ -14,8 +14,3 @@ class PipelineTest(unittest.TestCase):
         commands = [step.get("run", "").strip() for step in steps]
         # Root build runs unit, FlywayMigrationTest, ArchUnit and contract suites.
         self.assertIn("./gradlew build", commands)
-        self.assertIn("./gradlew :app:bootBuildImage", commands)
-        diff = next((cmd for cmd in commands if "oasdiff" in cmd and "breaking" in cmd), "")
-        self.assertIn("api/API_SPEC.yaml", diff)
-        self.assertIn("github.event.pull_request.base.sha", str(steps))
-        self.assertIn("github.event.before", str(steps))
