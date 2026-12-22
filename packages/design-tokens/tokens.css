@@ -1,0 +1,25 @@
+/* Sinh từ tokens.json bằng `node packages/design-tokens/build-css.mjs`. Không sửa tay. */
+
+:root {
+  color-scheme: light;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --primary: #4338ca;
+  --primary-foreground: #ffffff;
+  --border: #cbd5e1;
+  --ring: #4338ca;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0f172a;
+  --surface: #1e293b;
+  --foreground: #f1f5f9;
+  --muted-foreground: #a3b1c6;
+  --primary: #a5b4fc;
+  --primary-foreground: #1e1b4b;
+  --border: #334155;
+  --ring: #a5b4fc;
+}

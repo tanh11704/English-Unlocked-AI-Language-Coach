@@ -15,5 +15,16 @@
     "label": "Interface language",
     "vi": "Tiếng Việt",
     "en": "English"
+  },
+  "theme": {
+    "dark": "Dark mode"
+  },
+  "comingSoon": {
+    "title": "This section is being prepared",
+    "home": "Your daily learning plan will appear here.",
+    "learn": "You will practise vocabulary, pronunciation and listening here.",
+    "ai": "You will chat and practise speaking with AI here.",
+    "progress": "Your progress will appear after your first lesson.",
+    "profile": "Your account settings and learning goals will live here."
   }
 }

@@ -1,1 +1,16 @@
 @import "tailwindcss";
+@import "../../../../packages/design-tokens/tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Ánh xạ token ngữ nghĩa sang Tailwind. Giá trị nằm ở packages/design-tokens/tokens.json. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+}
