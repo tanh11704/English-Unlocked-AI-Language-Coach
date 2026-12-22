@@ -40,3 +40,6 @@ abstract class TooManyRequestsException(
     message: String,
     val retryAfter: Duration,
 ) : DomainException(errorCode, message)
+
+/** Dữ liệu vào không hợp lệ theo quy tắc domain; cùng mã với lỗi validation của Spring MVC. */
+class InvalidRequestException : BadRequestException("INVALID_REQUEST", "Yêu cầu không hợp lệ.")
