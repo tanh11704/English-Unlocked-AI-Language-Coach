@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
+  // Test không cần Tailwind; tránh nạp postcss.config.mjs dạng chuỗi của Next.
+  css: { postcss: { plugins: [] } },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },

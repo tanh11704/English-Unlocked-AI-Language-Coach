@@ -50,4 +50,26 @@ describe("không hardcode chuỗi hiển thị", () => {
     ].join("\n");
     expect(await lint(code)).toEqual([]);
   }, 30_000);
+
+  it.each([
+    ["điều kiện ba ngôi", `{open ? "Đóng" : "Mở"}`],
+    ["template có biến", "{`Xin chào ${name}`}"],
+    ["toán tử &&", `{open && "Đóng"}`],
+    ["toán tử ||", `{label || "Đóng"}`],
+    ["nối chuỗi", `{"Xin chào " + name}`],
+  ])("báo lỗi khi aria-label có chuỗi cứng trong %s", async (_case, value) => {
+    const code = `export default function X({ open, name, label }: { open: boolean; name: string; label?: string }) { return <button aria-label=${value} />; }\n`;
+    const messages = await lint(code);
+    expect(messages.map((m) => m.message).join("\n")).toMatch(HARDCODED_ATTRIBUTE);
+  }, 30_000);
+
+  it("không báo nhầm khi biểu thức chỉ chọn giữa các t() hoặc dùng số", async () => {
+    const code = [
+      `export default function X({ t, open, count }: { t: (k: string) => string; open: boolean; count: number }) {`,
+      `  return <button aria-label={open ? t("close") : t("open")} title={count > 0 ? t("many") : t("none")} />;`,
+      `}`,
+      ``,
+    ].join("\n");
+    expect(await lint(code)).toEqual([]);
+  }, 30_000);
 });

@@ -19,10 +19,10 @@ const config = [
       "react/jsx-no-literals": ["error", { noStrings: true, ignoreProps: true }],
       "no-restricted-syntax": [
         "error",
+        // Bắt mọi chuỗi trong giá trị thuộc tính (kể cả trong ?:, &&, ||, +), trừ đối số của t().
         ...[
-          `JSXAttribute[name.name=${TEXT_ATTRIBUTES}] > Literal`,
-          `JSXAttribute[name.name=${TEXT_ATTRIBUTES}] > JSXExpressionContainer > Literal`,
-          `JSXAttribute[name.name=${TEXT_ATTRIBUTES}] > JSXExpressionContainer > TemplateLiteral`,
+          `JSXAttribute[name.name=${TEXT_ATTRIBUTES}] Literal[raw=/^['"]/]:not(CallExpression > Literal)`,
+          `JSXAttribute[name.name=${TEXT_ATTRIBUTES}] TemplateLiteral:not(CallExpression > TemplateLiteral)`,
         ].map((selector) => ({
           selector,
           message: "Không hardcode chuỗi hiển thị trong aria-label, placeholder, alt, title. Lấy qua next-intl t().",
