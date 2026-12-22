@@ -23,26 +23,46 @@ Xem [OpenAPI](../../api/API_SPEC.yaml), [EUALC-24](EUALC-24.md) và [quy ước 
 | `API_URL` | `http://localhost:8080` | Backend mà BFF gọi. Chỉ đọc ở server |
 | `APP_ORIGIN` | origin của request | Origin hợp lệ cho request thay đổi dữ liệu, dùng khi chạy sau reverse proxy |
 
-## Thử trên Android thật
+## Thử trên Android thật (checklist qua USB)
 
-Micro và service worker chỉ chạy trên HTTPS hoặc `localhost`. Vì vậy hãy cho điện thoại gọi `localhost` của máy dev qua USB, không mở bằng IP LAN.
+Micro và service worker chỉ chạy trên HTTPS hoặc `localhost`. Vì vậy điện thoại phải gọi `localhost` của máy dev qua USB, không mở bằng IP LAN. Ghi kết quả từng mục (đạt / lỗi + ảnh chụp) vào PR. Trước khi có kết quả, PR ghi các mục này là "chưa kiểm chứng".
 
-1. Trên điện thoại, bật Developer options và USB debugging, rồi cắm cáp vào máy dev.
-2. Trên máy dev, build và chạy bản production, vì service worker chỉ đăng ký ở production:
-   `mise exec -- pnpm --dir apps/web build && mise exec -- pnpm --dir apps/web start`
-   Backend chạy theo hướng dẫn của [EUALC-24](EUALC-24.md).
-3. Mở `chrome://inspect/#devices` trên Chrome desktop. Chọn **Port forwarding…** và thêm `3000` → `localhost:3000`, bật **Enable port forwarding**. Có thể dùng `adb reverse tcp:3000 tcp:3000` thay cho bước này.
-4. Trên Chrome Android, mở `http://localhost:3000` rồi đăng nhập.
-5. Kiểm tra cài đặt: menu ⋮ phải có **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**). Cài xong, app mở ở chế độ standalone với icon micro. Trên desktop có thể xem lỗi installability ở DevTools → Application → Manifest.
-6. Kiểm tra micro, cả trong tab Chrome lẫn trong PWA đã cài, vì đường bật lại quyền ở hai nơi khác nhau:
-   - Chạm **Thử micro** → **Cho phép micro** → **Bắt đầu ghi**. Đồng hồ chạy tới `0:15` thì tự dừng. **Nghe lại** phải phát được giọng mình.
-   - Rời trang khi đang ghi: biểu tượng micro của Android phải tắt.
-   - Từ chối quyền: thấy "Micro đang tắt". Bật lại quyền theo hướng dẫn rồi chạm **Thử lại**. Ghi lại các bước bật quyền thực tế để người dạy duyệt microcopy.
-7. Ở DevTools → Application → Cache Storage, chỉ được thấy `eu-static-v1` chứa asset `/_next/static/` và `/icons/`. Không được có `/bff` hay trang HTML.
+**Chuẩn bị**
+- [ ] Trên điện thoại: bật Developer options và USB debugging, cắm cáp, chấp nhận hộp thoại "Allow USB debugging".
+- [ ] Trên máy dev, chạy bản production (service worker chỉ đăng ký ở production). Chọn một trong hai backend:
+  - Stub, không cần `.env`, tài khoản `an@example.com` / `mat-khau-dung`:
+    `node apps/web/e2e/stub-backend.mjs` và `API_URL=http://127.0.0.1:18765 mise exec -- pnpm --dir apps/web start` (sau `build`).
+  - Backend thật theo hướng dẫn của [EUALC-24](EUALC-24.md), rồi `mise exec -- pnpm --dir apps/web build && mise exec -- pnpm --dir apps/web start`.
+- [ ] Mở `chrome://inspect/#devices` trên Chrome desktop, thấy tên điện thoại. **Port forwarding…** → thêm `3000` → `localhost:3000`, bật **Enable port forwarding**. Có thể dùng `adb reverse tcp:3000 tcp:3000` thay cho bước này.
+
+**Cài PWA và mở từ màn hình chính**
+- [ ] Chrome Android mở `http://localhost:3000`, được chuyển tới trang Đăng nhập.
+- [ ] Menu ⋮ có **Cài đặt ứng dụng** (hoặc **Thêm vào màn hình chính**). Cài xong, màn hình chính có icon micro, tên "English Unlocked".
+- [ ] Mở từ icon: app chạy standalone (không có thanh địa chỉ), màu thanh trạng thái khớp theme.
+- [ ] `chrome://inspect` → **inspect** tab của app → Application → Service Workers: `/sw.js` đang chạy. Cache Storage chỉ có `eu-static-v1` chứa `/_next/static/` và `/icons/`, không có `/bff` hay trang HTML.
+
+**Đăng nhập (trong PWA đã cài)**
+- [ ] Đăng nhập đúng: vào Trang chủ, thanh tab 5 mục.
+- [ ] Sai mật khẩu: thấy "Email hoặc mật khẩu chưa đúng…", vẫn ở trang Đăng nhập.
+- [ ] DevTools → Application → Cookies: `eu_access` có HttpOnly.
+
+**Micro: cấp quyền, ghi và nghe lại.** Làm trong PWA, rồi lặp lại trong tab Chrome, vì đường bật lại quyền ở hai nơi khác nhau.
+- [ ] **Thử micro** → **Cho phép micro** → hộp thoại quyền của Android → Cho phép.
+- [ ] **Bắt đầu ghi**: đồng hồ chạy; biểu tượng micro xanh của Android hiện. Đọc "Hello, my name is …".
+- [ ] **Dừng** → **Nghe lại** phát được giọng mình. Ghi tiếp tới `0:15` thì tự dừng và thấy "Đã ghi đủ 15 giây…".
+- [ ] Rời trang khi đang ghi: biểu tượng micro của Android tắt trong vài giây.
+
+**Từ chối quyền**
+- [ ] Xóa quyền micro của site/app (giữ icon → Thông tin ứng dụng → Quyền), mở lại, chọn **Không cho phép**: thấy "Micro đang tắt" và hướng dẫn bật lại.
+- [ ] Bật lại quyền theo hướng dẫn rồi chạm **Thử lại**: sẵn sàng ghi. Ghi lại các bước bật quyền thực tế để duyệt microcopy.
+
+**Micro bận**
+- [ ] Mở ứng dụng khác đang giữ micro (cuộc gọi thoại, hoặc app ghi âm đang ghi), rồi chạm **Cho phép micro** hoặc **Thử lại**: thấy "Chưa dùng được micro" và "Có thể ứng dụng khác đang dùng…", không thấy "Micro đang tắt".
+- [ ] Đóng ứng dụng kia, chạm **Thử lại**: sẵn sàng ghi. Nếu Android cho hai app dùng chung micro nên không tái hiện được, ghi "không tái hiện được" kèm tên app và phiên bản Android.
 
 ## Kiểm thử
 
 - Từ root: `mise exec -- pnpm --dir apps/web test` (Vitest), `lint`, `exec tsc --noEmit`, `build`.
-- Contrast token (chữ ≥ 4.5:1, focus ring ≥ 3:1) và việc `tokens.css` khớp `tokens.json` đều được kiểm tự động. Màu vẫn cần xem lại bằng mắt.
+- Contrast token (chữ ≥ 4.5:1, focus ring ≥ 3:1, viền ô nhập `input-border` ≥ 3:1 trên `surface` và `background`) và việc `tokens.css` khớp `tokens.json` đều được kiểm tự động. Màu vẫn cần xem lại bằng mắt.
 - Chưa kiểm tự động được: ghi âm thật (Chromium headless trên macOS không cấp micro), cài PWA, và bật lại quyền trên Android. Các phần này kiểm thủ công theo mục trên.
 - Microcopy màn thử micro lấy từ đánh giá của english-teacher. Người dạy cần rà theo góc nhìn người học A0.
