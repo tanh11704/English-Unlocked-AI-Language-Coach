@@ -16,6 +16,28 @@ assert_flyway_history() {
   [[ "$success" =~ ^[0-9]+$ && "$failed" =~ ^[0-9]+$ ]] && ((success >= 1 && failed == 0))
 }
 
+# Poll the health endpoint until status and db are UP or the deadline passes.
+# Each request is capped by --max-time so a hung app cannot stall the job.
+# Usage: wait_for_health <url> <timeout-seconds> [container]. Returns 1 on timeout or if the container stops.
+wait_for_health() {
+  local url=$1 timeout=$2 container=${3:-} body=""
+  local deadline=$((SECONDS + timeout))
+  while ((SECONDS < deadline)); do
+    if [[ -n "$container" && "$(docker inspect -f '{{.State.Running}}' "$container" 2>/dev/null)" != true ]]; then
+      echo "Application container stopped before becoming healthy" >&2
+      return 1
+    fi
+    body="$(curl -s --max-time 5 "$url" || true)"
+    if assert_health_up "$body"; then
+      echo "Health: $(jq -c '{status, db: .components.db.status}' <<<"$body")"
+      return 0
+    fi
+    sleep 1
+  done
+  echo "Health check did not report status and db UP within ${timeout}s: ${body:-<no response>}" >&2
+  return 1
+}
+
 if [[ "${SMOKE_TEST_LIB:-}" == 1 ]]; then
   return 0 2>/dev/null || exit 0
 fi
@@ -66,21 +88,7 @@ docker run -d --name "$app" --network "$network" -p 127.0.0.1::8080 \
   "$image" >/dev/null
 port="$(docker port "$app" 8080/tcp | head -n1 | sed 's/.*://')"
 
-body=""
-for _ in $(seq 1 "$health_timeout"); do
-  if [[ "$(docker inspect -f '{{.State.Running}}' "$app")" != true ]]; then
-    echo "Application container stopped before becoming healthy" >&2
-    exit 1
-  fi
-  body="$(curl -s "http://127.0.0.1:$port/actuator/health" || true)"
-  assert_health_up "$body" && break
-  sleep 1
-done
-if ! assert_health_up "$body"; then
-  echo "Health check did not report status and db UP: ${body:-<no response>}" >&2
-  exit 1
-fi
-echo "Health: $(jq -c '{status, db: .components.db.status}' <<<"$body")"
+wait_for_health "http://127.0.0.1:$port/actuator/health" "$health_timeout" "$app"
 
 read -r success failed < <(docker exec "$db" psql -U english -d english -tA -F ' ' -c \
   "select count(*) filter (where success), count(*) filter (where not success) from flyway_schema_history")

@@ -1,5 +1,6 @@
 """AC5 breaking-change gate in its own workflow, with the breaking-change-approved label escape hatch."""
 import os
+import re
 import stat
 import subprocess
 import tempfile
@@ -35,8 +36,25 @@ def make_stub(directory):
     return stub, log
 
 
+def gh_event_switch(expression, event_name):
+    """Evaluate `${{ github.event_name == '<x>' && <a> || <b> }}` with GitHub's falsy rules (0 is falsy)."""
+    match = re.fullmatch(r"\$\{\{\s*github\.event_name\s*==\s*'(\w+)'\s*&&\s*(\w+)\s*\|\|\s*(\w+)\s*\}\}",
+                         str(expression).strip())
+    if not match:
+        raise AssertionError(f"expected an event_name && a || b expression, got {expression!r}")
+    literal, when_true, otherwise = (int(v) if v.isdigit() else v for v in match.groups())
+    left = when_true if event_name == literal else False
+    return left if left not in (False, 0, "", None) else otherwise
+
+
 def severity_overrides():
     return [line.split()[0] for line in LEVELS.read_text().splitlines() if line.strip()]
+
+
+class EventSwitchTest(unittest.TestCase):
+    def test_zero_is_falsy_so_the_push_first_form_never_yields_zero(self):
+        self.assertEqual(2, gh_event_switch("${{ github.event_name == 'push' && 0 || 2 }}", "push"))
+        self.assertEqual(0, gh_event_switch("${{ github.event_name == 'pull_request' && 2 || 0 }}", "push"))
 
 
 class WorkflowTest(unittest.TestCase):
@@ -57,7 +75,9 @@ class WorkflowTest(unittest.TestCase):
     def test_compares_merge_commit_with_first_parent_or_previous_main(self):
         steps = steps_of(self.workflow)
         checkout = next(s for s in steps if s.get("uses", "").startswith("actions/checkout@"))
-        self.assertEqual(2, int(checkout["with"]["fetch-depth"]), "HEAD^1 must be available")
+        depth = checkout["with"]["fetch-depth"]
+        self.assertEqual(2, gh_event_switch(depth, "pull_request"), "HEAD^1 must be available on PRs")
+        self.assertEqual(0, gh_event_switch(depth, "push"), "full history so github.event.before is reachable")
         gate = next(s for s in steps if "openapi-compat.sh" in s.get("run", ""))
         env = gate["env"]
         self.assertIn("HEAD^1", env["BASE_REF"])

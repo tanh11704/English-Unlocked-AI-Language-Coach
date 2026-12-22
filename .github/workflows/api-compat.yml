@@ -22,8 +22,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # PR checkouts are merge commits; HEAD^1 is the main commit they were merged onto.
-          fetch-depth: 2
+          # PR: the merge commit and HEAD^1 (main it was merged onto) are enough.
+          # Push: full history so github.event.before is reachable after multi-commit pushes.
+          # Keep the pull_request branch first: 0 is falsy, so "== 'push' && 0 || 2" always yields 2.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
           persist-credentials: false
 
       - name: Install oasdiff 1.46.0
