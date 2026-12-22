@@ -1,5 +1,6 @@
 package com.englishunlocked
 
+import com.englishunlocked.architecture.LayerRules
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
@@ -23,19 +24,12 @@ class ArchitectureTest {
 
     @Test
     fun `domain should not depend on frameworks`() {
-        inLayer("domain").assertFalse { file ->
-            file.imports.any { imp ->
-                listOf("org.springframework", "org.jooq", "jakarta", "com.fasterxml", "tools.jackson")
-                    .any { imp.name.startsWith(it) }
-            }
-        }
+        LayerRules.domainMustNotDependOnFrameworks(files, ROOT)
     }
 
     @Test
     fun `application should not depend on infrastructure or presentation`() {
-        inLayer("application").assertFalse { file ->
-            file.imports.any { layerOf(it.name) in setOf("infrastructure", "presentation") }
-        }
+        LayerRules.applicationMustNotDependOnInfrastructureOrPresentation(files, ROOT)
     }
 
     @Test
@@ -56,5 +50,10 @@ class ArchitectureTest {
                     other == own || other in SHARED || layerOf(imp.name) == "api"
                 }
         }
+    }
+
+    @Test
+    fun `domain should not depend on other layers`() {
+        LayerRules.domainMustNotDependOnOtherLayers(files, ROOT)
     }
 }
