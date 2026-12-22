@@ -21,18 +21,32 @@ Kiểm tra lint:
 
 ## CI backend
 
-[Backend CI](.github/workflows/ci.yml) chạy trên pull request và khi push lên `main`.
-Job `verify` dừng nếu build, unit test, Testcontainers, ArchUnit hoặc contract test thất bại.
-`oasdiff breaking --fail-on ERR` so sánh `api/API_SPEC.yaml` với commit gốc của PR
-hoặc commit trước lần push. Lần tạo `main` đầu tiên chưa có mốc để so sánh.
-Sau khi kiểm tra đạt, Buildpacks tạo image trên runner, không đẩy lên registry.
+Hai workflow chạy trên mọi pull request và khi merge lên `main`. Commit mới trên cùng PR hủy lần chạy cũ; mỗi lượt chạy trên `main` có group riêng nên không bị hủy.
 
-Chạy cục bộ với Docker đang hoạt động, Python 3 và Ruby (đọc YAML bằng thư viện chuẩn).
+[Backend CI](.github/workflows/ci.yml), job `verify` (tối đa 10 phút):
+1. Kiểm tra cấu hình CI trong `tests/ci`.
+2. `./gradlew build`: compile, unit test, Testcontainers (PostgreSQL thật, toàn bộ Flyway migration), ArchUnit/Konsist (L1–L3, C1–C3, R1–R5), ktlint, detekt. Report test được upload kể cả khi fail, giữ 7 ngày.
+3. Buildpacks tạo image `english-unlocked/app:<head SHA của PR>` trên runner, không push.
+4. [`smoke-test.sh`](.github/scripts/smoke-test.sh) chạy image với profile `prod` cạnh `pgvector/pgvector:pg16`, yêu cầu health và `db` UP, rồi kiểm tra `flyway_schema_history` có ít nhất một migration thành công và không có migration lỗi.
+
+Gradle được cache bằng `gradle/actions/setup-gradle` với `cache-provider: basic` (mã nguồn mở), cùng `org.gradle.caching` và `org.gradle.parallel` trong `gradle.properties`.
+
+[API compatibility](.github/workflows/api-compat.yml), job `openapi-breaking`:
+- Trên PR, so `api/API_SPEC.yaml` của merge commit với `HEAD^1` (main tại thời điểm merge). Khi push `main`, so với `github.event.before` và chỉ báo cáo.
+- oasdiff 1.46.0 với `--fail-on ERR` và [`severity-levels.txt`](.github/oasdiff/severity-levels.txt), nâng việc xóa field response optional, xóa field request và xóa parameter lên mức lỗi. Bước self-test chạy oasdiff thật trên `tests/ci/oasdiff` trước khi kiểm tra spec.
+- Breaking change có chủ đích: gắn label `breaking-change-approved`. Workflow chạy lại, vẫn in diff nhưng không fail. Label không bỏ qua lỗi công cụ (spec sai cú pháp, không đọc được base).
+- Diff đầy đủ nằm trong job summary.
+
+Mã thoát của [`openapi-compat.sh`](.github/scripts/openapi-compat.sh): `0` tương thích hoặc chỉ báo cáo, `1` breaking change, `2` lỗi công cụ hoặc đầu vào.
+
+Chạy cục bộ với Docker đang hoạt động, Python 3, Ruby (đọc YAML bằng thư viện chuẩn) và `jq`.
 
 ```bash
 python3 -m unittest discover -s tests/ci -v
 mise exec -- ./gradlew build
-mise exec -- ./gradlew :app:bootBuildImage
+mise exec -- ./gradlew :app:bootBuildImage --imageName=english-unlocked/app:local
+.github/scripts/smoke-test.sh english-unlocked/app:local
+OASDIFF=/path/to/oasdiff .github/scripts/oasdiff-selftest.sh
 ```
 
 Nếu Gradle chỉ hiện `Building image` trong lần chạy đầu, hãy tải trước hai image
@@ -48,7 +62,7 @@ mise exec -- ./gradlew :app:bootBuildImage --pullPolicy=IF_NOT_PRESENT
 `IF_NOT_PRESENT` dùng lại image đã tải. Chạy lại hai lệnh `docker pull` khi cần
 cập nhật image. Buildpacks vẫn cần mạng để tải JRE nếu cache trống.
 
-Để bắt buộc CI đạt trước khi merge, chọn `verify` làm required status check trong ruleset của nhánh đích.
+Để bắt buộc CI đạt trước khi merge, chọn `verify` và `openapi-breaking` làm required status check trong ruleset của nhánh `main`.
 
 ## Chạy Web (`apps/web`)
 ```bash

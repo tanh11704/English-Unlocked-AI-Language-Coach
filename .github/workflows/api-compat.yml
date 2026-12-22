@@ -1,0 +1,47 @@
+name: API compatibility
+
+on:
+  # Only this workflow reacts to labels, so adding breaking-change-approved re-runs just this check.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Required check: never skip this job, a skipped job counts as passing.
+  openapi-breaking:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # PR checkouts are merge commits; HEAD^1 is the main commit they were merged onto.
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Install oasdiff 1.46.0
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/oasdiff.tar.gz"
+          curl -fsSL --retry 3 -o "$archive" \
+            https://github.com/oasdiff/oasdiff/releases/download/v1.46.0/oasdiff_1.46.0_linux_amd64.tar.gz
+          echo "f426537c8798109d096d2b72e63b02bfcc1de03f3b732c215032b872f76b39c9  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" oasdiff
+          echo "OASDIFF=$RUNNER_TEMP/oasdiff" >> "$GITHUB_ENV"
+
+      - name: Self-test severity levels with the real oasdiff
+        run: .github/scripts/oasdiff-selftest.sh
+
+      - name: Reject breaking OpenAPI changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+          APPROVED_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'breaking-change-approved') }}
+        run: .github/scripts/openapi-compat.sh
