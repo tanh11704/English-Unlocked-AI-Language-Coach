@@ -71,4 +71,23 @@ describe("LoginForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Không kết nối được. Bạn thử lại sau ít phút nhé.");
   });
+
+  it.each([502, 503])("BFF trả %i: báo lỗi kết nối, giữ email đã nhập", async (status) => {
+    mockFetch(problem(status, "INTERNAL_ERROR"));
+    renderWithIntl(<LoginForm />);
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không kết nối được. Bạn thử lại sau ít phút nhé.");
+    expect(screen.getByLabelText("Email")).toHaveValue("an@example.com");
+  });
+
+  it("BFF trả 500: vẫn là câu chung, không nhầm sang lỗi kết nối", async () => {
+    mockFetch(problem(500, "INTERNAL_ERROR"));
+    renderWithIntl(<LoginForm />);
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Đã có trục trặc. Bạn thử lại sau ít phút nhé.");
+  });
 });

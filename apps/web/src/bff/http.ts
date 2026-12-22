@@ -3,12 +3,22 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH, REFRESH_MAX_AGE_SEC
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/** Lỗi do chính BFF trả, dùng mã có sẵn trong contract. */
-export function bffProblem(status: 400 | 403 | 404, title: string): Response {
+/** Lỗi do chính BFF trả, dùng mã có sẵn trong contract: lỗi request là INVALID_REQUEST, lỗi phía server là INTERNAL_ERROR. */
+export function bffProblem(status: 400 | 403 | 404 | 502, title: string): Response {
+  const errorCode = status >= 500 ? "INTERNAL_ERROR" : "INVALID_REQUEST";
   return Response.json(
-    { type: "about:blank", title, status, errorCode: "INVALID_REQUEST" },
+    { type: "about:blank", title, status, errorCode },
     { status, headers: { "content-type": "application/problem+json" } },
   );
+}
+
+/** Gọi backend. Không kết nối được thì trả 502, không để lộ chi tiết lỗi mạng. */
+export async function callBackend(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, cache: "no-store" });
+  } catch {
+    return bffProblem(502, "Không kết nối được backend");
+  }
 }
 
 /** Request thay đổi dữ liệu phải có Origin trùng origin của app (chống CSRF). */

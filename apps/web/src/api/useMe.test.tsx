@@ -43,4 +43,11 @@ describe("useMe", () => {
     await waitFor(() => expect(result.current.errorMessage).toBe("Không kết nối được. Bạn thử lại sau ít phút nhé."));
     expect(result.current.errorMessage).not.toMatch(/fetch|TypeError/i);
   });
+
+  it.each([502, 503])("BFF trả %i: báo lỗi kết nối", async (status) => {
+    mockFetch(problem(status, "INTERNAL_ERROR"));
+    const { result } = renderHook(() => useMe(), { wrapper });
+
+    await waitFor(() => expect(result.current.errorMessage).toBe("Không kết nối được. Bạn thử lại sau ít phút nhé."));
+  });
 });

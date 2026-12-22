@@ -77,4 +77,15 @@ describe("BFF proxy /bff/[...path]", () => {
     expect(response.headers.get("content-type")).toContain("application/problem+json");
     expect(fetchFn).not.toHaveBeenCalled();
   });
+
+  it("backend không phản hồi: trả 502 problem+json, không lộ chi tiết hạ tầng", async () => {
+    mockFetch(new TypeError("fetch failed: connect ECONNREFUSED backend:8080"));
+    const response = await call(GET, "api/v1/me", { headers: { cookie: "eu_access=tok" } });
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("content-type")).toContain("application/problem+json");
+    const body = await response.text();
+    expect(JSON.parse(body)).toMatchObject({ status: 502, errorCode: "INTERNAL_ERROR" });
+    expect(body).not.toMatch(/ECONNREFUSED|backend:8080|tok/);
+  });
 });

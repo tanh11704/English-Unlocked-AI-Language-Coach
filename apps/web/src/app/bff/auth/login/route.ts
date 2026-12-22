@@ -1,7 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import type { components } from "@/api/schema";
 import { backendUrl } from "@/bff/config";
-import { bffProblem, passThrough, rejectCrossOrigin, setSessionCookies } from "@/bff/http";
+import { bffProblem, callBackend, passThrough, rejectCrossOrigin, setSessionCookies } from "@/bff/http";
 
 type TokenResponse = components["schemas"]["TokenResponse"];
 
@@ -16,11 +16,10 @@ export async function POST(request: NextRequest) {
     return bffProblem(400, "Body phải là JSON");
   }
 
-  const upstream = await fetch(`${backendUrl()}/api/v1/auth/login`, {
+  const upstream = await callBackend(`${backendUrl()}/api/v1/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
     body,
-    cache: "no-store",
   });
   if (!upstream.ok) return passThrough(upstream);
 

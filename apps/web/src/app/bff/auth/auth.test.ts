@@ -86,6 +86,18 @@ describe("POST /bff/auth/login", () => {
     expect(response.headers.get("content-type")).toContain("application/problem+json");
     expect(fetchFn).not.toHaveBeenCalled();
   });
+
+  it("backend không phản hồi: trả 502 problem+json, không đặt cookie, không lộ chi tiết", async () => {
+    mockFetch(new TypeError("fetch failed: connect ECONNREFUSED backend:8080"));
+    const response = await login(post("/bff/auth/login", credentials));
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("content-type")).toContain("application/problem+json");
+    const body = await response.text();
+    expect(JSON.parse(body)).toMatchObject({ status: 502, errorCode: "INTERNAL_ERROR" });
+    expect(body).not.toMatch(/ECONNREFUSED|backend:8080|mat-khau-dai/);
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
 });
 
 describe("POST /bff/auth/logout", () => {

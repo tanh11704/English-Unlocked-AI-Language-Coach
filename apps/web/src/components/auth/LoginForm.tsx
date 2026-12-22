@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { bffUrl } from "@/api/client";
+import { isUnavailableStatus } from "@/api/errors";
 import { Button } from "@/components/ui/button";
 
 type ErrorKey = "invalidCredentials" | "network" | "generic";
@@ -37,6 +38,10 @@ export function LoginForm() {
       });
       if (response.ok) {
         router.replace(safeNext(searchParams.get("next")));
+        return;
+      }
+      if (isUnavailableStatus(response.status)) {
+        setError("network");
         return;
       }
       const problem = (await response.json().catch(() => ({}))) as { errorCode?: string };

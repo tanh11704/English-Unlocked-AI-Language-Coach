@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { ACCESS_COOKIE, backendUrl } from "@/bff/config";
-import { bffProblem, passThrough, rejectCrossOrigin } from "@/bff/http";
+import { bffProblem, callBackend, passThrough, rejectCrossOrigin } from "@/bff/http";
 
 type Context = { params: Promise<{ path: string[] }> };
 
@@ -23,11 +23,10 @@ async function proxy(request: NextRequest, { params }: Context): Promise<Respons
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   if (hasBody) headers.set("content-type", request.headers.get("content-type") ?? "application/json");
 
-  const upstream = await fetch(`${backendUrl()}/${path}${request.nextUrl.search}`, {
+  const upstream = await callBackend(`${backendUrl()}/${path}${request.nextUrl.search}`, {
     method: request.method,
     headers,
     body: hasBody ? await request.text() : undefined,
-    cache: "no-store",
   });
   return passThrough(upstream);
 }
