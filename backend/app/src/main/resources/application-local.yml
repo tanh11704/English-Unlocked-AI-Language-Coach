@@ -1,8 +1,16 @@
 app:
   environment: local
+  auth:
+    # Chỉ dùng cho local; app từ chối các giá trị này ngoài profile local/test
+    jwt-secret: ${AUTH_JWT_SECRET:local-dev-only-jwt-secret-change-me-0123456789}
+    code-hmac-key: ${AUTH_CODE_HMAC_KEY:local-dev-only-code-hmac-key-change-me-0123456}
   minio:
     endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:${MINIO_PORT:9000}}
 spring:
+  mail:
+    # Mailpit trong infra/docker-compose.yml; xem thư tại http://127.0.0.1:8025
+    host: ${MAIL_HOST:127.0.0.1}
+    port: ${MAILPIT_SMTP_PORT:1025}
   datasource:
     url: jdbc:postgresql://${POSTGRES_HOST:127.0.0.1}:${POSTGRES_PORT:5432}/${POSTGRES_DB:english}
   data:

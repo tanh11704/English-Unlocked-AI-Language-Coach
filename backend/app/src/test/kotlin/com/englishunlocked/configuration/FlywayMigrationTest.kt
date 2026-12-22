@@ -21,6 +21,7 @@ class FlywayMigrationTest {
         Flyway
             .configure()
             .dataSource(postgres.jdbcUrl, postgres.username, postgres.password)
+            .target("1") // chỉ kiểm tra baseline V1; migration sau có test riêng (vd IdentityMigrationIT)
             .load()
 
     @Test

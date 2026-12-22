@@ -12,6 +12,8 @@ springmockk = "5.0.1"
 kotest = "6.2.7"
 konsist = "1.0.0-beta.1"
 openapi-generator = "7.28.0"
+# Argon2id cho PasswordHasher (EUALC-24)
+bouncycastle = "1.87"
 
 [libraries]
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
@@ -25,6 +27,7 @@ springmockk = { module = "com.ninja-squad:springmockk", version.ref = "springmoc
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "spring-modulith" }
 
 [plugins]

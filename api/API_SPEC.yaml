@@ -3,8 +3,141 @@ info:
   title: English Unlocked API
   version: 0.1.0
 paths:
+  /api/v1/auth/registrations:
+    post:
+      tags:
+        - Auth
+      operationId: startRegistration
+      description: >
+        Luôn trả 202 với cùng cấu trúc cho email mới, email chưa xác thực và email đã có tài khoản
+        (chống dò email). Thư được gửi bất đồng bộ và có giới hạn theo email.
+        Mật khẩu sai độ dài (8–128 ký tự sau chuẩn hoá NFC) trả 400 IDENTITY_PASSWORD_INVALID;
+        email hoặc tên hiển thị không hợp lệ trả 400 INVALID_REQUEST.
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartRegistrationRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/registrations/{registrationId}/verification:
+    post:
+      tags:
+        - Auth
+      operationId: verifyRegistration
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyRegistrationRequest'
+      responses:
+        '200':
+          description: Đã xác thực, cấp phiên
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/registrations/{registrationId}/resend:
+    post:
+      tags:
+        - Auth
+      operationId: resendVerification
+      parameters:
+        - $ref: '#/components/parameters/RegistrationId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '202':
+          description: Accepted
+        '400':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '429':
+          description: Gửi lại quá sớm hoặc vượt giới hạn theo email
+          headers:
+            Retry-After:
+              description: Số giây cần chờ
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Auth
+      operationId: login
+      description: >
+        Mọi lỗi đăng nhập (sai email, sai mật khẩu, mật khẩu sai độ dài, email chưa xác thực,
+        tài khoản không hoạt động) trả cùng một 401 IDENTITY_INVALID_CREDENTIALS (chống dò email).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/me:
+    get:
+      tags:
+        - Me
+      operationId: getMe
+      description: Thiếu/sai JWT hoặc tài khoản không còn ACTIVE trả 401 UNAUTHENTICATED.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
   /api/v1/users:
     post:
+      deprecated: true
+      description: >-
+        Thay bằng /api/v1/auth/registrations. Chỉ có ở profile local/test; các profile khác trả 404.
+        Gỡ trước lần deploy đầu tiên (ticket follow-up).
       tags:
         - Users
       operationId: registerUser
@@ -29,9 +162,15 @@ paths:
           $ref: '#/components/responses/Problem'
   /api/v1/users/{id}:
     get:
+      deprecated: true
+      description: >-
+        Client mới dùng GET /api/v1/me. Cần JWT; chỉ trả khi id trùng sub của token, id khác trả 404
+        giống hệt id không tồn tại. Gỡ trước lần deploy đầu tiên (ticket follow-up).
       tags:
         - Users
       operationId: getUser
+      security:
+        - bearerAuth: []
       parameters:
         - name: id
           in: path
@@ -50,9 +189,31 @@ paths:
           $ref: '#/components/responses/Problem'
         '500':
           $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    RegistrationId:
+      name: registrationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    AcceptLanguage:
+      name: Accept-Language
+      in: header
+      required: false
+      description: vi (mặc định) hoặc en, chọn ngôn ngữ thư
+      schema:
+        type: string
   responses:
     Problem:
       description: Lỗi theo RFC 9457
@@ -74,6 +235,82 @@ components:
           type: string
           minLength: 1
           maxLength: 50
+    StartRegistrationRequest:
+      type: object
+      required:
+        - email
+        - password
+        - displayName
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 512
+          format: password
+          description: 8–128 code point sau chuẩn hóa NFC, kiểm tra ở domain
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 50
+    RegistrationResponse:
+      type: object
+      required:
+        - registrationId
+        - resendAfterSeconds
+      properties:
+        registrationId:
+          type: string
+          format: uuid
+        resendAfterSeconds:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Số giây đến lần gửi thư tiếp theo được phép cho email này (tính giống nhau cho mọi lượt đăng ký)
+    VerifyRegistrationRequest:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+          pattern: '^[0-9]{6}$'
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 512
+          format: password
+    TokenResponse:
+      type: object
+      required:
+        - accessToken
+        - refreshToken
+        - tokenType
+        - expiresIn
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        tokenType:
+          type: string
+          enum:
+            - Bearer
+        expiresIn:
+          type: integer
+          format: int64
+          description: Số giây access token còn hiệu lực
     UserResponse:
       type: object
       required:
@@ -107,7 +344,18 @@ components:
           type: string
           description: Mã lỗi ổn định cho client
           enum:
+            - IDENTITY_REGISTRATION_NOT_FOUND
+            - IDENTITY_VERIFICATION_CODE_INVALID
+            - IDENTITY_VERIFICATION_CODE_EXHAUSTED
+            - IDENTITY_VERIFICATION_CODE_EXPIRED
+            - IDENTITY_RESEND_TOO_SOON
+            - IDENTITY_INVALID_CREDENTIALS
+            - IDENTITY_PASSWORD_INVALID
+            - UNAUTHENTICATED
             - IDENTITY_EMAIL_ALREADY_USED
             - IDENTITY_USER_NOT_FOUND
             - INVALID_REQUEST
             - INTERNAL_ERROR
+        remainingAttempts:
+          type: integer
+          description: Số lượt nhập mã còn lại (IDENTITY_VERIFICATION_CODE_*)

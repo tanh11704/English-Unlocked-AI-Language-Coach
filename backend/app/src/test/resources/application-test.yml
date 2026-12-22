@@ -1,0 +1,6 @@
+# Giá trị cố định chỉ dành cho test (giữ cache Gradle ổn định).
+# AuthSecrets từ chối các giá trị này ngoài profile local/test.
+app:
+  auth:
+    jwt-secret: test-jwt-secret-0123456789abcdef0123456789abcdef
+    code-hmac-key: test-code-hmac-key-0123456789abcdef0123456789ab

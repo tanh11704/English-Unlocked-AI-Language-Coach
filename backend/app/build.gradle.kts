@@ -1,3 +1,6 @@
+import java.security.SecureRandom
+import java.util.Base64
+
 plugins {
     id("eu.module-conventions")
     alias(libs.plugins.spring.boot)
@@ -14,6 +17,43 @@ dependencies {
     implementation(project(":platform"))
     implementation(project(":modules:identity"))
     testImplementation(libs.konsist)
+    testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.springframework.boot:spring-boot-starter-mail")
+    testImplementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     testImplementation(libs.archunit.junit5)
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
+}
+
+// ObservabilityTest khởi động app không bật profile: cần secret thật sự (không phải giá trị test/dev),
+// cấp qua biến môi trường ở task riêng. Secret sinh ngẫu nhiên mỗi lần chạy, không ghi cứng trong repo.
+// Đặt trong doFirst nên không thành input của task, cache Gradle vẫn dùng được.
+val noProfileTestClasses = "com.englishunlocked.configuration.ObservabilityTest"
+
+tasks.test {
+    filter { excludeTestsMatching(noProfileTestClasses) }
+}
+
+val noProfileTest by tasks.registering(Test::class) {
+    description = "Chạy test khởi động app không bật profile, với secret qua biến môi trường"
+    group = "verification"
+    testClassesDirs =
+        sourceSets.test
+            .get()
+            .output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching(noProfileTestClasses) }
+    doFirst {
+        val random = SecureRandom()
+        val encoder = Base64.getEncoder()
+
+        fun randomSecret(): String = ByteArray(48).also(random::nextBytes).let(encoder::encodeToString)
+        environment("AUTH_JWT_SECRET", randomSecret())
+        environment("AUTH_CODE_HMAC_KEY", randomSecret())
+    }
+}
+
+tasks.check {
+    dependsOn(noProfileTest)
 }

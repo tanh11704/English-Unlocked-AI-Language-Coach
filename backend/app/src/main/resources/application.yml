@@ -11,7 +11,18 @@ spring:
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD}
 
+  mail:
+    properties:
+      # Giới hạn mọi lần chờ SMTP (ms) để luồng gửi thư không bị treo (EUALC-24)
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
 app:
+  auth:
+    # Bắt buộc ≥ 256 bit, hai giá trị khác nhau; AuthStartupCheck chặn khởi động nếu sai (EUALC-24)
+    jwt-secret: ${AUTH_JWT_SECRET:}
+    code-hmac-key: ${AUTH_CODE_HMAC_KEY:}
   minio:
     endpoint: ${MINIO_ENDPOINT}
     access-key: ${MINIO_ROOT_USER}
@@ -23,6 +34,10 @@ logging:
       console: com.englishunlocked.platform.logging.SafeJsonFormatter
 
 management:
+  health:
+    mail:
+      # Gửi thư lỗi không làm hỏng đăng ký (người dùng bấm gửi lại), nên không kéo health xuống DOWN
+      enabled: false
   tracing:
     export:
       otlp:
