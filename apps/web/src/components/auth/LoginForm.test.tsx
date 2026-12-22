@@ -39,7 +39,16 @@ describe("LoginForm", () => {
     expect(router.replace).toHaveBeenCalledWith("/learn");
   });
 
-  it.each(["https://evil.example", "//evil.example", "/\\evil.example"])(
+  it.each([
+    "https://evil.example",
+    "//evil.example",
+    "/\\evil.example",
+    // Trình duyệt bỏ tab, LF, CR khi phân tích URL nên các dạng này thành //evil.example.
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+    "\t//evil.example",
+  ])(
     "next=%s không phải đường dẫn nội bộ thì về trang chủ",
     async (next) => {
       search.params = new URLSearchParams({ next });
@@ -89,5 +98,33 @@ describe("LoginForm", () => {
     await fillAndSubmit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Đã có trục trặc. Bạn thử lại sau ít phút nhé.");
+  });
+
+  it("giữ nguyên đường dẫn nội bộ kèm query và hash", async () => {
+    search.params = new URLSearchParams({ next: "/learn/vocabulary?deck=1#card" });
+    mockFetch(new Response(null, { status: 204 }));
+    renderWithIntl(<LoginForm />);
+
+    await fillAndSubmit();
+
+    expect(router.replace).toHaveBeenCalledWith("/learn/vocabulary?deck=1#card");
+  });
+
+  it.each([403, 404])("BFF trả %i INVALID_REQUEST: không đổ cho người học là sai mật khẩu", async (status) => {
+    mockFetch(problem(status, "INVALID_REQUEST"));
+    renderWithIntl(<LoginForm />);
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Đã có trục trặc. Bạn thử lại sau ít phút nhé.");
+  });
+
+  it("400 INVALID_REQUEST (email sai định dạng): báo kiểm tra lại email hoặc mật khẩu", async () => {
+    mockFetch(problem(400, "INVALID_REQUEST"));
+    renderWithIntl(<LoginForm />);
+
+    await fillAndSubmit();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Email hoặc mật khẩu chưa đúng. Bạn kiểm tra lại nhé.");
   });
 });

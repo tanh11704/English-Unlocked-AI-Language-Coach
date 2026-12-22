@@ -98,6 +98,23 @@ describe("POST /bff/auth/login", () => {
     expect(body).not.toMatch(/ECONNREFUSED|backend:8080|mat-khau-dai/);
     expect(response.headers.getSetCookie()).toEqual([]);
   });
+
+  it.each([
+    ["body không phải JSON", new Response("<html>oops</html>", { status: 200, headers: { "content-type": "text/html" } })],
+    ["thiếu accessToken", json(200, { ...tokens, accessToken: undefined })],
+    ["accessToken rỗng", json(200, { ...tokens, accessToken: "" })],
+    ["thiếu refreshToken", json(200, { ...tokens, refreshToken: undefined })],
+    ["tokenType không phải Bearer", json(200, { ...tokens, tokenType: "Basic" })],
+    ["expiresIn không phải số dương", json(200, { ...tokens, expiresIn: "900" })],
+  ])("backend trả 200 nhưng %s: 502 problem+json, không đặt cookie", async (_case, upstream) => {
+    mockFetch(upstream);
+    const response = await login(post("/bff/auth/login", credentials));
+
+    expect(response.status).toBe(502);
+    expect(response.headers.get("content-type")).toContain("application/problem+json");
+    expect(await response.json()).toMatchObject({ status: 502, errorCode: "INTERNAL_ERROR" });
+    expect(response.headers.getSetCookie()).toEqual([]);
+  });
 });
 
 describe("POST /bff/auth/logout", () => {

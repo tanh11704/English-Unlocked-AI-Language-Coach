@@ -9,12 +9,26 @@ import { Button } from "@/components/ui/button";
 
 type ErrorKey = "invalidCredentials" | "network" | "generic";
 
-/** Chỉ cho quay về đường dẫn nội bộ, chống open redirect. */
+/**
+ * Chỉ cho quay về đường dẫn cùng origin, chống open redirect.
+ * Phân tích bằng URL như trình duyệt (bỏ tab/LF/CR, hiểu "/\\" là "//") rồi so origin.
+ */
 function safeNext(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+  if (!next?.startsWith("/")) return "/";
+  try {
+    const url = new URL(next, window.location.origin);
+    return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/";
+  } catch {
+    return "/";
+  }
 }
 
 const CREDENTIAL_ERRORS = new Set(["IDENTITY_INVALID_CREDENTIALS", "IDENTITY_PASSWORD_INVALID", "INVALID_REQUEST"]);
+
+/** Chỉ 400/401 mới là lỗi do thông tin đăng nhập; 403/404 của BFF là lỗi hệ thống, không đổ cho người học. */
+function isCredentialError(status: number, errorCode?: string): boolean {
+  return (status === 400 || status === 401) && !!errorCode && CREDENTIAL_ERRORS.has(errorCode);
+}
 
 export function LoginForm() {
   const t = useTranslations("login");
@@ -45,7 +59,7 @@ export function LoginForm() {
         return;
       }
       const problem = (await response.json().catch(() => ({}))) as { errorCode?: string };
-      setError(problem.errorCode && CREDENTIAL_ERRORS.has(problem.errorCode) ? "invalidCredentials" : "generic");
+      setError(isCredentialError(response.status, problem.errorCode) ? "invalidCredentials" : "generic");
     } catch {
       setError("network");
     } finally {
