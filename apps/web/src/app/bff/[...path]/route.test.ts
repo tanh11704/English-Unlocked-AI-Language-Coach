@@ -34,6 +34,17 @@ describe("BFF proxy /bff/[...path]", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
   });
 
+  it.each([
+    ["eu_access=t; NEXT_LOCALE=en", "en"],
+    ["eu_access=t; NEXT_LOCALE=vi", "vi"],
+    ["eu_access=t", "vi"],
+    ["eu_access=t; NEXT_LOCALE=fr", "vi"],
+  ])("Accept-Language gửi backend theo locale của app (cookie %s → %s), bỏ qua ngôn ngữ trình duyệt (D4)", async (cookie, expected) => {
+    const fetchFn = mockFetch(json(200, user));
+    await call(GET, "api/v1/me", { headers: { cookie, "accept-language": "ja-JP,ja;q=0.9" } });
+    expect(calledRequest(fetchFn).headers.get("accept-language")).toBe(expected);
+  });
+
   it("chưa có cookie thì không gửi Authorization", async () => {
     const fetchFn = mockFetch(problem(401, "UNAUTHENTICATED"));
     await call(GET, "api/v1/me");

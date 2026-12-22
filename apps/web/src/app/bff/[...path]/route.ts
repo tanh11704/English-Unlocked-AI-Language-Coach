@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 import { ACCESS_COOKIE, backendUrl } from "@/bff/config";
+import { LOCALE_COOKIE } from "@/i18n/locales";
+import { resolveLocale } from "@/i18n/resolveLocale";
 import { bffProblem, callBackend, passThrough, rejectCrossOrigin } from "@/bff/http";
 
 type Context = { params: Promise<{ path: string[] }> };
@@ -17,8 +19,8 @@ async function proxy(request: NextRequest, { params }: Context): Promise<Respons
   const headers = new Headers({ accept: "application/json" });
   const token = request.cookies.get(ACCESS_COOKIE)?.value;
   if (token) headers.set("authorization", `Bearer ${token}`);
-  const language = request.headers.get("accept-language");
-  if (language) headers.set("accept-language", language);
+  // Locale của app (D4), không phải ngôn ngữ trình duyệt, để thông báo từ backend khớp giao diện.
+  headers.set("accept-language", resolveLocale(request.cookies.get(LOCALE_COOKIE)?.value));
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD";
   if (hasBody) headers.set("content-type", request.headers.get("content-type") ?? "application/json");
