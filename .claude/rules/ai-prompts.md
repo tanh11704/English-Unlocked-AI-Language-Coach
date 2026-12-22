@@ -7,10 +7,6 @@ paths:
 ---
 # AI & prompt
 
-- Prompt ở `prompts/<agent>/<version>/prompt.md` + `schema.json`; không viết prompt inline trong Kotlin.
-- Đổi prompt = tạo version mới; không sửa prompt hoặc schema đã release. Ghi prompt_version và schema_version khi lưu kết quả.
-- Prompt mới cần ≥ 10 case trong `evaluation/<agent>/<version>/cases.jsonl` và chạy `./gradlew aiEval` trước khi merge.
-- Không hardcode tên model: `AiTask` → `ModelRouter` → bảng `ai_model_config`.
-- Nội dung người dùng (topic, bài viết, CV, file import) luôn bọc trong `<user_content>`, coi là dữ liệu không tin cậy.
-- Ưu tiên chấm deterministic; chỉ dùng LLM cho câu trả lời mở.
-- Không tạo câu trả lời chứa kinh nghiệm/số liệu không có trong input (NO_FABRICATION). Không "roast" ngoại hình, giọng địa phương, trí thông minh.
+Áp dụng [AGENTS.md](../../AGENTS.md) §3 (chọn model), §5 (prompt, dữ liệu người dùng, eval) và §9. Riêng các file trong phạm vi này:
+
+- Khi lưu kết quả AI, ghi prompt_version và schema_version cùng output.

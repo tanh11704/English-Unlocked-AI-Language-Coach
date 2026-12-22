@@ -19,13 +19,14 @@ Lưu UTC, hiển thị theo user.timezone. Tách source_language, target_languag
 
 ## 5. Prompt & AI
 - `prompts/<agent>/<version>/prompt.md` và `schema.json` cùng thư mục phiên bản. Không viết inline hay sửa bản đã phát hành.
-- Bọc dữ liệu người dùng trong <user_content>, coi là không tin cậy. Validate JSON Schema trước khi domain quyết định lưu. LLM không ghi DB.
-- Mỗi prompt mới cần ≥10 case trong `evaluation/<agent>/<version>/cases.jsonl` và chạy `mise exec -- ./gradlew aiEval` trước merge. Nếu thiếu task, báo blocker.
+- Bọc dữ liệu người dùng (topic, bài viết, CV, file import) trong <user_content>, coi là không tin cậy. Validate JSON Schema trước khi domain quyết định lưu. LLM không ghi DB.
+- Mỗi prompt mới cần ≥10 case trong `evaluation/<agent>/<version>/cases.jsonl` và chạy `mise exec -- ./gradlew aiEval` trước merge (aiEval, runner và cases trong evaluation/ chưa có, EUALC-22). Nếu thiếu task, báo blocker và không merge.
+- Ưu tiên chấm deterministic, chỉ dùng LLM cho câu trả lời mở. Không tạo kinh nghiệm hoặc số liệu không có trong input (NO_FABRICATION).
 
 ## 6. Planning và TDD
 - Mọi kế hoạch story, kể cả yêu cầu trực tiếp ngoài /story, phải có subagent `english-teacher` tham gia trước khi chốt. Xem [.claude/skills/story/SKILL.md](.claude/skills/story/SKILL.md). Nếu thiếu chuyên gia, chỉ trình bản nháp. Chờ duyệt kế hoạch trước khi sửa.
 - Mọi thay đổi hành vi đi theo [TDD](.claude/skills/tdd/SKILL.md) từng AC. **Red** viết và chạy test thất bại đúng lý do, dừng chờ duyệt từng AC hoặc một nhóm cùng lát cắt nếu người dùng đã chọn khi planning. Mỗi test vẫn cần bằng chứng đỏ riêng. **Green** hiện thực tối thiểu và chạy lại. **Refactor** cải thiện cấu trúc khi cần và chạy hồi quy. Lưu bằng chứng từng bước. Với tài liệu thuần túy, ghi lý do không áp dụng và kiểm tra liên kết.
-- Domain mới cần unit test, coverage domain ≥80%. Repository/migration cần Testcontainers, endpoint cần contract test, FSRS cần chạy tests/fsrs/vectors.json. Báo rõ nếu thiếu công cụ đo hoặc fixture.
+- Domain mới cần unit test, coverage domain ≥80%. Repository/migration cần Testcontainers, endpoint cần contract test, FSRS cần chạy tests/fsrs/vectors.json (chưa có, EUALC-32); khi chưa có, thay đổi FSRS là blocker và không merge. Báo rõ nếu thiếu công cụ đo hoặc fixture.
 
 ## 7. Git
 Nhánh feat/, fix/ hoặc docs/ + EUALC-<số>-<mô-tả>. Conventional Commits kèm [EUALC-<số>]. PR gắn story/task ID. Không tự commit, push hoặc cập nhật Jira.
@@ -40,6 +41,6 @@ Nhánh feat/, fix/ hoặc docs/ + EUALC-<số>-<mô-tả>. Conventional Commits 
 - [ ] Không có TODO thiếu ticket.
 
 ## 9. Điều cấm
-- Không sửa test sẵn có để qua kiểm tra, thêm @Disabled hay tắt kiểm tra kiến trúc. Không sửa docs/adr/**, migration cũ, tests/fsrs/vectors.json, thuật toán hoặc bất kỳ tham số FSRS nào.
+- Không sửa test sẵn có để qua kiểm tra, thêm @Disabled hay tắt kiểm tra kiến trúc. Không sửa docs/adr/**, migration cũ, tests/fsrs/vectors.json (chưa có, EUALC-32), thuật toán hoặc bất kỳ tham số FSRS nào.
 - Không đọc .env*, commit secret hoặc audio thật. Không thêm dependency khi chưa hỏi. Thư viện >1 MB hoặc framework mới cần nêu lý do trong PR.
 - Không bịa kinh nghiệm phỏng vấn, chế giễu ngoại hình, giọng địa phương hay trí thông minh. Không bỏ validation output LLM.

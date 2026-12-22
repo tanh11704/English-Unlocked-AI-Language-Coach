@@ -7,20 +7,20 @@ Mở terminal ở gốc repo. Cần Python 3, Git, mise và toolchain trong mise
 3. Chạy `python3 -m unittest discover -s .claude/hooks -p 'test_*.py'` để kiểm tra hook và cấu trúc workflow.
 
 ## Từ story đến PR
-1. `/story EUALC-123` (thay bằng mã thật) gọi english-teacher trước khi đề xuất giải pháp. Xem [mẫu kế hoạch](skills/story/plan.md). Người dùng duyệt mục tiêu và phạm vi.
-2. `/tdd EUALC-123 AC-1` chạy test đỏ và dừng để duyệt, sau đó thực hiện Green và Refactor. Lặp từng hành vi. /new-module và /new-prompt dùng cùng quy trình. Với UI dùng /learning-ux.
-3. `/verify EUALC-123` gửi kế hoạch, bằng chứng TDD và diff đã lọc cho reviewer. Khi đổi phiên, cung cấp lại kế hoạch và log nếu thiếu.
+1. `/story EUALC-<số>` gọi english-teacher trước khi đề xuất giải pháp. Xem [mẫu kế hoạch](skills/story/plan.md). Người dùng duyệt mục tiêu và phạm vi.
+2. `/tdd EUALC-<số> AC-1` chạy test đỏ và dừng để duyệt, sau đó thực hiện Green và Refactor. Lặp từng hành vi. /new-module và /new-prompt dùng cùng quy trình. Với UI dùng /learning-ux.
+3. `/verify EUALC-<số>` gửi kế hoạch, bằng chứng TDD và diff đã lọc cho reviewer. Khi đổi phiên, cung cấp lại kế hoạch và log nếu thiếu.
 
 Ví dụ với bài chào hỏi A0, nếu mục tiêu là giới thiệu tên, cả “I'm Linh” và “My name is Linh” đều đạt. “Hello” mới chỉ chào hỏi. Test đầu có thể tái hiện lỗi từ chối biến thể thứ hai. Chất lượng lời gợi ý cho người học cần đánh giá riêng.
 
-Đây là hướng dẫn cho agent. Hook kiểm tra thay đổi file và chạy test backend, không chứng minh thứ tự viết code hay tự phê duyệt kế hoạch.
+Đây là hướng dẫn cho agent. Hook chặn sửa vùng bảo vệ, format file vừa sửa và compile code main backend. Hook không chạy test, không chứng minh thứ tự viết code hay tự phê duyệt kế hoạch.
 
 ## Phạm vi tự động
-- PreToolUse chặn công cụ sửa file ngoài repo, .env*, ADR, vector và migration db/migration đã có trong HEAD (kể cả commit local). Chỉ thêm migration mới. Dùng chế độ quyền mặc định. Xem /permissions để kiểm tra các quyền kế thừa. Chỉ cấp trước một số lệnh Git cụ thể và test_guard.py. Không duyệt lệnh shell hoặc MCP ghi vào vùng bảo vệ. Hook file không phải sandbox cho shell hay dịch vụ ngoài.
+- PreToolUse chặn công cụ sửa file ngoài repo, .env*, ADR, vector và migration db/migration đã có trong HEAD (kể cả commit local). Chỉ thêm migration mới. Dùng chế độ quyền mặc định. Xem /permissions để kiểm tra các quyền kế thừa. Chỉ cấp trước một số lệnh Git chỉ đọc, test_guard.py và đúng các lệnh Gradle test/compile đang dùng; mỗi module mới cần thêm entry riêng. `git commit` nằm trong deny, người dùng tự commit. Không duyệt lệnh shell hoặc MCP ghi vào vùng bảo vệ. Hook file không phải sandbox cho shell hay dịch vụ ngoài.
 - PostToolUse chạy `mise exec -- ktlint -F`, ESLint --fix hoặc xcrun swift-format trên đúng file vừa sửa. Đọc lại file sau định dạng. Nếu thiếu công cụ, hook cảnh báo và bỏ qua, không tự cài đặt.
-- SessionStart ghi dấu nội dung file backend, build và contract đang thay đổi vào `claude-stop-<hash phiên>.json` trong thư mục Git riêng của worktree. Cache chứa đường dẫn và hash, được dọn sau 30 ngày khi mở phiên khác. /clear không đặt lại mốc. Khi lệnh lỗi, hook gửi tối đa 2000 ký tự cuối của log vào stderr và systemMessage. Chỉ dùng dữ liệu test giả lập.
-- Stop so sánh với đầu phiên hoặc lần test gần nhất, kể cả file chưa track. Chỉ chạy test module thay đổi và app, hoặc toàn bộ test khi đổi build chung hay contract. Không chạy lại nếu nội dung giữ nguyên, kể cả sau test đỏ. Lỗi được báo nhưng không ép thêm lượt. Khi cần chạy lại, dùng /verify. Nếu thiếu cache đầu phiên, Stop xét mọi thay đổi liên quan.
-- Stop không thay thế test đỏ theo AC, /verify, CI hay kiểm thử UI. Không dùng cache làm bằng chứng test đạt.
+- SessionStart ghi dấu nội dung code main backend, build và contract đang thay đổi vào `claude-stop-<hash phiên>.json` trong thư mục Git riêng của worktree. Cache chứa đường dẫn và hash, được dọn sau 30 ngày khi mở phiên khác. /clear không đặt lại mốc. Khi lệnh lỗi, hook gửi tối đa 2000 ký tự cuối của log vào stderr và systemMessage. Chỉ dùng dữ liệu test giả lập.
+- Stop so sánh với đầu phiên hoặc lần compile gần nhất, kể cả file chưa track. Chỉ compile, không chạy test: `:<module>:classes` và `:app:classes` khi đổi `.kt`, `.kts` hoặc `.java` ngoài `src/test`, hoặc `classes` cho mọi project khi đổi build chung hay `api/`. Sửa riêng `src/test`, `.sql` hoặc `.yaml` không kích hoạt Stop, vì test ở bước Red thường chưa compile được. Không chạy lại nếu nội dung giữ nguyên, kể cả sau lỗi compile. Lỗi được báo nhưng không ép thêm lượt. Nếu thiếu cache đầu phiên, Stop xét mọi thay đổi liên quan.
+- Test module chạy trong /tdd. Toàn bộ test backend chạy đúng một lần trong /verify. Stop không thay thế test đỏ theo AC, /verify, CI hay kiểm thử UI. Compile đạt không phải bằng chứng test đạt.
 - Thiết lập riêng đặt ở .claude/settings.local.json. Khi đổi hook, mở lại phiên và kiểm tra /hooks. Tham khảo [Claude Code hooks](https://code.claude.com/docs/en/hooks).
 
 ## Quy trình TDD và phê duyệt
@@ -49,9 +49,10 @@ flowchart TD
     V -->|Sai thiết kế| P
     V -->|Thiếu test hoặc lỗi hành vi| R
     V -->|Đạt| B[Sẵn sàng cho PR]
-    B --> U{Người dùng duyệt commit hoặc push?}
-    U -->|Chưa| W[Dừng và giữ diff]
-    U -->|Có| X[Chỉ thực hiện thao tác được duyệt]
+    B --> U[Người dùng tự commit]
+    U --> Q{Người dùng duyệt push?}
+    Q -->|Chưa| W[Dừng và giữ commit]
+    Q -->|Có| X[Chỉ thực hiện thao tác được duyệt]
 ```
 
 Mặc định duyệt từng Red. Nếu người dùng chọn duyệt theo nhóm khi planning, nhóm các AC nhỏ cùng một hành vi, ví dụ hai biến thể giới thiệu tên. Chạy và trình kết quả riêng từng test trước khi duyệt chung. Không mở rộng quyền duyệt sang nhóm khác.

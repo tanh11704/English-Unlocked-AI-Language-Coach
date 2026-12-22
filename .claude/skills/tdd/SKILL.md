@@ -1,7 +1,7 @@
 ---
 name: tdd
 description: Thực hiện một hành vi đã duyệt theo Red, Green, Refactor. Dùng cho tính năng, sửa lỗi và thay đổi hành vi AI.
-argument-hint: EUALC-123 AC-1
+argument-hint: EUALC-<số> AC-1
 allowed-tools: Bash(mise exec -- ./gradlew :modules:*:test), Bash(mise exec -- ./gradlew :modules:*:test --tests *), Bash(mise exec -- ./gradlew :app:test), Bash(mise exec -- ./gradlew :app:test --tests *), Bash(mise exec -- ./gradlew :platform:test), Bash(mise exec -- ./gradlew :platform:test --tests *), Bash(mise exec -- ./gradlew aiEval), Bash(mise exec -- pnpm --dir apps/web lint), Bash(mise exec -- pnpm --dir apps/web exec tsc --noEmit), Bash(git diff --stat)
 ---
 Dùng $ARGUMENTS để xác định story và AC. Kiểm tra kế hoạch đã duyệt có nhận xét thật từ english-teacher. Nếu thiếu, quay lại quy trình lập kế hoạch trong [skill story](../story/SKILL.md). Không tự coi kế hoạch là đã duyệt.
