@@ -56,6 +56,7 @@
     "noDeviceBody": "Check your headset or microphone, then tap Try again.",
     "instruction": "Tap record, then read this sentence:",
     "blankHint": "Say your name where you see …",
+    "anyLanguage": "Speaking Vietnamese is fine too.",
     "start": "Start recording",
     "recording": "Recording… {elapsed} / {max}",
     "stop": "Stop",

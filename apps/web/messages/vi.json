@@ -56,6 +56,7 @@
     "noDeviceBody": "Bạn kiểm tra tai nghe hoặc micro rồi chạm Thử lại nhé.",
     "instruction": "Chạm nút ghi rồi đọc câu này:",
     "blankHint": "Đọc tên của bạn vào chỗ …",
+    "anyLanguage": "Bạn nói tiếng Việt cũng được.",
     "start": "Bắt đầu ghi",
     "recording": "Đang ghi… {elapsed} / {max}",
     "stop": "Dừng",

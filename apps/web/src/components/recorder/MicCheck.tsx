@@ -47,6 +47,7 @@ export function MicCheck() {
         {micCheckSample.meaning.text}
       </p>
       <p className="text-sm text-muted-foreground">{t("blankHint")}</p>
+      <p className="text-sm text-muted-foreground">{t("anyLanguage")}</p>
     </div>
   );
 

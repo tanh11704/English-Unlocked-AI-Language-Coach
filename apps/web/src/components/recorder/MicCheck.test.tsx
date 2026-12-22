@@ -75,6 +75,7 @@ describe("MicCheck", () => {
       "Hello, my name is …",
       "Xin chào, tôi tên là …",
       "Đọc tên của bạn vào chỗ …",
+      "Bạn nói tiếng Việt cũng được.",
     ].map((s) => text.indexOf(s));
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
