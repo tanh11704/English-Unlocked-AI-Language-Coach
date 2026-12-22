@@ -6,15 +6,30 @@
       "Bash(git diff --cached --check)",
       "Bash(git diff --stat)",
       "Bash(git log --oneline -10)",
-      "Bash(python3 .claude/hooks/test_guard.py)"
+      "Bash(python3 .claude/hooks/test_guard.py)",
+      "Bash(mise exec -- ./gradlew :modules:identity:test)",
+      "Bash(mise exec -- ./gradlew :modules:identity:test --tests *)",
+      "Bash(mise exec -- ./gradlew :app:test)",
+      "Bash(mise exec -- ./gradlew :app:test --tests *)",
+      "Bash(mise exec -- ./gradlew :platform:test)",
+      "Bash(mise exec -- ./gradlew :platform:test --tests *)",
+      "Bash(mise exec -- ./gradlew :modules:identity:test :app:test)",
+      "Bash(mise exec -- ./gradlew test)",
+      "Bash(mise exec -- ./gradlew build)",
+      "Bash(mise exec -- ./gradlew :modules:identity:classes)",
+      "Bash(mise exec -- ./gradlew :app:classes)",
+      "Bash(mise exec -- ./gradlew :platform:classes)",
+      "Bash(mise exec -- ./gradlew :api-contract:classes)",
+      "Bash(mise exec -- ./gradlew classes)"
     ],
     "ask": [
       "Edit(./.claude/**)",
       "Edit(./.mcp.json)",
-      "Bash(git push *)",
-      "Bash(git commit *)"
+      "Bash(git push *)"
     ],
     "deny": [
+      "Bash(git commit)",
+      "Bash(git commit *)",
       "Read(./.env*)",
       "Read(./**/.env*)",
       "Edit(./.env*)",

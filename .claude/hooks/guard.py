@@ -34,17 +34,18 @@ def project(path):
     return ":" + match[1].replace("/", ":") if match else None
 
 
-def tests(paths):
+def targets(paths):
     tasks = set()
     for path in paths:
-        if not path.endswith((".kt", ".kts", ".java", ".sql", ".yaml", ".yml", ".toml", ".properties")):
+        if path.startswith(("build-logic/", "gradle/", "api/")) or path in (
+                "settings.gradle.kts", "build.gradle.kts", "gradle.properties"):
+            return ["classes"]
+        # Red tests often do not compile yet, so Stop only compiles main code.
+        if not path.endswith((".kt", ".kts", ".java")) or "/src/test/" in path:
             continue
         target = project(path)
         if target:
-            tasks.update([target + ":test", ":app:test"])
-        elif path.startswith(("build-logic/", "gradle/", "api/")) or path in (
-                "settings.gradle.kts", "build.gradle.kts", "gradle.properties"):
-            return ["test"]
+            tasks.update([target + ":classes", ":app:classes"])
     return sorted(tasks)
 
 
@@ -55,7 +56,7 @@ def snapshot():
         paths.update(os.fsdecode(run("git", *args)).split("\0"))
     state = {}
     for name in paths:
-        if not tests([name]) or any(part.lower().startswith(".env") for part in Path(name).parts):
+        if not targets([name]) or any(part.lower().startswith(".env") for part in Path(name).parts):
             continue
         path = ROOT / name
         if path.resolve() != path or not path.is_file():
@@ -85,7 +86,7 @@ def check_changes(event):
     changed = {p for p in current if p not in previous or current[p] != previous[p]}
     # A reverted file can also affect another changed file in the same module.
     changed.update(previous.keys() - current.keys())
-    tasks = tests(changed)
+    tasks = targets(changed)
     if not tasks:
         return
     try:

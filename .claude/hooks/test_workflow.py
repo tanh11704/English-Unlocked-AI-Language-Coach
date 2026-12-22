@@ -11,6 +11,36 @@ def skill(name):
     return (ROOT / "skills" / name / "SKILL.md").read_text()
 
 
+def agent_docs():
+    repo = ROOT.parent
+    return [*ROOT.rglob("*.md"), repo / "CLAUDE.md", *repo.glob("AGENTS.md"),
+            *repo.glob("*/AGENTS.md"), *repo.glob("apps/*/AGENTS.md")]
+
+
+def gradle_allow_errors(allow, settings_gradle):
+    """Problems with the Gradle entries of the allow list."""
+    gradle = {rule for rule in allow if rule.startswith("Bash(mise exec -- ./gradlew")}
+    projects = [p for block in re.findall(r"include\(([^)]*)\)", settings_gradle)
+                for p in re.findall(r'"(:[^"]+)"', block)]
+    dirs = dict(re.findall(r'project\("(:[^"]+)"\)\.projectDir = file\("([^"]+)"\)', settings_gradle))
+    # A project without src/test (api-contract) has no test task worth allowing.
+    tested = [f"{p}:test" for p in projects
+              if p not in dirs or (ROOT.parent / dirs[p] / "src/test").is_dir()]
+    tasks = ["test", "build", "classes", ":modules:identity:test :app:test",
+             *tested, *(f"{p}:classes" for p in projects)]
+    expected = {f"Bash(mise exec -- ./gradlew {task})" for task in tasks}
+    expected |= {f"Bash(mise exec -- ./gradlew {task} --tests *)" for task in tested}
+    return sorted(f"missing {rule}" for rule in expected - gradle) + \
+        sorted(f"unexpected {rule}" for rule in gradle - expected)
+
+
+def body_lines(path):
+    """Numbered lines outside the YAML frontmatter (allowed-tools, paths)."""
+    lines = path.read_text().splitlines()
+    start = lines.index("---", 1) + 1 if lines and lines[0] == "---" else 0
+    return list(enumerate(lines, 1))[start:]
+
+
 class WorkflowTests(unittest.TestCase):
     def test_frontmatter_and_links(self):
         manual = {"story", "new-module", "new-prompt", "verify"}
@@ -90,6 +120,94 @@ class WorkflowTests(unittest.TestCase):
                     self.assertIn(phase, skill(name))
         self.assertIn("english-teacher", skill("verify"))
         self.assertIn("Red", (ROOT / "agents/reviewer.md").read_text())
+
+    def test_allow_lists_exact_gradle_commands(self):
+        allow = json.loads((ROOT / "settings.json").read_text())["permissions"]["allow"]
+        settings = (ROOT.parent / "settings.gradle.kts").read_text()
+        self.assertEqual([], gradle_allow_errors(allow, settings))
+        for rule in allow:
+            with self.subTest(rule=rule):
+                # The only wildcard allowed is a test filter on an exact task.
+                self.assertNotIn("*", rule.removesuffix(" --tests *)"))
+
+    def test_allow_follows_included_modules(self):
+        allow = json.loads((ROOT / "settings.json").read_text())["permissions"]["allow"]
+        settings = (ROOT.parent / "settings.gradle.kts").read_text()
+        added = settings.replace('":modules:identity")', '":modules:identity", ":modules:vocabulary")')
+        self.assertNotEqual(settings, added)
+        reminded = [f"Bash(mise exec -- ./gradlew :modules:vocabulary:{task})"
+                    for task in ("test", "test --tests *", "classes")]
+        with self.subTest("new module with the entries /new-module asks for"):
+            self.assertEqual([], gradle_allow_errors(allow + reminded, added))
+        with self.subTest("new module without its entries"):
+            self.assertEqual([f"missing {rule}" for rule in sorted(reminded)],
+                             gradle_allow_errors(allow, added))
+        with self.subTest("project that is not included"):
+            ghost = "Bash(mise exec -- ./gradlew :modules:ghost:test)"
+            self.assertEqual([f"unexpected {ghost}"], gradle_allow_errors(allow + [ghost], settings))
+        with self.subTest("test filter on a compile task"):
+            wide = "Bash(mise exec -- ./gradlew :app:classes --tests *)"
+            self.assertEqual([f"unexpected {wide}"], gradle_allow_errors(allow + [wide], settings))
+
+    def test_commit_is_denied_not_asked(self):
+        permissions = json.loads((ROOT / "settings.json").read_text())["permissions"]
+        self.assertTrue({"Bash(git commit)", "Bash(git commit *)"} <= set(permissions["deny"]))
+        for rule in permissions["ask"] + permissions["allow"]:
+            with self.subTest(rule=rule):
+                self.assertFalse(rule.startswith("Bash(git commit"))
+
+    def test_new_module_reminds_allow_entries(self):
+        body = skill("new-module")
+        self.assertIn(".claude/settings.json", body)
+        self.assertIn(":modules:<name>:test --tests *", body)
+
+    def test_agent_docs_run_gradle_through_mise(self):
+        repo = ROOT.parent
+        for path in agent_docs():
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                for match in re.finditer(r"\./gradlew", line):
+                    with self.subTest(file=str(path.relative_to(repo)), line=number):
+                        self.assertTrue(line[:match.start()].endswith("mise exec -- "), line.strip())
+
+    def test_ai_prompt_rule_defers_to_agents_section_5(self):
+        agents = (ROOT.parent / "AGENTS.md").read_text()
+        section = agents.split("## 5.", 1)[1].split("\n## ", 1)[0]
+        # Always-loaded rules that keep AI feedback reliable live in §5, not only in a path rule.
+        for kept in ("<user_content>", "≥10 case", "JSON Schema", "deterministic", "NO_FABRICATION"):
+            with self.subTest(section_5=kept):
+                self.assertIn(kept, section)
+        rule = (ROOT / "rules/ai-prompts.md").read_text()
+        self.assertIn("AGENTS.md", rule)
+        self.assertIn("prompt_version", rule)
+        for repeated in ("user_content", "10 case", "aiEval", "inline", "AiTask", "deterministic",
+                         "NO_FABRICATION"):
+            with self.subTest(rule_repeats=repeated):
+                self.assertNotIn(repeated, rule)
+
+    def test_missing_tools_name_their_ticket(self):
+        repo = ROOT.parent
+        tickets = {"aiEval": "EUALC-22", "evaluation/": "EUALC-22", "vectors.json": "EUALC-32"}
+        for path in agent_docs():
+            for number, line in body_lines(path):
+                for name, ticket in tickets.items():
+                    if name in line:
+                        with self.subTest(file=str(path.relative_to(repo)), line=number, name=name):
+                            self.assertIn(ticket, line)
+                            self.assertIn("chưa có", line)
+        agents = (repo / "AGENTS.md").read_text()
+        # A missing tool is a blocker, never a reason to skip the check.
+        for name in ("aiEval", "vectors.json"):
+            with self.subTest(blocker=name):
+                line = next((l for l in agents.splitlines() if name in l and "chưa có" in l), "")
+                self.assertIn("không merge", line)
+
+    def test_examples_use_placeholder_ticket(self):
+        repo = ROOT.parent
+        for path in agent_docs():
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                with self.subTest(file=str(path.relative_to(repo)), line=number):
+                    # EUALC-123 is the real iOS ticket, not an example.
+                    self.assertNotIn("EUALC-123", line)
 
 
 if __name__ == "__main__":

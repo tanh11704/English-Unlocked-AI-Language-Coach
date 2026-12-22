@@ -38,7 +38,8 @@ class GuardTests(unittest.TestCase):
                 self.assertEqual(run.call_count, 2)
                 snap.return_value = {name: "changed"}
                 guard.handle(event)
-                run.assert_called_with("mise", "exec", "--", "./gradlew", ":app:test", ":modules:identity:test")
+                run.assert_called_with("mise", "exec", "--", "./gradlew", ":app:classes", ":modules:identity:classes")
+                # A successful compile moves the baseline, so the next Stop does not compile again.
                 guard.handle(event)
                 guard.handle(dict(event, stop_hook_active=True))
                 self.assertEqual(run.call_count, 5)
@@ -96,9 +97,35 @@ class GuardTests(unittest.TestCase):
             self.assertTrue(unrelated.exists())
 
     def test_scope(self):
-        self.assertEqual([], guard.tests(["backend/AGENTS.md", "apps/web/src/app/page.tsx"]))
-        self.assertEqual(["test"], guard.tests(["settings.gradle.kts"]))
+        self.assertEqual([], guard.targets(["backend/AGENTS.md", "apps/web/src/app/page.tsx"]))
+        self.assertEqual(["classes"], guard.targets(["settings.gradle.kts"]))
         self.assertIsNone(guard.project("backend/modules/evil;cmd/X.kt"))
+
+    def test_scope_compiles_main_code_of_changed_projects(self):
+        module = [":app:classes", ":modules:identity:classes"]
+        for paths, expected in [
+            (["backend/modules/identity/src/main/kotlin/A.kt"], module),
+            (["backend/modules/identity/build.gradle.kts"], module),
+            (["backend/app/src/main/kotlin/A.kt"], [":app:classes"]),
+            (["backend/platform/src/main/kotlin/A.kt"], [":app:classes", ":platform:classes"]),
+        ]:
+            with self.subTest(paths=paths):
+                self.assertEqual(expected, guard.targets(paths))
+
+    def test_scope_ignores_test_sources_and_non_code(self):
+        # Red tests often do not compile yet; Stop must not compile them.
+        for path in ["backend/modules/identity/src/test/kotlin/ATest.kt",
+                     "backend/app/src/test/kotlin/ArchitectureTest.kt",
+                     "backend/modules/identity/src/main/resources/db/migration/identity/V2__x.sql",
+                     "backend/app/src/main/resources/application.yaml"]:
+            with self.subTest(path=path):
+                self.assertEqual([], guard.targets([path]))
+
+    def test_scope_compiles_every_project_for_shared_build_or_contract(self):
+        for path in ["build.gradle.kts", "gradle.properties", "gradle/libs.versions.toml",
+                     "build-logic/src/main/kotlin/eu.kotlin-conventions.gradle.kts", "api/API_SPEC.yaml"]:
+            with self.subTest(path=path):
+                self.assertEqual(["classes"], guard.targets([path, "backend/app/src/main/kotlin/A.kt"]))
 
 
 if __name__ == "__main__":

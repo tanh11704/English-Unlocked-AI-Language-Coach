@@ -34,6 +34,9 @@ jobs:
       - name: Check CI configuration
         run: python3 -m unittest discover -s tests/ci -v
 
+      - name: Check Claude hooks and workflow
+        run: python3 -m unittest discover -s .claude/hooks -p 'test_*.py' -v
+
       - name: Build and run unit, Testcontainers, ArchUnit and contract tests
         run: ./gradlew build
 
