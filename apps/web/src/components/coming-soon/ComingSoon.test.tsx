@@ -25,4 +25,9 @@ describe("ComingSoon", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(container.querySelector(".lucide-lock, .lucide-lock-keyhole")).toBeNull();
   });
+
+  it.each(sections)("%s: có nút phụ Thử micro dẫn tới màn kiểm tra micro", (section) => {
+    renderWithIntl(<ComingSoon section={section} />);
+    expect(screen.getByRole("link", { name: "Thử micro" })).toHaveAttribute("href", "/mic-check");
+  });
 });

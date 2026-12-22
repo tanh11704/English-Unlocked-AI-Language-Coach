@@ -10,7 +10,8 @@
     "gen:api": "openapi-typescript ../../api/API_SPEC.yaml -o src/api/schema.d.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "tokens": "node ../../packages/design-tokens/build-css.mjs"
+    "tokens": "node ../../packages/design-tokens/build-css.mjs",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.4",

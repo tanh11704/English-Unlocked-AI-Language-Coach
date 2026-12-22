@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { QueryProvider } from "@/components/providers/QueryProvider";
+import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 import { getTheme } from "@/theme/getTheme";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export default async function RootLayout({
       <body className="bg-background text-foreground antialiased">
         <NextIntlClientProvider>
           <QueryProvider>{children}</QueryProvider>
+          <ServiceWorkerRegistrar />
         </NextIntlClientProvider>
       </body>
     </html>
