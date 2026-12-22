@@ -1,0 +1,76 @@
+{
+  "app": {
+    "name": "English Unlocked",
+    "description": "Huấn luyện viên tiếng Anh cùng AI"
+  },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Trang chủ",
+    "learn": "Học",
+    "ai": "Luyện AI",
+    "progress": "Tiến độ",
+    "profile": "Cá nhân"
+  },
+  "locale": {
+    "label": "Ngôn ngữ giao diện",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "theme": {
+    "dark": "Chế độ tối"
+  },
+  "comingSoon": {
+    "title": "Phần này đang được chuẩn bị",
+    "home": "Kế hoạch học mỗi ngày của bạn sẽ hiện ở đây.",
+    "learn": "Bạn sẽ luyện từ vựng, phát âm và nghe ở đây.",
+    "ai": "Bạn sẽ trò chuyện và luyện nói cùng AI ở đây.",
+    "progress": "Tiến độ của bạn sẽ xuất hiện sau buổi học đầu tiên.",
+    "profile": "Cài đặt tài khoản và mục tiêu học của bạn sẽ nằm ở đây.",
+    "micCheck": "Thử micro"
+  },
+  "login": {
+    "title": "Đăng nhập",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "invalidCredentials": "Email hoặc mật khẩu chưa đúng. Bạn kiểm tra lại nhé."
+  },
+  "errors": {
+    "sessionExpired": "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.",
+    "network": "Không kết nối được. Bạn thử lại sau ít phút nhé.",
+    "generic": "Đã có trục trặc. Bạn thử lại sau ít phút nhé."
+  },
+  "micCheck": {
+    "title": "Thử micro",
+    "intro": "Ứng dụng cần dùng micro để bạn luyện nói. Bản ghi thử chỉ ở trên máy bạn, không gửi đi đâu và sẽ tự xóa khi bạn rời trang.",
+    "allow": "Cho phép micro",
+    "requesting": "Chọn Cho phép trong thông báo của trình duyệt.",
+    "deniedTitle": "Micro đang tắt",
+    "deniedBody": "Bạn có thể bật lại micro trong cài đặt quyền của trình duyệt hoặc của ứng dụng. Bật xong, chạm Thử lại.",
+    "stillBlocked": "Micro vẫn đang tắt. Bạn làm theo các bước ở trên rồi thử lại nhé.",
+    "otherParts": "Bạn vẫn có thể xem các phần khác của ứng dụng.",
+    "retry": "Thử lại",
+    "unsupportedTitle": "Chưa ghi âm được trên thiết bị này",
+    "unsupportedBody": "Trình duyệt hoặc thiết bị bạn đang dùng chưa hỗ trợ ghi âm thử. Đây không phải lỗi của bạn.",
+    "noDeviceTitle": "Chưa tìm thấy micro",
+    "noDeviceBody": "Bạn kiểm tra tai nghe hoặc micro rồi chạm Thử lại nhé.",
+    "busyTitle": "Chưa dùng được micro",
+    "busyBody": "Có thể ứng dụng khác đang dùng. Bạn đóng ứng dụng đó rồi chạm Thử lại nhé.",
+    "instruction": "Chạm nút ghi rồi đọc câu này:",
+    "blankHint": "Đọc tên của bạn vào chỗ …",
+    "anyLanguage": "Đây chỉ là thử micro, bạn nói tiếng Việt cũng được.",
+    "start": "Bắt đầu ghi",
+    "recording": "Đang ghi… {elapsed} / {max}",
+    "stop": "Dừng",
+    "autoStopped": "Đã ghi đủ {seconds} giây. Bạn nghe lại giọng mình nhé.",
+    "stopped": "Xong rồi! Bạn nghe lại giọng mình nhé.",
+    "play": "Nghe lại",
+    "again": "Ghi lại",
+    "delete": "Xóa",
+    "localOnly": "Bản ghi chỉ ở trên máy và sẽ tự xóa khi bạn rời trang này.",
+    "deleted": "Đã xóa bản ghi.",
+    "recordErrorTitle": "Chưa ghi được",
+    "recordErrorBody": "Có trục trặc khi bắt đầu ghi. Bạn chạm Thử lại nhé.",
+    "recordingStarted": "Đang ghi."
+  }
+}

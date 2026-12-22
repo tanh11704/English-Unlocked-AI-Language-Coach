@@ -1,0 +1,76 @@
+{
+  "app": {
+    "name": "English Unlocked",
+    "description": "Your AI English coach"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "learn": "Learn",
+    "ai": "AI Practice",
+    "progress": "Progress",
+    "profile": "Profile"
+  },
+  "locale": {
+    "label": "Interface language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "theme": {
+    "dark": "Dark mode"
+  },
+  "comingSoon": {
+    "title": "This section is being prepared",
+    "home": "Your daily learning plan will appear here.",
+    "learn": "You will practise vocabulary, pronunciation and listening here.",
+    "ai": "You will chat and practise speaking with AI here.",
+    "progress": "Your progress will appear after your first lesson.",
+    "profile": "Your account settings and learning goals will live here.",
+    "micCheck": "Microphone check"
+  },
+  "login": {
+    "title": "Log in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in",
+    "invalidCredentials": "Your email or password isn't right. Please check and try again."
+  },
+  "errors": {
+    "sessionExpired": "Your session has ended. Please log in again.",
+    "network": "We couldn't connect. Please try again in a few minutes.",
+    "generic": "Something went wrong. Please try again in a few minutes."
+  },
+  "micCheck": {
+    "title": "Microphone check",
+    "intro": "The app needs your microphone so you can practise speaking. The test recording stays on your device, is never sent anywhere and is deleted when you leave this page.",
+    "allow": "Allow microphone",
+    "requesting": "Choose Allow in the browser prompt.",
+    "deniedTitle": "Microphone is off",
+    "deniedBody": "You can turn the microphone back on in your browser or app permission settings. Then tap Try again.",
+    "stillBlocked": "The microphone is still off. Follow the steps above, then try again.",
+    "otherParts": "You can still use the other parts of the app.",
+    "retry": "Try again",
+    "unsupportedTitle": "Recording isn't available on this device yet",
+    "unsupportedBody": "The browser or device you are using doesn't support test recording yet. This isn't your fault.",
+    "noDeviceTitle": "No microphone found",
+    "noDeviceBody": "Check your headset or microphone, then tap Try again.",
+    "busyTitle": "We can't use your microphone",
+    "busyBody": "Another app may be using it. Close that app, then tap Try again.",
+    "instruction": "Tap record, then read this sentence:",
+    "blankHint": "Say your name where you see …",
+    "anyLanguage": "This is just a mic test, so speaking Vietnamese is fine too.",
+    "start": "Start recording",
+    "recording": "Recording… {elapsed} / {max}",
+    "stop": "Stop",
+    "autoStopped": "That's {seconds} seconds. Listen to your voice.",
+    "stopped": "Done! Listen to your voice.",
+    "play": "Play back",
+    "again": "Record again",
+    "delete": "Delete",
+    "localOnly": "The recording stays on your device and is deleted when you leave this page.",
+    "deleted": "Recording deleted.",
+    "recordErrorTitle": "Couldn't start recording",
+    "recordErrorBody": "Something went wrong when recording started. Tap Try again.",
+    "recordingStarted": "Recording."
+  }
+}
