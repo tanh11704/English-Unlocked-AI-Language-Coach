@@ -81,7 +81,7 @@ export function LoginForm() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-h-12 rounded-lg border border-border bg-surface px-3 font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-12 rounded-lg border border-input-border bg-surface px-3 font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
       <label className="flex flex-col gap-1 font-semibold">
@@ -93,7 +93,7 @@ export function LoginForm() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="min-h-12 rounded-lg border border-border bg-surface px-3 font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-12 rounded-lg border border-input-border bg-surface px-3 font-normal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </label>
       {message && (

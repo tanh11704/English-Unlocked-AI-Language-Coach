@@ -12,5 +12,6 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-border: var(--border);
+  --color-input-border: var(--input-border);
   --color-ring: var(--ring);
 }

@@ -127,4 +127,14 @@ describe("LoginForm", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Email hoặc mật khẩu chưa đúng. Bạn kiểm tra lại nhé.");
   });
+
+  it("ô nhập dùng token viền đạt tương phản, không dùng viền trang trí", () => {
+    mockFetch();
+    renderWithIntl(<LoginForm />);
+    for (const label of ["Email", "Mật khẩu"]) {
+      const input = screen.getByLabelText(label);
+      expect(input.className, label).toMatch(/\bborder-input-border\b/);
+      expect(input.className, label).not.toMatch(/\bborder-border\b/);
+    }
+  });
 });

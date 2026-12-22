@@ -15,6 +15,7 @@ const requiredTokens = [
   "primary",
   "primary-foreground",
   "border",
+  "input-border",
   "ring",
 ];
 // [chữ, nền]: chữ thường cần ≥ 4.5:1 (WCAG 1.4.3).
@@ -59,6 +60,15 @@ describe("design tokens", () => {
       expect(palette[theme][fg], fg).toBeDefined();
       expect(palette[theme][bg], bg).toBeDefined();
       expect(contrast(palette[theme][fg], palette[theme][bg])).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  // Ranh giới ô nhập là thành phần giao diện cần nhận ra được (WCAG 1.4.11). Viền thẻ chỉ trang trí nên không xét.
+  it.each(themes.flatMap((theme) => (["surface", "background"] as const).map((bg) => [theme, bg] as const)))(
+    "%s: viền ô nhập (input-border) trên %s đạt ≥ 3:1 (WCAG 1.4.11)",
+    (theme, bg) => {
+      expect(palette[theme]["input-border"], "input-border").toBeDefined();
+      expect(contrast(palette[theme]["input-border"], palette[theme][bg])).toBeGreaterThanOrEqual(3);
     },
   );
 
