@@ -30,9 +30,11 @@ Micro và service worker chỉ chạy trên HTTPS hoặc `localhost`. Vì vậy 
 **Chuẩn bị**
 - [ ] Trên điện thoại: bật Developer options và USB debugging, cắm cáp, chấp nhận hộp thoại "Allow USB debugging".
 - [ ] Trên máy dev, chạy bản production (service worker chỉ đăng ký ở production). Chọn một trong hai backend:
-  - Stub, không cần `.env`, tài khoản `an@example.com` / `mat-khau-dung`:
-    `node apps/web/e2e/stub-backend.mjs` và `API_URL=http://127.0.0.1:18765 mise exec -- pnpm --dir apps/web start` (sau `build`).
-  - Backend thật theo hướng dẫn của [EUALC-24](EUALC-24.md), rồi `mise exec -- pnpm --dir apps/web build && mise exec -- pnpm --dir apps/web start`.
+  - Stub, không cần `.env`, tài khoản `an@example.com` / `mat-khau-dung`. Cần hai terminal, chạy từ root:
+    1. Terminal 1: `node apps/web/e2e/stub-backend.mjs` (cổng 18765, để chạy).
+    2. Terminal 2: `mise exec -- pnpm --dir apps/web build`
+    3. Vẫn ở terminal 2: `API_URL=http://127.0.0.1:18765 mise exec -- pnpm --dir apps/web start` (cổng 3000).
+  - Backend thật: chạy theo hướng dẫn của [EUALC-24](EUALC-24.md), rồi `mise exec -- pnpm --dir apps/web build && mise exec -- pnpm --dir apps/web start`.
 - [ ] Mở `chrome://inspect/#devices` trên Chrome desktop, thấy tên điện thoại. **Port forwarding…** → thêm `3000` → `localhost:3000`, bật **Enable port forwarding**. Có thể dùng `adb reverse tcp:3000 tcp:3000` thay cho bước này.
 
 **Cài PWA và mở từ màn hình chính**
@@ -51,9 +53,10 @@ Micro và service worker chỉ chạy trên HTTPS hoặc `localhost`. Vì vậy 
 - [ ] **Bắt đầu ghi**: đồng hồ chạy; biểu tượng micro xanh của Android hiện. Đọc "Hello, my name is …".
 - [ ] **Dừng** → **Nghe lại** phát được giọng mình. Ghi tiếp tới `0:15` thì tự dừng và thấy "Đã ghi đủ 15 giây…".
 - [ ] Rời trang khi đang ghi: biểu tượng micro của Android tắt trong vài giây.
+- [ ] Nếu có tai nghe Bluetooth: ngắt tai nghe khi đang ghi. Đồng hồ phải dừng, không báo "Đã ghi đủ 15 giây"; chạm **Ghi lại** thì ghi được hoặc thấy "Chưa ghi được" kèm **Thử lại**. Ghi lại màn hình thực tế.
 
 **Từ chối quyền**
-- [ ] Xóa quyền micro của site/app (giữ icon → Thông tin ứng dụng → Quyền), mở lại, chọn **Không cho phép**: thấy "Micro đang tắt" và hướng dẫn bật lại.
+- [ ] Xóa quyền micro: giữ icon → Thông tin ứng dụng → Quyền; nếu không có, dùng Chrome → Cài đặt → Cài đặt trang web → Micro → `localhost:3000`. Mở lại app, chọn **Không cho phép**: thấy "Micro đang tắt" và hướng dẫn bật lại.
 - [ ] Bật lại quyền theo hướng dẫn rồi chạm **Thử lại**: sẵn sàng ghi. Ghi lại các bước bật quyền thực tế để duyệt microcopy.
 
 **Micro bận**
