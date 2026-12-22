@@ -165,6 +165,7 @@ export function useRecorder(): Recorder {
     secondsRef.current = 0;
     setElapsedSeconds(0);
     setDeleted(false);
+    autoRef.current = false;
     setAutoStopped(false);
     setStatus("recording");
     timerRef.current = setInterval(() => {

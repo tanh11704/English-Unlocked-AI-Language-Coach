@@ -150,6 +150,26 @@ describe("useRecorder", () => {
     expect(result.current.autoStopped).toBe(true);
   });
 
+  it("tự dừng ở 15 giây, Ghi lại, rồi recorder tự dừng ở giây 5: không báo nhầm là đã ghi đủ 15 giây", async () => {
+    installMedia({ getUserMedia: async () => fakeStream().stream });
+    const { result } = renderHook(() => useRecorder());
+    await act(() => result.current.requestPermission());
+
+    act(() => result.current.start());
+    await act(async () => vi.advanceTimersByTime(15_000));
+    expect(result.current.autoStopped).toBe(true);
+
+    act(() => result.current.start());
+    act(() => vi.advanceTimersByTime(5_000));
+    await act(async () => {
+      FakeMediaRecorder.instances[1].endBySystem();
+      await flushMicrotasks();
+    });
+
+    expect(result.current.status).toBe("recorded");
+    expect(result.current.autoStopped).toBe(false);
+  });
+
   it("ghi bằng audio/webm;codecs=opus, đếm giây và tự dừng ở 15 giây", async () => {
     installMedia({ getUserMedia: async () => fakeStream().stream });
     const { result } = renderHook(() => useRecorder());
