@@ -50,9 +50,15 @@ network=$id db="$id-db" app="$id-app"
 db_password="$(openssl rand -hex 24)"
 # Redis and MinIO are not used yet; their placeholders still need values to start the app.
 unused_password="$(openssl rand -hex 16)"
+# Auth secrets (EUALC-24): random per run, 256 bit each, never echoed.
+# prod requires SPRING_MAIL_HOST; the smoke test sends no mail, so an unresolvable host is enough.
+auth_jwt_secret="$(openssl rand -hex 32)"
+auth_code_hmac_key="$(openssl rand -hex 32)"
 if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
   echo "::add-mask::$db_password"
   echo "::add-mask::$unused_password"
+  echo "::add-mask::$auth_jwt_secret"
+  echo "::add-mask::$auth_code_hmac_key"
 fi
 
 cleanup() {
@@ -85,6 +91,8 @@ docker run -d --name "$app" --network "$network" -p 127.0.0.1::8080 \
   -e REDIS_HOST=redis.invalid -e REDIS_PASSWORD="$unused_password" \
   -e MINIO_ENDPOINT=http://minio.invalid -e MINIO_ROOT_USER=smoke -e MINIO_ROOT_PASSWORD="$unused_password" \
   -e MANAGEMENT_ENDPOINT_HEALTH_SHOW_COMPONENTS=always \
+  -e AUTH_JWT_SECRET="$auth_jwt_secret" -e AUTH_CODE_HMAC_KEY="$auth_code_hmac_key" \
+  -e SPRING_MAIL_HOST=smtp.invalid \
   "$image" >/dev/null
 port="$(docker port "$app" 8080/tcp | head -n1 | sed 's/.*://')"
 
