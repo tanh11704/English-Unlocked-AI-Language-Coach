@@ -22,8 +22,8 @@
   "comingSoon": {
     "title": "This section is being prepared",
     "home": "Your daily learning plan will appear here.",
-    "learn": "You will practise vocabulary, pronunciation and listening here.",
-    "ai": "You will chat and practise speaking with AI here.",
+    "learn": "You will practice vocabulary, pronunciation and listening here.",
+    "ai": "You will chat and practice speaking with AI here.",
     "progress": "Your progress will appear after your first lesson.",
     "profile": "Your account settings and learning goals will live here.",
     "micCheck": "Microphone check"
@@ -42,7 +42,7 @@
   },
   "micCheck": {
     "title": "Microphone check",
-    "intro": "The app needs your microphone so you can practise speaking. The test recording stays on your device, is never sent anywhere and is deleted when you leave this page.",
+    "intro": "The app needs your microphone so you can practice speaking. The test recording stays on your device, is never sent anywhere and is deleted when you leave this page.",
     "allow": "Allow microphone",
     "requesting": "Choose Allow in the browser prompt.",
     "deniedTitle": "Microphone is off",

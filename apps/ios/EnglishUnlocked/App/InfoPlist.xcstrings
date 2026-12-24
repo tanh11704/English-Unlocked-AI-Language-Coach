@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "vi",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English Unlocked uses the microphone so you can record and play back your voice while practicing speaking."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English Unlocked dùng micro để bạn ghi và nghe lại giọng mình khi luyện nói."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
