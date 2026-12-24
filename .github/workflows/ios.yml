@@ -1,0 +1,75 @@
+name: iOS CI
+
+on:
+  pull_request:
+    paths:
+      - apps/ios/**
+      - api/API_SPEC.yaml
+      - packages/design-tokens/**
+      - apps/web/messages/**
+      - .github/workflows/ios.yml
+      - .github/scripts/ios-ci.sh
+      - .github/scripts/select_xcode.py
+      - .github/scripts/check-no-fake-auth.sh
+      - .github/scripts/select_simulator.py
+  push:
+    branches: [main]
+    paths:
+      - apps/ios/**
+      - api/API_SPEC.yaml
+      - packages/design-tokens/**
+      - apps/web/messages/**
+      - .github/workflows/ios.yml
+      - .github/scripts/ios-ci.sh
+      - .github/scripts/select_xcode.py
+      - .github/scripts/check-no-fake-auth.sh
+      - .github/scripts/select_simulator.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ios:
+    # project.xcproj cần Xcode 27. Image xcode-27 của GitHub (GA 10/2026, chỉ arm64, chạy macOS 27).
+    # ios-ci.sh tự chọn bản Xcode ổn định mới nhất và simulator iPhone có sẵn trên image, không hardcode.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show selected Xcode and simulators
+        # Bản tham chiếu là bản trên máy phát triển (23/12/2026). Lệch bản chỉ cảnh báo, không fail.
+        env:
+          REFERENCE_XCODE_VERSION: "27.3"
+          REFERENCE_XCODE_BUILD: 27C47
+        shell: bash
+        run: |
+          ls -d /Applications/Xcode*.app || echo "Không có Xcode*.app trong /Applications"
+          SELECTED="$(python3 .github/scripts/select_xcode.py)"
+          if [ -z "$SELECTED" ]; then
+            echo "::error::Không tìm thấy bản Xcode ổn định trên image (đã bỏ bản beta và RC). Xem danh sách ở trên."
+            exit 1
+          fi
+          echo "ios-ci.sh sẽ dùng: $SELECTED"
+          VERSION="$(DEVELOPER_DIR="$SELECTED" xcodebuild -version)"
+          echo "$VERSION"
+          EXPECTED="$(printf 'Xcode %s\nBuild version %s' "$REFERENCE_XCODE_VERSION" "$REFERENCE_XCODE_BUILD")"
+          if [ "$VERSION" != "$EXPECTED" ]; then
+            echo "::warning::CI dùng ${VERSION//$'\n'/, }, khác bản trên máy phát triển (Xcode $REFERENCE_XCODE_VERSION, build $REFERENCE_XCODE_BUILD)."
+          fi
+          DEVELOPER_DIR="$SELECTED" xcrun simctl list runtimes available
+
+      - name: Check generated design tokens
+        run: node --test packages/design-tokens/build-swift.test.mjs
+
+      - name: Check String Catalogs match source
+        run: python3 apps/ios/scripts/strings.py --check
+
+      - name: Build, test and check Release has no fake auth
+        run: .github/scripts/ios-ci.sh
