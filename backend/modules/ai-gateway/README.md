@@ -13,3 +13,34 @@ Module nghiệp vụ gọi `AiGateway.execute(AiRequest)`. Router đọc `ai.ai_
 ## Kiểm tra
 
 Chạy `mise exec -- ./gradlew :modules:ai-gateway:check :app:test` từ root với Docker. Test dùng PostgreSQL pgvector qua Testcontainers, HTTP loopback và OTel trong bộ nhớ. Không cần API key thật.
+
+## Prompt Registry · EUALC-21
+
+Mỗi agent khai báo trạng thái trong `prompts/<agent>/registry.properties`, ví dụ:
+
+```properties
+v1=RETIRED
+v2=ACTIVE
+v3=CANARY
+v4=DRAFT
+```
+
+Với `promptRef` chỉ định phiên bản, gateway chỉ chấp nhận ACTIVE và CANARY. Bên gọi chọn phiên bản canary. Gateway không tự chia traffic hay tự chuyển sang bản khác. Thiếu đăng ký, trạng thái lạ, DRAFT, RETIRED hoặc thiếu tài nguyên đều dừng trước khi gọi provider.
+
+Gradle đóng gói registry cùng `<version>/prompt.md` và `<version>/schema.json`. Khi đổi trạng thái cần build và triển khai lại. Giữ cấu trúc thư mục EUALC-20 theo quyết định cho EUALC-21 dù Jira và AI Prompt Spec ghi `<version>.md`.
+
+## PromptRenderer · EUALC-21
+
+Trong `prompt.md`, viết bảy phần theo thứ tự base, phương pháp dạy, personality, profile, memory, topic, correction. Mỗi phần một dòng hoặc tách các phần nhiều dòng bằng dòng `---`. Renderer nối schema của phiên bản làm lớp thứ tám. Chỉ phiên bản cũ được đánh dấu rõ bằng `legacy/v1=true` trong registry của agent (thay `v1` theo phiên bản) mới dùng một khối chỉ dẫn. Các phiên bản khác phải có đúng bảy phần không trống.
+
+Biến `{{topic}}` trở thành tham chiếu `user_content["topic"]` trong system message. Giá trị nằm trong JSON ở user message, với dấu ngoặc nhọn HTML được escape. Thiếu khóa thì dừng trước khi gọi model. Không diễn giải lại placeholder nằm trong giá trị.
+
+Với CHAT_FAST, renderer dùng giới hạn bảo thủ 3.000 byte UTF-8 cho user message đã escape, gồm cả thẻ và JSON. Đây là cận trên cho số token với byte-level BPE, có thể cắt sớm với văn bản đa byte. Giữ các biến ngoài context, rồi phân bổ cho profile (tối đa 200 byte), topic và memory theo thứ tự đó. Nếu riêng phần cố định đã vượt giới hạn, request bị từ chối.
+
+## OutputValidator và repair · EUALC-21
+
+Mỗi kết quả phải chứa đúng một giá trị JSON khớp schema gốc. Nếu sai, gateway tìm route `OUTPUT_REPAIR` qua cùng ModelRouter. Cấu hình một model chi phí thấp trong `ai.ai_model_config` với hai đơn giá như trên. Khi route thiếu hoặc bị tắt, gateway trả lỗi. Không tự động chọn model khác.
+
+Chỉ có một lượt repair logic. Retry lỗi mạng của adapter vẫn áp dụng riêng. Kiểm tra lại bằng chính schema ban đầu và dừng nếu kết quả vẫn sai. Mỗi lượt có một dòng usage và span riêng. Khi sửa thành công, lượt đầu ghi `invalid_output`, lượt sau ghi `success`. Model không ghi dữ liệu nghiệp vụ.
+
+System message của lượt repair là JSON chứa task `OUTPUT_REPAIR`, mã lỗi `SCHEMA_MISMATCH` và `output_schema` của phiên bản gốc. User message chỉ chứa `invalid_output` đã escape trong `<user_content>`. Không gửi lại biến hay chỉ dẫn của lượt đầu. Output lỗi có thể chứa dữ liệu học viên nên chỉ cấu hình route repair với provider được phép xử lý dữ liệu đó.

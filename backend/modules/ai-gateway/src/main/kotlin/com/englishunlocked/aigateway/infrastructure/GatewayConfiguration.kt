@@ -28,6 +28,7 @@ class GatewayConfiguration {
         adapter: OpenAiAdapter,
     ): AiGateway {
         val recorder = UsageRecorder(db, telemetry.getTracer("ai-gateway"))
-        return DefaultAiGateway(JooqModelRouter(db), RecordedProvider(adapter, recorder)::execute)
+        val router = JooqModelRouter(db)
+        return DefaultAiGateway(router, RecordedProvider(adapter, recorder, router)::execute)
     }
 }
