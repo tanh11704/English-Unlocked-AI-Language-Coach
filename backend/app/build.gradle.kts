@@ -7,6 +7,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.jobrunr)
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation("org.springframework.boot:spring-boot-starter-flyway")

@@ -31,3 +31,9 @@ Mặc định tắt xuất OTLP. Để gửi trace tới collector đã cấu h�
 `MANAGEMENT_TRACING_EXPORT_OTLP_ENABLED=true` và
 `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT` bằng URL HTTP nhận trace.
 [ObservabilityTest](../app/src/test/kotlin/com/englishunlocked/configuration/ObservabilityTest.kt) dùng HTTP loopback và dữ liệu giả, không cần collector.
+
+## Transactional outbox · EUALC-18
+
+Phát `EnqueueEvent` trong transaction của use case. Module nhận triển khai
+`OutboxHandler` với ID ổn định để chống xử lý trùng. Xem
+[luồng phát, nhận và giới hạn transaction](../../docs/specs/EUALC-18.md).
