@@ -1,4 +1,5 @@
 [versions]
+jobrunr = "9.1.1"
 kotlin = "2.4.21"
 spring-boot = "4.2.0"
 spring-modulith = "2.0.8"
@@ -16,6 +17,7 @@ openapi-generator = "7.28.0"
 bouncycastle = "1.87"
 
 [libraries]
+jobrunr = { module = "org.jobrunr:jobrunr-spring-boot-4-starter", version.ref = "jobrunr" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-allopen = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
