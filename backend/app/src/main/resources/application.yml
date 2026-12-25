@@ -7,6 +7,8 @@ spring:
     password: ${POSTGRES_PASSWORD}
   data:
     redis:
+      connect-timeout: 500ms
+      timeout: 500ms
       host: ${REDIS_HOST}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD}
@@ -35,6 +37,9 @@ logging:
 
 management:
   health:
+    # Feature flags vẫn đọc được từ PostgreSQL khi Redis gián đoạn.
+    redis:
+      enabled: false
     mail:
       # Gửi thư lỗi không làm hỏng đăng ký (người dùng bấm gửi lại), nên không kéo health xuống DOWN
       enabled: false
