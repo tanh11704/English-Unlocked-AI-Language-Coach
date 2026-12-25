@@ -1,4 +1,6 @@
 [versions]
+resilience4j = "2.3.0"
+json-schema = "3.0.9"
 jobrunr = "9.1.1"
 kotlin = "2.4.21"
 spring-boot = "4.2.0"
@@ -17,6 +19,9 @@ openapi-generator = "7.28.0"
 bouncycastle = "1.87"
 
 [libraries]
+resilience4j-breaker = { module = "io.github.resilience4j:resilience4j-circuitbreaker", version.ref = "resilience4j" }
+resilience4j-retry = { module = "io.github.resilience4j:resilience4j-retry", version.ref = "resilience4j" }
+json-schema = { module = "com.networknt:json-schema-validator", version.ref = "json-schema" }
 jobrunr = { module = "org.jobrunr:jobrunr-spring-boot-4-starter", version.ref = "jobrunr" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-allopen = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }

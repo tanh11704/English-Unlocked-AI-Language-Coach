@@ -1,0 +1,33 @@
+package com.englishunlocked.aigateway.infrastructure
+
+import com.englishunlocked.aigateway.api.AiGateway
+import com.englishunlocked.aigateway.application.DefaultAiGateway
+import io.opentelemetry.api.OpenTelemetry
+import org.jooq.DSLContext
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Lazy
+import java.net.URI
+import java.time.Duration
+
+@Configuration(proxyBeanMethods = false)
+class GatewayConfiguration {
+    @Bean
+    fun openAiAdapter(
+        @Value("\${ai.openai.api-key:}") key: String,
+        @Value("\${ai.openai.timeout:10s}") timeout: Duration,
+        @Value("\${ai.openai.breaker-threshold:5}") threshold: Int,
+    ): OpenAiAdapter = OpenAiAdapter(URI.create("https://api.openai.com/v1/chat/completions"), key, timeout, threshold)
+
+    @Bean
+    @Lazy
+    fun aiGateway(
+        db: DSLContext,
+        telemetry: OpenTelemetry,
+        adapter: OpenAiAdapter,
+    ): AiGateway {
+        val recorder = UsageRecorder(db, telemetry.getTracer("ai-gateway"))
+        return DefaultAiGateway(JooqModelRouter(db), RecordedProvider(adapter, recorder)::execute)
+    }
+}
