@@ -20,3 +20,6 @@ project(":app").projectDir = file("backend/app")
 project(":platform").projectDir = file("backend/platform")
 project(":api-contract").projectDir = file("backend/api-contract")
 project(":modules:identity").projectDir = file("backend/modules/identity")
+
+include(":modules:ai-gateway")
+project(":modules:ai-gateway").projectDir = file("backend/modules/ai-gateway")

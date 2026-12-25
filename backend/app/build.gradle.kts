@@ -17,6 +17,7 @@ dependencies {
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     implementation(project(":platform"))
     implementation(project(":modules:identity"))
+    implementation(project(":modules:ai-gateway"))
     testImplementation(libs.konsist)
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
