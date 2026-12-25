@@ -1,0 +1,4 @@
+{
+  "baseline": {"quality": {"accuracy": 1.0}, "safety_violations": 0, "schema_rate": 1.0, "cost": 0},
+  "candidate": {"quality": {"accuracy": 1.0}, "safety_violations": 0, "schema_rate": 1.0, "cost": 0}
+}

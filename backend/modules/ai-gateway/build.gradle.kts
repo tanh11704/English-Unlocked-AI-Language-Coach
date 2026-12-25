@@ -57,3 +57,12 @@ tasks.withType<Test>().configureEach {
     inputs.dir(migrations)
     systemProperty("ai.flyway.locations", "filesystem:${migrations.absolutePath}")
 }
+
+// Keep the evaluation harness and its fixture provider out of the production jar.
+val evaluationClasspath = sourceSets.test.get().runtimeClasspath
+rootProject.tasks.named<Exec>("aiEval") {
+    dependsOn(evaluationClasspath)
+    doFirst {
+        environment("AI_EVAL_CLASSPATH", evaluationClasspath.asPath)
+    }
+}

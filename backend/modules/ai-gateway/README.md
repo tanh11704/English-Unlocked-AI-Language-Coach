@@ -44,3 +44,10 @@ Mỗi kết quả phải chứa đúng một giá trị JSON khớp schema gốc
 Chỉ có một lượt repair logic. Retry lỗi mạng của adapter vẫn áp dụng riêng. Kiểm tra lại bằng chính schema ban đầu và dừng nếu kết quả vẫn sai. Mỗi lượt có một dòng usage và span riêng. Khi sửa thành công, lượt đầu ghi `invalid_output`, lượt sau ghi `success`. Model không ghi dữ liệu nghiệp vụ.
 
 System message của lượt repair là JSON chứa task `OUTPUT_REPAIR`, mã lỗi `SCHEMA_MISMATCH` và `output_schema` của phiên bản gốc. User message chỉ chứa `invalid_output` đã escape trong `<user_content>`. Không gửi lại biến hay chỉ dẫn của lượt đầu. Output lỗi có thể chứa dữ liệu học viên nên chỉ cấu hình route repair với provider được phép xử lý dữ liệu đó.
+
+## Đánh giá phiên bản · EUALC-22
+
+Từ root, chạy `mise exec -- ./gradlew aiEval --suite=smoke`.
+[Hướng dẫn evaluation](../../../evaluation/README.md) mô tả fixture, cấu hình live
+và điều kiện promote. Runner nằm trên test classpath, dùng gateway và chấm
+phản hồi đầu tiên theo schema trước repair. Nó không đi kèm jar production.
