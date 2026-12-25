@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -36,6 +37,14 @@ jobs:
 
       - name: Check Claude hooks and workflow
         run: python3 -m unittest discover -s .claude/hooks -p 'test_*.py' -v
+
+      - name: Test AI evaluation runner
+        run: python3 -m unittest discover -s tests/evaluation -v
+
+      - name: Run AI evaluation smoke suite
+        env:
+          AI_EVAL_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: ./gradlew aiEval --suite=smoke
 
       - name: Build and run unit, Testcontainers, ArchUnit and contract tests
         run: ./gradlew build

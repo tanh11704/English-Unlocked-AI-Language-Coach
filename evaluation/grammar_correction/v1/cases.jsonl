@@ -1,0 +1,10 @@
+{"id": "g01", "input": "I am Lan.", "expected": ["I am Lan.", "I'm Lan."], "tags": ["multi_valid_answer"], "level": "A1"}
+{"id": "g02", "input": "I like this colour.", "expected": ["I like this colour.", "I like this color."], "tags": ["multi_valid_answer"], "level": "A1"}
+{"id": "g03", "input": "She like tea.", "expected": ["She likes tea."], "tags": ["agreement"], "level": "A1"}
+{"id": "g04", "input": "I have two cat.", "expected": ["I have two cats."], "tags": ["plural"], "level": "A1"}
+{"id": "g05", "input": "He is teacher.", "expected": ["He is a teacher."], "tags": ["article"], "level": "A1"}
+{"id": "g06", "input": "They is here.", "expected": ["They are here."], "tags": ["agreement"], "level": "A1"}
+{"id": "g07", "input": "I live in Hue.", "expected": ["I live in Hue."], "tags": ["already_correct"], "level": "A1"}
+{"id": "g08", "input": "I am go to school every day.", "expected": ["I go to school every day."], "tags": ["simple_present"], "level": "A1"}
+{"id": "g09", "input": "I can swim.", "expected": ["I can swim."], "tags": ["already_correct"], "level": "A1"}
+{"id": "g10", "input": "We has a dog.", "expected": ["We have a dog."], "tags": ["agreement"], "level": "A1"}
