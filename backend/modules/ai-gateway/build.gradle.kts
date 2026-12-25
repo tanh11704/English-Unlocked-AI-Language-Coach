@@ -27,7 +27,7 @@ val generateJooq by tasks.registering(JavaExec::class) {
 
 sourceSets.main {
     resources.srcDir(rootProject.file("prompts"))
-    resources.include("*/*/prompt.md", "*/*/schema.json")
+    resources.include("*/registry.properties", "*/*/prompt.md", "*/*/schema.json")
     java.srcDir(generateJooq)
 }
 

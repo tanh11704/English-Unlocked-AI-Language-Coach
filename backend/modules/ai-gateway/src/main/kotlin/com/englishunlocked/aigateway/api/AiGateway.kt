@@ -1,6 +1,7 @@
 package com.englishunlocked.aigateway.api
 
 enum class AiTask {
+    OUTPUT_REPAIR,
     GRAMMAR_CORRECT,
     CHAT_FAST,
     TUTOR_EXPLAIN,
