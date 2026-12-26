@@ -5,23 +5,10 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { bffUrl } from "@/api/client";
 import { isUnavailableStatus } from "@/api/errors";
+import { safeNext } from "./safeNext";
 import { Button } from "@/components/ui/button";
 
 type ErrorKey = "invalidCredentials" | "network" | "generic";
-
-/**
- * Chỉ cho quay về đường dẫn cùng origin, chống open redirect.
- * Phân tích bằng URL như trình duyệt (bỏ tab/LF/CR, hiểu "/\\" là "//") rồi so origin.
- */
-function safeNext(next: string | null): string {
-  if (!next?.startsWith("/")) return "/";
-  try {
-    const url = new URL(next, window.location.origin);
-    return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/";
-  } catch {
-    return "/";
-  }
-}
 
 const CREDENTIAL_ERRORS = new Set(["IDENTITY_INVALID_CREDENTIALS", "IDENTITY_PASSWORD_INVALID", "INVALID_REQUEST"]);
 
@@ -72,6 +59,7 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} aria-busy={submitting} className="flex flex-col gap-4" noValidate>
       <h1 className="text-2xl font-bold">{t("title")}</h1>
+      {searchParams.get("logout") === "local" && <p role="status">{t("localLogout")}</p>}
       <label className="flex flex-col gap-1 font-semibold">
         {t("email")}
         <input

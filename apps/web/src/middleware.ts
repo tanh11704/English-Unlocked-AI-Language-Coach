@@ -8,9 +8,13 @@ export function middleware(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (isPublic || request.cookies.has(ACCESS_COOKIE)) return NextResponse.next();
 
-  const login = new URL("/login", request.url);
-  login.searchParams.set("next", `${pathname}${search}`);
-  return NextResponse.redirect(login);
+  // Chỉ điều hướng HTML và Next.js mới chạy được bước POST cùng origin.
+  const page = request.headers.get("accept")?.includes("text/html") || request.headers.has("rsc");
+  const destination = new URL("/login", request.url);
+  destination.searchParams.set("next", `${pathname}${search}`);
+  if (!page) return NextResponse.redirect(destination);
+  destination.searchParams.set("restore", "1");
+  return NextResponse.rewrite(destination);
 }
 
 export const config = {

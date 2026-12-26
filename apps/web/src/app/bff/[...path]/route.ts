@@ -3,11 +3,12 @@ import { ACCESS_COOKIE, backendUrl } from "@/bff/config";
 import { LOCALE_COOKIE } from "@/i18n/locales";
 import { resolveLocale } from "@/i18n/resolveLocale";
 import { bffProblem, callBackend, passThrough, rejectCrossOrigin } from "@/bff/http";
+import { refreshSession } from "@/bff/refresh";
 
 type Context = { params: Promise<{ path: string[] }> };
 
 // Chỉ các endpoint web thật sự dùng. Auth đi qua /bff/auth để BFF giữ token.
-const ALLOWED = new Set(["GET api/v1/me"]);
+const ALLOWED = new Set(["GET api/v1/me", "POST auth/refresh"]);
 
 async function proxy(request: NextRequest, { params }: Context): Promise<Response> {
   const rejected = rejectCrossOrigin(request);
@@ -15,6 +16,8 @@ async function proxy(request: NextRequest, { params }: Context): Promise<Respons
 
   const path = (await params).path.join("/");
   if (!ALLOWED.has(`${request.method} ${path}`)) return bffProblem(404, "Không có endpoint này");
+
+  if (path === "auth/refresh") return refreshSession(request);
 
   const headers = new Headers({ accept: "application/json" });
   const token = request.cookies.get(ACCESS_COOKIE)?.value;
