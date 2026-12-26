@@ -40,6 +40,7 @@ class SecurityConfig {
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests {
+                it.requestMatchers("/api/v1/auth/logout-all").authenticated()
                 it.requestMatchers("/api/v1/auth/**").permitAll()
                 it.requestMatchers(HttpMethod.POST, LegacyUsersAccess.USERS_PATH).permitAll()
                 it.requestMatchers(HttpMethod.GET, LegacyUsersAccess.USER_PATH).access(LegacyUsersAccess.ownerOnly)

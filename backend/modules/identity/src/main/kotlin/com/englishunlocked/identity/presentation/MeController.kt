@@ -19,15 +19,9 @@ class MeController(
     private val getUser: GetUserUseCase,
 ) : MeApi {
     override fun getMe(): ResponseEntity<UserResponse> {
-        val subject =
-            (SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken)
-                ?.token
-                ?.subject
-                ?.let { runCatching { UUID.fromString(it) }.getOrNull() }
-                ?: throw UnauthenticatedException()
         val user =
             try {
-                getUser.get(UserId(subject))
+                getUser.get(currentUserId())
             } catch (_: NotFoundException) {
                 throw UnauthenticatedException()
             }.takeIf { it.status == AccountStatus.ACTIVE } ?: throw UnauthenticatedException()
@@ -40,4 +34,12 @@ class MeController(
             ),
         )
     }
+}
+
+internal fun currentUserId(): UserId {
+    val subject =
+        (SecurityContextHolder.getContext().authentication as? JwtAuthenticationToken)
+            ?.token
+            ?.subject ?: throw UnauthenticatedException()
+    return UserId(runCatching { UUID.fromString(subject) }.getOrNull() ?: throw UnauthenticatedException())
 }

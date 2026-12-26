@@ -27,7 +27,7 @@ Luồng: `POST /auth/registrations` → thư chứa mã 6 số → `POST /auth/r
 - **Mật khẩu.** NFC, 8–128 code point, Argon2id. Hash trước khi mở transaction để không giữ kết nối DB.
 - **Đăng nhập.** Chỉ tra `app_user` đã xác thực và ACTIVE, không tra `pending_registration`. Mọi lỗi (sai email, sai mật khẩu, mật khẩu sai độ dài, email chưa xác thực, tài khoản không ACTIVE) trả cùng một 401 `IDENTITY_INVALID_CREDENTIALS`; mọi đường chạy đúng một lần Argon2 (hash giả khi không có tài khoản). Yêu cầu cho client (chưa làm): app lưu `registrationId` sau khi đăng ký để quay lại màn nhập mã; người chưa nhập mã mà đổi máy hoặc cài lại app thì đăng ký lại.
 - **Dữ liệu vào.** Mật khẩu sai độ dài → 400 `IDENTITY_PASSWORD_INVALID`; email hoặc tên hiển thị không hợp lệ → 400 `INVALID_REQUEST` (Problem Details chưa có trường ghi tên trường lỗi). Kiểm tra trước khi hash.
-- **Phiên.** Access token JWT HS256 15 phút (`sub` = userId, `sid` = family). Refresh token 256 bit ngẫu nhiên, chỉ lưu SHA-256. Xoay vòng và đăng xuất thuộc AC3 (chưa có).
+- **Phiên.** Access token JWT HS256 15 phút (`sub` = userId, `sid` = family). Refresh token 256 bit ngẫu nhiên, chỉ lưu SHA-256. Dùng `POST /api/v1/auth/refresh` để đổi cặp token, `/api/v1/auth/logout` để thu hồi phiên hoặc `/api/v1/auth/logout-all` để thu hồi mọi phiên của chủ JWT. Xem [EUALC-137](../../../docs/specs/EUALC-137.md).
 - **Thư** gửi bất đồng bộ sau commit (`AfterCommitRegistrationMailOutbox`) trên executor riêng `registrationMailExecutor` (2 luồng, hàng đợi 100, đầy thì bỏ thư và ghi log, khi tắt app chờ gửi nốt tối đa 20 giây; không thay `applicationTaskExecutor`). SMTP timeout 5s kết nối, 10s đọc/ghi. Lỗi gửi chỉ log loại lỗi và registrationId, không làm hỏng đăng ký.
 
 ### Cấu hình

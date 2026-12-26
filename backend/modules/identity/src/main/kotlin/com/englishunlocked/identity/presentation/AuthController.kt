@@ -63,9 +63,6 @@ class AuthController(
     override fun login(loginRequest: LoginRequest): ResponseEntity<TokenResponse> =
         ResponseEntity.ok(loginUseCase.login(loginRequest.email, loginRequest.password).toResponse())
 
-    private fun TokenPair.toResponse() =
-        TokenResponse(accessToken, refreshToken, TokenResponse.TokenType.Bearer, expiresInSeconds)
-
     private companion object {
         const val MILLIS_PER_SECOND = 1_000L
 
@@ -86,3 +83,6 @@ class AuthController(
         }
     }
 }
+
+internal fun TokenPair.toResponse() =
+    TokenResponse(accessToken, refreshToken, TokenResponse.TokenType.Bearer, expiresInSeconds)
