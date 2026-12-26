@@ -113,6 +113,73 @@ paths:
           $ref: '#/components/responses/Problem'
         '500':
           $ref: '#/components/responses/Problem'
+  /api/v1/auth/refresh:
+    post:
+      tags:
+        - Session
+      operationId: refreshSession
+      description: >
+        Đổi refresh token một lần lấy cặp token cùng phiên, hạn refresh trượt 30 ngày.
+        Token sai, hết hạn, đã thu hồi hoặc đã đổi trả 401 UNAUTHENTICATED.
+        Dùng lại token đã đổi trong 60 giây đầu không thu hồi phiên.
+        Từ giây thứ 60, dùng lại token sẽ thu hồi cả phiên.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/logout:
+    post:
+      tags:
+        - Logout
+      operationId: logout
+      description: >
+        Thu hồi family của refresh token trên thiết bị hiện tại, kể cả khi JWT đã hết hạn.
+        Token không tồn tại hoặc đã thu hồi cũng trả 204. JWT đã cấp còn hiệu lực đến khi hết hạn.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+      responses:
+        '204':
+          description: Đã đăng xuất phiên hiện tại.
+        '400':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/logout-all:
+    post:
+      tags:
+        - Logout
+      operationId: logoutAll
+      description: >
+        Thu hồi mọi refresh token của chủ JWT, trên tất cả thiết bị.
+        JWT đã cấp còn hiệu lực đến khi hết hạn.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Đã thu hồi mọi phiên làm mới của tài khoản.
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
   /api/v1/me:
     get:
       tags:
@@ -291,6 +358,15 @@ components:
           minLength: 1
           maxLength: 512
           format: password
+    RefreshRequest:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+          minLength: 1
+          maxLength: 512
     TokenResponse:
       type: object
       required:

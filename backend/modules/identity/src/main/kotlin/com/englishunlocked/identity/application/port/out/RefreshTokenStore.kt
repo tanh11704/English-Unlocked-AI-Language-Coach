@@ -13,7 +13,6 @@ data class NewRefreshToken(
     val expiresAt: Instant,
 )
 
-/** AC1 chỉ lưu phiên mới; xoay vòng và thu hồi thuộc AC3. */
 fun interface RefreshTokenStore {
     fun insert(token: NewRefreshToken)
 }
