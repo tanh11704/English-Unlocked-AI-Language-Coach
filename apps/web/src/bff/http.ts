@@ -4,9 +4,9 @@ import { ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_COOKIE_PATH, REFRESH_MAX_AGE_SEC
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /** Lỗi do chính BFF trả, dùng mã có sẵn trong contract: lỗi request là INVALID_REQUEST, lỗi phía server là INTERNAL_ERROR. */
-export function bffProblem(status: 400 | 403 | 404 | 502, title: string): Response {
-  const errorCode = status >= 500 ? "INTERNAL_ERROR" : "INVALID_REQUEST";
-  return Response.json(
+export function bffProblem(status: 400 | 401 | 403 | 404 | 502, title: string) {
+  const errorCode = status === 401 ? "UNAUTHENTICATED" : status >= 500 ? "INTERNAL_ERROR" : "INVALID_REQUEST";
+  return NextResponse.json(
     { type: "about:blank", title, status, errorCode },
     { status, headers: { "content-type": "application/problem+json" } },
   );

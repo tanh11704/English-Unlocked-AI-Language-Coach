@@ -1,0 +1,60 @@
+"use client";
+
+import { Mic } from "lucide-react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+import { useMe } from "@/api/useMe";
+import { Button } from "@/components/ui/button";
+
+export function ProfileSummary() {
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // Back có thể khôi phục DOM cũ mà không gửi request qua middleware.
+    function hide(event: PageTransitionEvent) {
+      if (event.persisted && section.current) section.current.hidden = true;
+    }
+    function restore(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", restore);
+    return () => {
+      window.removeEventListener("pagehide", hide);
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
+
+  const nav = useTranslations("nav");
+  const t = useTranslations("comingSoon");
+  return (
+    <section ref={section} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6">
+      <h1 className="text-xl font-bold">{nav("profile")}</h1>
+      <ProfileName />
+      <Button asChild variant="outline" className="self-start">
+        <Link href="/mic-check">
+          <Mic aria-hidden="true" />
+          {t("micCheck")}
+        </Link>
+      </Button>
+    </section>
+  );
+}
+
+function ProfileName() {
+  const t = useTranslations("profile");
+  const { data, isLoading, errorMessage, retry } = useMe();
+
+  if (isLoading) return <p role="status">{t("loading")}</p>;
+  if (errorMessage) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p role="alert">{errorMessage}</p>
+        <Button variant="outline" onClick={retry}>
+          {t("retry")}
+        </Button>
+      </div>
+    );
+  }
+  return <p className="wrap-anywhere text-lg font-semibold">{data?.displayName}</p>;
+}

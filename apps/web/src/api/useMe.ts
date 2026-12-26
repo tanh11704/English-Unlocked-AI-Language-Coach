@@ -8,7 +8,7 @@ import type { components } from "./schema";
 
 type User = components["schemas"]["UserResponse"];
 
-export function useMe(): { data?: User; errorMessage?: string; isLoading: boolean } {
+export function useMe(): { data?: User; errorMessage?: string; isLoading: boolean; retry: () => void } {
   const t = useTranslations("errors");
   const query = useQuery({
     queryKey: ["me"],
@@ -20,6 +20,7 @@ export function useMe(): { data?: User; errorMessage?: string; isLoading: boolea
   });
   return {
     data: query.data,
+    retry: () => void query.refetch(),
     errorMessage: query.error ? t(errorMessageKey(query.error)) : undefined,
     isLoading: query.isLoading,
   };

@@ -3,6 +3,12 @@
     "name": "English Unlocked",
     "description": "Huấn luyện viên tiếng Anh cùng AI"
   },
+  "profile": {
+    "logout": "Đăng xuất",
+    "logoutFailed": "Chưa đăng xuất được. Bạn thử lại nhé.",
+    "loading": "Đang tải hồ sơ…",
+    "retry": "Thử lại"
+  },
   "nav": {
     "label": "Điều hướng chính",
     "home": "Trang chủ",
@@ -29,6 +35,8 @@
     "micCheck": "Thử micro"
   },
   "login": {
+    "localLogout": "Đã xóa phiên trên trình duyệt này. Chưa xác nhận được việc thu hồi phiên trên máy chủ.",
+    "restoring": "Đang khôi phục phiên đăng nhập…",
     "title": "Đăng nhập",
     "email": "Email",
     "password": "Mật khẩu",

@@ -3,6 +3,12 @@
     "name": "English Unlocked",
     "description": "Your AI English coach"
   },
+  "profile": {
+    "logout": "Log out",
+    "logoutFailed": "Couldn’t log out. Please try again.",
+    "loading": "Loading profile…",
+    "retry": "Try again"
+  },
   "nav": {
     "label": "Main navigation",
     "home": "Home",
@@ -29,6 +35,8 @@
     "micCheck": "Microphone check"
   },
   "login": {
+    "localLogout": "This browser has signed you out. We couldn’t confirm that the server revoked the session.",
+    "restoring": "Restoring your session…",
     "title": "Log in",
     "email": "Email",
     "password": "Password",
