@@ -25,7 +25,10 @@ Nút Đăng xuất / Log out gọi `POST /bff/auth/logout`. BFF dùng refresh co
 
 ## AC4 · Cá nhân
 
-`useMe` gọi `GET /bff/api/v1/me` để hiện `displayName`. Trạng thái tải, thông báo lỗi và nút Thử lại / Try again dùng messages VI và EN. Thử lại tải lại hồ sơ tại chỗ. Giữ lựa chọn giao diện, ngôn ngữ và lối vào kiểm tra micro.
+`useMe` gọi `GET /bff/api/v1/me` để hiện `displayName`. Trang giữ lựa chọn giao diện, ngôn ngữ và lối vào kiểm tra micro. Trạng thái tải, thông báo lỗi và các hành động dùng messages VI và EN.
+
+- Nếu `/me` trả 401 và refresh thất bại (401 hoặc 502), hoặc request gửi lại vẫn trả 401, chọn **Đăng nhập lại / Log in again**. Sau đăng nhập, `safeNext` kiểm tra đường dẫn nội bộ để người học quay về trang Cá nhân với query ban đầu.
+- Nếu `/me` trả 502 trực tiếp, chọn **Thử lại / Try again** để tải hồ sơ tại chỗ. Không gọi refresh cho lỗi này.
 
 ## AC5–6 · Kiểm tra
 
