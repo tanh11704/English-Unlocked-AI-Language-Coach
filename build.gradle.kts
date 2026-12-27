@@ -26,3 +26,14 @@ tasks.register<AiEval>("aiEval") {
     group = "verification"
     description = "Evaluate paired prompt versions through the AI gateway"
 }
+
+// EUALC-32 will add the SRS module and its shared vectors.
+findProject(":modules:srs")?.run {
+    pluginManager.withPlugin("java") {
+        tasks.named<Test>("test") {
+            inputs.file(rootProject.layout.projectDirectory.file("tests/fsrs/vectors.json"))
+                .withPropertyName("fsrsVectors")
+                .withPathSensitivity(PathSensitivity.RELATIVE)
+        }
+    }
+}
