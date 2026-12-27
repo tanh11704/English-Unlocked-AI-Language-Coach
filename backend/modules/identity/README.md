@@ -1,6 +1,6 @@
 # Identity · module mẫu
 
-Identity quản lý tài khoản. Module khác chỉ dùng `IdentityQueries.userExists(UUID)`. Không trả UserAccount ra khỏi biên module.
+Identity quản lý tài khoản. Module khác dùng API công khai `IdentityQueries.userExists(UUID)` hoặc `IdentityQueries.isActive(UUID)` khi cần xác nhận tài khoản đang hoạt động. Không trả UserAccount ra khỏi biên module.
 
 Đọc theo luồng trong [package identity](src/main/kotlin/com/englishunlocked/identity) như sau.
 

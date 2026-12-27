@@ -8,7 +8,12 @@ import { refreshSession } from "@/bff/refresh";
 type Context = { params: Promise<{ path: string[] }> };
 
 // Chỉ các endpoint web thật sự dùng. Auth đi qua /bff/auth để BFF giữ token.
-const ALLOWED = new Set(["GET api/v1/me", "POST auth/refresh"]);
+const ALLOWED = new Set([
+  "GET api/v1/me",
+  "GET api/v1/me/learner-profile",
+  "PUT api/v1/me/learner-profile",
+  "POST auth/refresh",
+]);
 
 async function proxy(request: NextRequest, { params }: Context): Promise<Response> {
   const rejected = rejectCrossOrigin(request);

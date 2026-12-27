@@ -23,3 +23,6 @@ project(":modules:identity").projectDir = file("backend/modules/identity")
 
 include(":modules:ai-gateway")
 project(":modules:ai-gateway").projectDir = file("backend/modules/ai-gateway")
+
+include(":modules:learner")
+project(":modules:learner").projectDir = file("backend/modules/learner")

@@ -1,4 +1,27 @@
 {
+  "learner": {
+    "title": "Learning profile",
+    "goals": "What do you want to do in English?",
+    "conversation": "Have everyday conversations",
+    "interview": "Interview for a job",
+    "minutes": "Minutes per day",
+    "hint": "Choose a preset or enter 5 to 240 minutes. You can split your time into shorter sessions.",
+    "profession": "Profession (optional)",
+    "stack": "Tech stack (optional)",
+    "example": "For example, Kotlin, Swift",
+    "accent": "Reference accent",
+    "us": "American English",
+    "uk": "British English",
+    "languages": "Vietnamese → English",
+    "save": "Save profile",
+    "saved": "Learning profile saved.",
+    "saving": "Saving…",
+    "invalid": "Select at least one goal and enter a whole number from 5 to 240.",
+    "loadError": "Couldn’t load your learning profile.",
+    "saveError": "Couldn’t save. Your choices are still here. Try again.",
+    "retry": "Try again",
+    "loading": "Loading learning profile…"
+  },
   "app": {
     "name": "English Unlocked",
     "description": "Your AI English coach"

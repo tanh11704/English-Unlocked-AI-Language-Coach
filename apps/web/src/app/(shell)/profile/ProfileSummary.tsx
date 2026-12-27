@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useMe } from "@/api/useMe";
 import { Button } from "@/components/ui/button";
+import { LearnerSettings } from "./LearnerSettings";
 
 export function ProfileSummary() {
   const section = useRef<HTMLElement>(null);
@@ -61,7 +62,12 @@ function ProfileName() {
       </div>
     );
   }
-  return <p className="wrap-anywhere text-lg font-semibold">{data?.displayName}</p>;
+  return (
+    <>
+      <p className="wrap-anywhere text-lg font-semibold">{data?.displayName}</p>
+      {data && <LearnerSettings key={data.id} />}
+    </>
+  );
 }
 
 function LoginAgain() {

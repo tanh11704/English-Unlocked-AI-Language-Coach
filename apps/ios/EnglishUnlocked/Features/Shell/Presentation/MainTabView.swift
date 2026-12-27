@@ -23,7 +23,7 @@ struct MainTabView: View {
   private func content(for tab: AppTab) -> some View {
     switch tab {
     case .profile:
-      ProfileView(appState: environment.appState)
+      ProfileView(appState: environment.appState, repository: environment.learnerRepository)
     default:
       ComingSoonView(bodyKey: "comingSoon.\(tab.rawValue)")
     }
@@ -53,15 +53,18 @@ struct ComingSoonView: View {
 
 struct ProfileView: View {
   let appState: AppState
+  let repository: LearnerRepository
 
   var body: some View {
     VStack(spacing: 0) {
       DebugBanner()
       List {
         Section {
-          Text("comingSoon.profile")
-            .font(DesignTokens.Typography.body)
-            .foregroundStyle(DesignTokens.Color.mutedForeground)
+          NavigationLink {
+            LearnerScreen(repository: repository)
+          } label: {
+            Label("learner.title", systemImage: "graduationcap")
+          }
         }
         Section {
           NavigationLink {

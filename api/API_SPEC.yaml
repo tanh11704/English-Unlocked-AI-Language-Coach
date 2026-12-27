@@ -199,6 +199,50 @@ paths:
           $ref: '#/components/responses/Problem'
         '500':
           $ref: '#/components/responses/Problem'
+  /api/v1/me/learner-profile:
+    get:
+      tags: [Learner]
+      operationId: getLearnerProfile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Hồ sơ học tập của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnerProfile'
+        '204':
+          description: Chưa thiết lập hồ sơ
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [Learner]
+      operationId: putLearnerProfile
+      description: Tạo hoặc thay thế hồ sơ của chủ JWT. Dữ liệu không hợp lệ trả 400 INVALID_REQUEST.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LearnerProfile'
+      responses:
+        '200':
+          description: Hồ sơ học tập của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnerProfile'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
   /api/v1/users:
     post:
       deprecated: true
@@ -289,6 +333,41 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
   schemas:
+    LearnerProfile:
+      type: object
+      required: [goals, dailyMinutes, sourceLanguage, targetLanguage, locale]
+      properties:
+        goals:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            minLength: 1
+        dailyMinutes:
+          type: integer
+          minimum: 5
+          maximum: 240
+        profession:
+          type: string
+        techStack:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        sourceLanguage:
+          type: string
+          minLength: 1
+          example: vi
+        targetLanguage:
+          type: string
+          minLength: 1
+          example: en
+        locale:
+          type: string
+          description: Giọng tham chiếu của ngôn ngữ đích, độc lập với ngôn ngữ giao diện.
+          minLength: 1
+          example: en-US
     RegisterUserRequest:
       type: object
       required:

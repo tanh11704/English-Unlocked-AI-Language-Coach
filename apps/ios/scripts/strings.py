@@ -13,6 +13,28 @@ APP = ROOT / "apps/ios/EnglishUnlocked/App"
 WEB = ROOT / "apps/web/messages"
 
 FROM_WEB = [
+    "learner.title",
+    "learner.goals",
+    "learner.conversation",
+    "learner.interview",
+    "learner.minutes",
+    "learner.hint",
+    "learner.profession",
+    "learner.stack",
+    "learner.example",
+    "learner.accent",
+    "learner.us",
+    "learner.uk",
+    "learner.languages",
+    "learner.save",
+    "learner.saved",
+    "learner.saving",
+    "learner.invalid",
+    "learner.loadError",
+    "learner.saveError",
+    "learner.retry",
+    "learner.loading",
+
     "nav.home", "nav.learn", "nav.ai", "nav.progress", "nav.profile",
     "comingSoon.title", "comingSoon.home", "comingSoon.learn", "comingSoon.ai", "comingSoon.progress",
     "comingSoon.profile", "comingSoon.micCheck",
