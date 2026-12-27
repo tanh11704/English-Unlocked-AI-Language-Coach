@@ -4,6 +4,7 @@
     "description": "Your AI English coach"
   },
   "profile": {
+    "loginAgain": "Log in again",
     "logout": "Log out",
     "logoutFailed": "Couldn’t log out. Please try again.",
     "loading": "Loading profile…",

@@ -4,6 +4,7 @@
     "description": "Huấn luyện viên tiếng Anh cùng AI"
   },
   "profile": {
+    "loginAgain": "Đăng nhập lại",
     "logout": "Đăng xuất",
     "logoutFailed": "Chưa đăng xuất được. Bạn thử lại nhé.",
     "loading": "Đang tải hồ sơ…",

@@ -8,7 +8,15 @@ import type { components } from "./schema";
 
 type User = components["schemas"]["UserResponse"];
 
-export function useMe(): { data?: User; errorMessage?: string; isLoading: boolean; retry: () => void } {
+type ProfileQuery = {
+  data?: User;
+  errorMessage?: string;
+  sessionExpired: boolean;
+  isLoading: boolean;
+  retry: () => void;
+};
+
+export function useMe(): ProfileQuery {
   const t = useTranslations("errors");
   const query = useQuery({
     queryKey: ["me"],
@@ -18,10 +26,12 @@ export function useMe(): { data?: User; errorMessage?: string; isLoading: boolea
       return data;
     },
   });
+  const errorKey = query.error ? errorMessageKey(query.error) : undefined;
   return {
     data: query.data,
     retry: () => void query.refetch(),
-    errorMessage: query.error ? t(errorMessageKey(query.error)) : undefined,
+    errorMessage: errorKey ? t(errorKey) : undefined,
+    sessionExpired: errorKey === "sessionExpired",
     isLoading: query.isLoading,
   };
 }

@@ -2,6 +2,7 @@
 
 import { Mic } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useMe } from "@/api/useMe";
@@ -43,18 +44,36 @@ export function ProfileSummary() {
 
 function ProfileName() {
   const t = useTranslations("profile");
-  const { data, isLoading, errorMessage, retry } = useMe();
+  const { data, isLoading, errorMessage, sessionExpired, retry } = useMe();
 
   if (isLoading) return <p role="status">{t("loading")}</p>;
   if (errorMessage) {
     return (
       <div className="flex flex-col items-start gap-3">
         <p role="alert">{errorMessage}</p>
-        <Button variant="outline" onClick={retry}>
-          {t("retry")}
-        </Button>
+        {sessionExpired ? (
+          <LoginAgain />
+        ) : (
+          <Button variant="outline" onClick={retry}>
+            {t("retry")}
+          </Button>
+        )}
       </div>
     );
   }
   return <p className="wrap-anywhere text-lg font-semibold">{data?.displayName}</p>;
+}
+
+function LoginAgain() {
+  const t = useTranslations("profile");
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const next = query ? `${pathname}?${query}` : pathname;
+  return (
+    <Button asChild>
+      <Link replace href={{ pathname: "/login", query: { next } }}>
+        {t("loginAgain")}
+      </Link>
+    </Button>
+  );
 }
