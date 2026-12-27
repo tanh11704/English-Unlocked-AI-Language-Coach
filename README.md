@@ -31,6 +31,10 @@ Hai workflow chạy trên mọi pull request và khi merge lên `main`. Commit m
 
 Gradle được cache bằng `gradle/actions/setup-gradle` với `cache-provider: basic` (mã nguồn mở), cùng `org.gradle.caching` và `org.gradle.parallel` trong `gradle.properties`.
 
+Khi EUALC-32 bổ sung module `:modules:srs`, Gradle sẽ dùng `tests/fsrs/vectors.json` làm input cho riêng `:modules:srs:test`. Thay đổi vector sẽ làm đổi khóa cache của task này. Các test khác vẫn dùng cache như cũ. Task `aiEval` hiện chạy mỗi lần gọi vì là task `Exec` không khai báo output.
+
+Chạy `mise exec -- python3 -m unittest discover -s tests/evaluation -p test_gradle_cache.py -v` để kiểm tra cả ba hành vi bằng project Gradle tạm, vector giả lập và runner cục bộ.
+
 [API compatibility](.github/workflows/api-compat.yml), job `openapi-breaking`:
 - Trên PR, so `api/API_SPEC.yaml` của merge commit với `HEAD^1` (main tại thời điểm merge), checkout sâu 2 commit. Khi push `main`, checkout đủ lịch sử, so với `github.event.before` và chỉ báo cáo. Commit bị force-push đè sẽ làm check đỏ; ruleset cần chặn force-push.
 - oasdiff 1.46.0 với `--fail-on ERR` và [`severity-levels.txt`](.github/oasdiff/severity-levels.txt), nâng việc xóa field response optional, xóa field request và xóa parameter lên mức lỗi. Bước self-test chạy oasdiff thật trên `tests/ci/oasdiff` trước khi kiểm tra spec.
