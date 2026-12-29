@@ -304,6 +304,254 @@ paths:
           $ref: '#/components/responses/Problem'
         '404':
           $ref: '#/components/responses/Problem'
+  /api/v1/decks:
+    get:
+      tags: [Deck]
+      operationId: listDecks
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách bộ thẻ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deck'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [Deck]
+      operationId: createDeck
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeckInput'
+      responses:
+        '201':
+          description: Đã tạo bộ thẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deck'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/decks/{deckId}:
+    get:
+      tags: [Deck]
+      operationId: getDeck
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+      responses:
+        '200':
+          description: Chi tiết bộ thẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deck'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [Deck]
+      operationId: updateDeck
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeckInput'
+      responses:
+        '200':
+          description: Đã cập nhật bộ thẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deck'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [Deck]
+      operationId: deleteDeck
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+      responses:
+        '204':
+          description: Đã xóa bộ thẻ
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/decks/{deckId}/cards:
+    get:
+      tags: [Card]
+      operationId: listCards
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+      responses:
+        '200':
+          description: Danh sách thẻ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [Card]
+      operationId: createCard
+      description: >
+        Tạo một mục từ và các thẻ đã chọn trong cùng transaction. Khi bỏ qua cardTypes,
+        chỉ tạo MEANING. CLOZE cần example có ngữ cảnh. LISTENING có thể tạo khi chưa có audio.
+        Trả thẻ đầu tiên theo thứ tự yêu cầu. Dùng listCards và itemId để xem các thẻ cùng mục từ.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardInput'
+      responses:
+        '201':
+          description: Đã tạo thẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+  /api/v1/decks/{deckId}/cards/{cardId}:
+    get:
+      tags: [Card]
+      operationId: getCard
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '200':
+          description: Chi tiết thẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [Card]
+      operationId: updateCard
+      description: >
+        Cập nhật nội dung, giữ nguyên id, itemId, loại thẻ và tiến độ của từng thẻ.
+        Không truyền cardTypes khi cập nhật.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+        - $ref: '#/components/parameters/CardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardInput'
+      responses:
+        '200':
+          description: Đã cập nhật thẻ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    delete:
+      tags: [Card]
+      operationId: deleteCard
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/DeckId'
+        - $ref: '#/components/parameters/CardId'
+      responses:
+        '204':
+          description: Đã xóa thẻ
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -311,6 +559,16 @@ components:
       scheme: bearer
       bearerFormat: JWT
   parameters:
+    DeckId:
+      name: deckId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CardId:
+      name: cardId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     RegistrationId:
       name: registrationId
       in: path
@@ -333,6 +591,106 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
   schemas:
+    DeckInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        description:
+          type: string
+    Deck:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        description:
+          type: string
+    CardInput:
+      type: object
+      required: [front, back, lemma, kind]
+      properties:
+        cardTypes:
+          description: Chỉ dùng khi tạo thẻ. Giữ thứ tự lựa chọn. Lặp loại thẻ trả 400 INVALID_REQUEST.
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            type: string
+            enum: [MEANING, CLOZE, LISTENING, SPEAKING]
+        front:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        back:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        lemma:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        kind:
+          type: string
+          enum: [WORD, PHRASE, COLLOCATION, PHRASAL_VERB, IDIOM, PATTERN, PHONEME, CONNECTED_SPEECH]
+        ipa:
+          type: string
+        meaningVi:
+          type: string
+        definitionEn:
+          type: string
+        example:
+          type: string
+        collocations:
+          type: array
+          items: { type: string }
+        commonMistake:
+          type: string
+        memoryHook:
+          type: string
+    Card:
+      type: object
+      required: [id, itemId, cardType, front, back, lemma, kind]
+      properties:
+        id:
+          type: string
+          format: uuid
+        itemId:
+          type: string
+          format: uuid
+        cardType:
+          type: string
+          enum: [MEANING, CLOZE, LISTENING, SPEAKING]
+        front:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        back:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        lemma:
+          type: string
+          pattern: '[\s\S]*\S[\s\S]*'
+        kind:
+          type: string
+          enum: [WORD, PHRASE, COLLOCATION, PHRASAL_VERB, IDIOM, PATTERN, PHONEME, CONNECTED_SPEECH]
+        ipa:
+          type: string
+        meaningVi:
+          type: string
+        definitionEn:
+          type: string
+        example:
+          type: string
+        collocations:
+          type: array
+          items: { type: string }
+        commonMistake:
+          type: string
+        memoryHook:
+          type: string
     LearnerProfile:
       type: object
       required: [goals, dailyMinutes, sourceLanguage, targetLanguage, locale]
@@ -509,6 +867,8 @@ components:
             - UNAUTHENTICATED
             - IDENTITY_EMAIL_ALREADY_USED
             - IDENTITY_USER_NOT_FOUND
+            - VOCABULARY_NOT_FOUND
+            - VOCABULARY_DUPLICATE_ITEM
             - INVALID_REQUEST
             - INTERNAL_ERROR
         remainingAttempts:
