@@ -22,6 +22,8 @@ struct MainTabView: View {
   @ViewBuilder
   private func content(for tab: AppTab) -> some View {
     switch tab {
+    case .learn:
+      VocabularyScreen(repository: environment.vocabulary)
     case .profile:
       ProfileView(appState: environment.appState, repository: environment.learnerRepository)
     default:

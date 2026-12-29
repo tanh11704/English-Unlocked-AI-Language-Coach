@@ -1,0 +1,233 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowLeft, BookOpen, ChevronRight, Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import { api } from "@/api/client";
+import type { components } from "@/api/schema";
+
+type Schemas = components["schemas"];
+type Deck = Schemas["Deck"];
+type Card = Schemas["Card"];
+type CardType = Card["cardType"];
+const cardTypes = ["MEANING", "CLOZE", "LISTENING", "SPEAKING"] as const;
+type Entry = Deck | Card;
+type Action = { mode: "edit"; entry?: Entry } | { mode: "delete"; entry: Entry };
+const decks = "/api/v1/decks";
+const deckPath = "/api/v1/decks/{deckId}";
+const cards = "/api/v1/decks/{deckId}/cards";
+const cardPath = "/api/v1/decks/{deckId}/cards/{cardId}";
+const kinds = ["WORD", "PHRASE", "COLLOCATION", "PHRASAL_VERB", "IDIOM", "PATTERN", "PHONEME", "CONNECTED_SPEECH"] as const;
+const notes = ["ipa", "meaningVi", "definitionEn", "example", "collocations", "commonMistake", "memoryHook"] as const;
+const input = "mt-1 min-h-12 w-full rounded-lg border border-input-border bg-background px-3 py-2 font-normal focus-visible:ring-2 focus-visible:ring-ring";
+
+async function write(deck: Deck | undefined, action: Action, form: FormData, types: CardType[]) {
+  const id = action.entry?.id;
+  const text = (key: string) => String(form.get(key) ?? "").trim();
+  if (action.mode === "delete") {
+    return deck
+      ? api.DELETE(cardPath, { params: { path: { deckId: deck.id, cardId: action.entry.id } } })
+      : api.DELETE(deckPath, { params: { path: { deckId: action.entry.id } } });
+  }
+  if (!deck) {
+    const body = { name: text("name"), description: text("description") || undefined };
+    if (!body.name) return;
+    return id ? api.PUT(deckPath, { params: { path: { deckId: id } }, body }) : api.POST(decks, { body });
+  }
+  const body: Schemas["CardInput"] = {
+    cardTypes: id ? undefined : types,
+    front: text("front"), back: text("back"), lemma: text("lemma") || text("front"),
+    kind: text("kind") as Card["kind"], ipa: text("ipa") || undefined,
+    meaningVi: text("meaningVi") || undefined, definitionEn: text("definitionEn") || undefined,
+    example: text("example") || undefined, memoryHook: text("memoryHook") || undefined,
+    commonMistake: text("commonMistake") || undefined,
+    collocations: text("collocations").split("\n").map((line) => line.trim()).filter(Boolean),
+  };
+  if (!body.front || !body.back) return;
+  return id
+    ? api.PUT(cardPath, { params: { path: { deckId: deck.id, cardId: id } }, body })
+    : api.POST(cards, { params: { path: { deckId: deck.id } }, body });
+}
+
+function Editor({ deck, action, close, saved, sharedCloze }: {
+  sharedCloze: boolean;
+  deck?: Deck; action: Action; close: () => void; saved: () => void;
+}) {
+  const t = useTranslations("vocab");
+  const [busy, setBusy] = useState(false);
+  const [types, setTypes] = useState<CardType[]>(["MEANING"]);
+  const [error, setError] = useState<"chooseType" | "needsExample" | "invalid" | "duplicate" | "failed">();
+  const item = action.entry;
+  const card = item && "front" in item ? item : undefined;
+  const collection = item && "name" in item ? item : undefined;
+  const removing = action.mode === "delete";
+  const needsExample = card ? sharedCloze : types.includes("CLOZE");
+  const title = removing ? deck ? "deleteCard" : "deleteDeck"
+    : deck ? card ? "editCard" : "add" : collection ? "editDeck" : "newDeck";
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const data = new FormData(event.currentTarget);
+    if (deck && !removing) {
+      if (!types.length) return setError("chooseType");
+      if (needsExample && !String(data.get("example") ?? "").trim()) return setError("needsExample");
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      const result = await write(deck, action, data, types);
+      if (!result) setError("invalid");
+      else if (result.response.ok) saved();
+      else setError(result.response.status === 409 ? "duplicate" : "failed");
+    } catch {
+      setError("failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+      <h1 className="mb-5 text-xl font-bold">{t(title)}</h1>
+      <fieldset disabled={busy} className="grid min-w-0 gap-4 font-medium">
+        {removing ? <p className="break-words">{collection?.name ?? card?.front}</p> : deck ? (
+          <>
+            <p className="text-sm font-normal text-muted-foreground">{t("hint")}</p>
+            {!card && (
+              <fieldset>
+                <legend>{t("types")}</legend>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {cardTypes.map((type) => (
+                    <label key={type} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 has-checked:border-primary has-checked:text-primary">
+                      <input type="checkbox" className="size-4 accent-primary" checked={types.includes(type)}
+                        onChange={({ target }) => {
+                          setTypes(target.checked ? [...types, type] : types.filter((value) => value !== type));
+                          setError(undefined);
+                        }} />
+                      {t(type)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <label>{t("front")}<input autoFocus className={input} name="front" required defaultValue={card?.front} /></label>
+            <label>{t("back")}<textarea className={input} name="back" required defaultValue={card?.back} /></label>
+            <details open={!!card || needsExample}>
+              <summary className="cursor-pointer py-3 text-primary">{t("more")}</summary>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label>{t("lemma")}<input name="lemma" className={input} defaultValue={card?.lemma} /></label>
+                <label>{t("kind")}<select name="kind" className={input} defaultValue={card?.kind ?? "WORD"}>
+                  {kinds.map((kind) => <option key={kind} value={kind}>{t(kind)}</option>)}
+                </select></label>
+                {notes.map((key) => (
+                  <label key={key} className={key === "memoryHook" ? "sm:col-span-2" : ""}>
+                    {t(key)}
+                    <textarea rows={2} name={key} className={input}
+                      defaultValue={key === "collocations" ? card?.collocations?.join("\n") : card?.[key]} />
+                  </label>
+                ))}
+              </div>
+            </details>
+          </>
+        ) : (
+          <>
+            <label>{t("name")}<input autoFocus required name="name" className={input} defaultValue={collection?.name} /></label>
+            <label>{t("description")}<textarea name="description" className={input} defaultValue={collection?.description} /></label>
+          </>
+        )}
+        {error && <p role="alert">{t(error)}</p>}
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" onClick={close}>{t("cancel")}</Button>
+          <Button type="submit">{t(busy ? "saving" : removing ? "delete" : deck ? "save" : "saveDeck")}</Button>
+        </div>
+      </fieldset>
+    </form>
+  );
+}
+
+export function Vocabulary() {
+  const t = useTranslations("vocab");
+  const [deck, setDeck] = useState<Deck>();
+  const [action, setAction] = useState<Action>();
+  const [entries, setEntries] = useState<Entry[]>();
+  const [failed, setFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const load = deck
+      ? api.GET(cards, { params: { path: { deckId: deck.id } }, cache: "no-store" })
+      : api.GET(decks, { cache: "no-store" });
+    load.then(({ data }) => {
+      if (!active) return;
+      if (data) setEntries(data);
+      else setFailed(true);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [deck, revision]);
+
+  function refresh(next?: Deck) {
+    setDeck(next);
+    setAction(undefined);
+    setEntries(undefined);
+    setFailed(false);
+    setRevision((v) => v + 1);
+  }
+
+  const editing = action?.entry;
+  const sharedCloze = !!editing && "itemId" in editing && !!entries?.some((entry) =>
+    "itemId" in entry && entry.itemId === editing.itemId && entry.cardType === "CLOZE");
+  if (action) return <Editor sharedCloze={sharedCloze} deck={deck} action={action} close={() => setAction(undefined)} saved={() => refresh(deck)} />;
+  return (
+    <section className="space-y-5">
+      {deck && <Button variant="outline" onClick={() => refresh()}><ArrowLeft />{t("backList")}</Button>}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-primary p-6 text-primary-foreground">
+        <div className="min-w-0 flex-1 basis-64">
+          <Layers aria-hidden="true" className="mb-4 size-8" />
+          <h1 className="break-words text-2xl font-bold">{deck?.name ?? t("title")}</h1>
+          <p className="mt-2 break-words">{deck?.description || t(deck ? "hint" : "intro")}</p>
+        </div>
+        <Button variant="outline" className="text-primary" onClick={() => setAction({ mode: "edit" })}>
+          <Plus aria-hidden="true" />{t(deck ? "add" : "newDeck")}
+        </Button>
+      </header>
+      {failed ? <div role="alert" className="flex items-center gap-4">
+        {t("loadError")}<Button variant="outline" onClick={() => refresh(deck)}>{t("retry")}</Button>
+      </div> : !entries ? <p role="status">{t("loading")}</p> : entries.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-input-border p-8 text-center text-muted-foreground">
+          <BookOpen aria-hidden="true" className="mx-auto mb-3 size-8" />
+          {t(deck ? "emptyCards" : "empty")}
+        </div>
+      ) : (
+        <ul className="grid gap-3">
+          {entries.map((entry) => {
+            const isDeck = "name" in entry;
+            const name = isDeck ? entry.name : entry.front;
+            return (
+              <li key={entry.id} className="flex items-center gap-1 rounded-xl border border-border bg-surface p-2 shadow-sm">
+                <button className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg p-2 text-left hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => isDeck ? refresh(entry) : setAction({ mode: "edit", entry })}>
+                  <span className="min-w-0 flex-1 break-words">
+                    {!isDeck && <span className="block text-sm text-primary">{t(entry.cardType)}</span>}
+                    <strong className="block text-lg">{name}</strong>
+                    <span className="block whitespace-pre-wrap text-muted-foreground">{isDeck ? entry.description : entry.back}</span>
+                    {!isDeck && entry.cardType === "LISTENING" && (
+                      <span className="block text-sm text-muted-foreground">{t("noAudio")}</span>
+                    )}
+                  </span>
+                  {isDeck && <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primary" />}
+                </button>
+                <Button variant="outline" className="px-3" aria-label={t("editEntry", { name })}
+                  onClick={() => setAction({ mode: "edit", entry })}><Pencil /></Button>
+                <Button variant="outline" className="px-3" aria-label={t("deleteEntry", { name })}
+                  onClick={() => setAction({ mode: "delete", entry })}><Trash2 /></Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

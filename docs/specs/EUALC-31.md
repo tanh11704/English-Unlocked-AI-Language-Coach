@@ -136,3 +136,110 @@ Kiểm tra bổ sung editingMeaningCannotRemoveSharedClozeContext tái hiện PU
 JaCoCo 0.8.14 chạy ngoài repo trên :modules:vocabulary:test đo domain đạt 45/49 dòng (91,8%) và 19/20 nhánh (95%). Trạng thái SRS được kiểm tra tích hợp ở :app:test với PostgreSQL Testcontainers. :modules:srs:test báo NO-SOURCE. Chưa có vector EUALC-32, chưa kiểm thử scheduler hoặc thay đổi thuật toán, tham số FSRS.
 
 Hồi quy cuối bằng `mise exec -- ./gradlew build --continue` thành công. :app:test đạt 142/142, không bỏ qua test, gồm 8 ca AC2, 14 ca AC1 và 35 kiểm tra kiến trúc (ArchUnit, Konsist, Spring Modulith). :modules:vocabulary:test đạt 6/6. Detekt và ktlintCheck đạt.
+
+### Red giao diện AC1 · tab Học
+
+Trước khi thêm test, 50 test Vitest của BFF và trang Cá nhân cùng 2 test LearnerDraftTests trên iPhone 18 Pro (iOS 27.2) đều đạt. Dự kiến mở bộ thẻ từ tab Học hiện có, dùng từ water và nghĩa nước làm ví dụ A0–A1. Khi tạo nhanh thẻ từ đơn, đề xuất điền lemma theo mặt trước và mặc định WORD.
+
+- [Test trang Học](../../apps/web/src/app/%28shell%29/learn/page.test.tsx) chưa tìm thấy nút Tạo bộ thẻ. Ca tạo thẻ nghĩa chưa tìm thấy bộ Đồ uống từ phản hồi giả lập, chưa tới bước lưu.
+- [Test BFF](../../apps/web/src/app/bff/%5B...path%5D/decks.test.ts) nhận 404 thay vì 200 cho GET danh sách bộ thẻ và GET danh sách thẻ trong bộ. Cần giữ giới hạn đường dẫn, method, kiểm tra Origin và phiên qua cookie httpOnly.
+- Chạy riêng từng ca Vitest bằng bộ lọc -t cho cùng kết quả. TypeScript và ESLint đạt.
+
+```sh
+mise exec -- pnpm --dir apps/web exec vitest run 'src/app/(shell)/learn/page.test.tsx' 'src/app/bff/[...path]/decks.test.ts'
+```
+
+- [XCUITest](../../apps/ios/EnglishUnlocked/EnglishUnlockedUITests/VocabularyUITests.swift) chạy trên target EnglishUnlockedUITests mới bằng Debug với tài khoản thử. Lần đầu runner ngắt kết nối trước khi chạy, không tính Red. Trên simulator riêng, testCreateDeckFromLearn đăng nhập, chạm Học và thất bại khi không tìm được nút Tạo bộ thẻ. Chưa tới bước nhập tên và lưu.
+- Lệnh chạy lại từ apps/ios/EnglishUnlocked với SIMULATOR_ID lấy từ -showdestinations.
+
+```sh
+xcodebuild test -project EnglishUnlocked.xcodeproj -scheme EnglishUnlocked -derivedDataPath build/DerivedData -skipPackagePluginValidation -destination "platform=iOS Simulator,id=$SIMULATOR_ID" -only-testing:EnglishUnlockedUITests/VocabularyUITests CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=""
+```
+
+### Green và hồi quy giao diện AC1
+
+Sau khi duyệt Red, tab Học trên web và iOS cho phép xem, tạo, sửa và xác nhận xóa bộ thẻ hoặc thẻ. Khi tạo nhanh, điền mặt trước và mặt sau. Nếu bỏ trống từ gốc, dùng mặt trước làm lemma. Mặc định WORD và MEANING. Người học có thể bổ sung ví dụ, IPA và các trường mở rộng. Chọn nhiều loại thẻ cho cùng một item thuộc AC2 giao diện.
+
+- Web dùng client OpenAPI qua BFF. BFF kiểm tra phương thức và UUID, giữ cơ chế xác thực, kiểm tra Origin và xử lý phiên hiện có. [Playwright](../../apps/web/e2e/vocabulary.spec.ts) giả lập phản hồi tại BFF ở 375 và 1280 px. Đăng nhập, vào Học, thử tải lại, tạo và đổi tên bộ thẻ, thêm water, thử lưu lại khi mất mạng, kiểm tra ví dụ, sửa nghĩa rồi xóa thẻ và bộ thẻ.
+- iOS dùng client OpenAPI với AuthSession và middleware SessionAuthorization dùng chung với Learner. Debug dùng đăng nhập giả và lưu bộ thẻ trong bộ nhớ của tiến trình. Trong Học, chạm tên bộ để xem thẻ, vuốt hàng hoặc nhấn giữ để sửa và xóa. XCUITest tạo bộ thẻ đạt trên iPhone 18 Pro. [Unit test](../../apps/ios/EnglishUnlocked/EnglishUnlockedTests/VocabularyDraftTests.swift) kiểm tra dữ liệu bắt buộc, mặc định và giữ chi tiết khi sửa.
+- Chưa kiểm tra với backend thật từ hai giao diện, VoiceOver, Dynamic Type hoặc mất mạng trên thiết bị iOS. Tính năng không yêu cầu micro.
+
+Lệnh kiểm tra từ thư mục gốc
+
+```sh
+mise exec -- pnpm --dir apps/web gen:api
+mise exec -- pnpm --dir apps/web exec tsc --noEmit
+mise exec -- pnpm --dir apps/web lint
+mise exec -- pnpm --dir apps/web test
+mise exec -- pnpm --dir apps/web test:e2e --workers=1
+python3 apps/ios/scripts/strings.py --check
+SIMULATOR_ID=1508CB77-A39F-4230-A9F0-9A60F1FD8843 .github/scripts/ios-ci.sh
+mise exec -- ./gradlew :app:test --tests 'com.englishunlocked.ArchitectureTest' --tests 'com.englishunlocked.architecture.*' --rerun
+```
+
+Kiểm tra kiến trúc đạt 35/35, không bỏ qua ca nào. Bản web dev chạy Playwright với cùng stub và thay lệnh build/start bằng pnpm run dev, đạt 2/2 ca từ vựng, gồm cả trạng thái tải và thử lại.
+
+Web đạt 257/257 Vitest và 18/18 Playwright production. TypeScript, ESLint và kiểm tra đồng bộ bản dịch đều đạt. iOS CI đạt 126/126 unit test và 1/1 XCUITest. Release build thành công, không tìm thấy dấu hiệu auth giả khi đối chiếu với Debug. Không thay đổi contract hay schema dữ liệu.
+
+### Red giao diện AC2 · Web và iOS
+
+Đã đối chiếu [EUALC-31](https://tanh11704.atlassian.net/browse/EUALC-31), [US-VOC-01](https://tanh11704.atlassian.net/wiki/spaces/ENGLISH/pages/65961) và CardInput trong OpenAPI. Giao diện chọn nhiều loại trong một lần tạo. Kiểm tra state FSRS độc lập thuộc CardGenerationTest ở backend, không suy ra từ số hàng trên màn hình.
+
+Trước khi thêm test, 2/2 ca trang Học trên web và testCreateDeckFromLearn trên iPhone 18 Pro đạt. Chạy riêng từng ca [Vitest](../../apps/web/src/app/%28shell%29/learn/page.test.tsx) với bộ lọc dưới đây. TypeScript và ESLint đạt.
+
+```sh
+for name in 'AC2 chỉ' 'AC2 tạo' 'AC2 chặn' 'AC2 báo'; do
+  mise exec -- pnpm --dir apps/web exec vitest run 'src/app/(shell)/learn/page.test.tsx' -t "$name"
+done
+```
+
+| Ca web | Kỳ vọng | Lỗi Red |
+|---|---|---|
+| AC2 chỉ gửi các loại đã chọn theo thứ tự, không tự thêm nghĩa | Bỏ Nghĩa từ, gửi SPEAKING rồi LISTENING | Không tìm thấy checkbox Nghĩa từ |
+| AC2 tạo bốn loại bằng một POST và tải lại cả nhóm | Gửi đủ 4 loại và câu ví dụ, hiển thị 4 hàng từ GET | Không tìm thấy checkbox Điền từ |
+| AC2 chặn lưu cả nhóm khi chọn Điền từ mà thiếu câu ví dụ | Nhắc nhập câu ví dụ, giữ dữ liệu và không POST | Không tìm thấy checkbox Điền từ |
+| AC2 báo thẻ Nghe chưa có âm thanh khi mở bộ thẻ | Hiển thị tình trạng thiếu âm thanh | Đã thấy Nghe nhưng thiếu thông báo chưa có âm thanh |
+
+[XCUITest AC2](../../apps/ios/EnglishUnlocked/EnglishUnlockedUITests/CardTypesUITests.swift) dùng bản Debug, tạo bộ Drinks rồi vào Thêm thẻ. Chạy từ thư mục gốc bằng zsh, dùng simulator iPhone 18 Pro đã chọn.
+
+```sh
+export DEVELOPER_DIR="$(python3 .github/scripts/select_xcode.py)"
+cd apps/ios/EnglishUnlocked
+options=(-project EnglishUnlocked.xcodeproj -scheme EnglishUnlocked -derivedDataPath build/DerivedData
+  -skipPackagePluginValidation -destination 'platform=iOS Simulator,id=1508CB77-A39F-4230-A9F0-9A60F1FD8843'
+  -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM="")
+xcodebuild build-for-testing "${options[@]}"
+for method in testCreateOnlyListeningAndSpeaking testClozeNeedsExampleBeforeSavingGroup; do
+  xcodebuild test-without-building "${options[@]}" -only-testing:EnglishUnlockedUITests/CardTypesUITests/$method
+done
+```
+
+- Build test thành công. testCreateOnlyListeningAndSpeaking kỳ vọng bỏ Nghĩa từ và chỉ thấy hai thẻ Nghe và Nói sau khi lưu. Test mở được biểu mẫu nhưng thất bại tại dòng 53 vì không tìm thấy switch Nghĩa từ.
+- testClozeNeedsExampleBeforeSavingGroup kỳ vọng giữ biểu mẫu và nhắc bổ sung câu ví dụ. Test thất bại tại dòng 72 vì không tìm thấy switch Điền từ.
+- Mỗi lần chạy ghi nhận một lỗi assertion, không có lỗi bất ngờ. Sau khi XCTest ghi kết quả, bước thu thập chẩn đoán của Xcode báo không tìm thấy simctl (mã 72). Không dùng lỗi công cụ làm bằng chứng Red.
+- Các ca cần chọn loại chưa tới bước lưu. Chưa xác minh payload, kết quả sau lưu hoặc validation trên giao diện. Dừng trước Green AC2.
+
+### Green và hồi quy giao diện AC2
+
+Sau duyệt Red, biểu mẫu thêm thẻ mặc định chọn Nghĩa từ. Người học có thể bỏ chọn loại này, chọn từ một đến bốn loại và nhập câu ví dụ nếu có Điền từ. POST gửi một danh sách cardTypes theo thứ tự chọn. Sau khi lưu, tải lại danh sách để hiển thị từng thẻ. Khi sửa, không gửi cardTypes và giữ câu ví dụ nếu cùng itemId còn thẻ Điền từ. Thẻ Nghe hiển thị thông báo chưa có âm thanh vì contract hiện tại chưa cung cấp audio. Không gọi AI hoặc thay đổi FSRS.
+
+- Web chạy riêng bốn bộ lọc Red ở trên, mỗi lần đạt 1/1. Chạy cả page.test.tsx đạt 6/6. Đã kiểm tra thứ tự SPEAKING rồi LISTENING, không tự thêm MEANING, một POST cho bốn loại, kiểm tra câu ví dụ trước khi gửi và thông báo thiếu âm thanh.
+- [Playwright](../../apps/web/e2e/vocabulary.spec.ts) dùng phản hồi giả lập tại BFF. Ca mới kiểm tra chọn nhiều loại, chặn lưu nếu thiếu câu ví dụ khi tạo và sửa, xác nhận PUT bỏ cardTypes. Bản dev đạt 3/3 ca từ vựng với cấu hình tạm dùng pnpm run dev. Bản production đạt 19/19. Vitest đạt 261/261, TypeScript, ESLint và đồng bộ bản dịch đạt.
+- Chạy lại kiểm tra kiến trúc bằng --rerun, đạt 35/35, không bỏ qua ca nào. Không sửa OpenAPI, backend hoặc schema dữ liệu.
+
+```sh
+mise exec -- pnpm --dir apps/web gen:api
+mise exec -- pnpm --dir apps/web exec tsc --noEmit
+mise exec -- pnpm --dir apps/web lint
+mise exec -- pnpm --dir apps/web test
+mise exec -- pnpm --dir apps/web test:e2e --workers=1
+mise exec -- ./gradlew :app:test --tests 'com.englishunlocked.ArchitectureTest' --tests 'com.englishunlocked.architecture.*' --rerun
+python3 apps/ios/scripts/strings.py --check
+SIMULATOR_ID=1508CB77-A39F-4230-A9F0-9A60F1FD8843 .github/scripts/ios-ci.sh
+```
+
+iOS CI lần đầu mất tiêu điểm bàn phím khi nhập tên bộ trong một ca, ca còn lại không tìm thấy hàng Nghe sau khi lưu. Đã tách vùng chạm công tắc và nhãn, gộp nội dung từng hàng cho hỗ trợ tiếp cận, tắt tự sửa khi nhập và kiểm tra câu ví dụ dùng chung. Giữ nguyên các assertion Red.
+
+Lần chạy lại đạt 128/128 unit test và 3/3 XCUITest. testClozeNeedsExampleBeforeSavingGroup xác nhận nhắc nhập câu ví dụ và giữ màn hình chỉnh sửa. testCreateOnlyListeningAndSpeaking xác nhận chỉ có hai hàng Nghe và Nói. testCreateDeckFromLearn của AC1 vẫn đạt. VocabularyDraftTests kiểm tra thứ tự, mặc định, lựa chọn rỗng, ví dụ chung và bỏ cardTypes khi sửa. Release build thành công, kiểm tra không chứa auth giả đạt.
+
+Giới hạn kiểm chứng là Playwright dùng stub, iOS Debug dùng dữ liệu trong bộ nhớ. Chưa kiểm tra giao diện với API thật, VoiceOver hoặc Dynamic Type trên thiết bị. Các test giao diện không đo tiến độ FSRS.

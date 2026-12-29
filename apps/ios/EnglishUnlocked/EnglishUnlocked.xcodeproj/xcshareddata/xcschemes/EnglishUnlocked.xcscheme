@@ -39,6 +39,17 @@
                ReferencedContainer = "container:EnglishUnlocked.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "EA5903AC30D8073800C4218E"
+               BuildableName = "EnglishUnlockedUITests.xctest"
+               BlueprintName = "EnglishUnlockedUITests"
+               ReferencedContainer = "container:EnglishUnlocked.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

@@ -8,6 +8,7 @@ final class AppEnvironment {
   let authRepository: AuthRepository
   let appState: AppState
   let authSession: AuthSession
+  let vocabulary: VocabularyRepository
   let learnerRepository: LearnerRepository
 
   init() {
@@ -24,6 +25,7 @@ final class AppEnvironment {
       appState?.sessionExpired()
     }
     authSession = session
+    vocabulary = VocabularyRepository(auth: session, url: Self.usesFakeAuth ? nil : AppConfig.apiBaseURL)
     learnerRepository = LearnerRepository(
       auth: session, url: Self.usesFakeAuth ? nil : AppConfig.apiBaseURL)
   }
