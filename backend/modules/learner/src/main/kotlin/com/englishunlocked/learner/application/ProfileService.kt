@@ -1,0 +1,46 @@
+package com.englishunlocked.learner.application
+
+import com.englishunlocked.identity.api.IdentityQueries
+import com.englishunlocked.learner.domain.LearnerId
+import com.englishunlocked.learner.domain.Profile
+import com.englishunlocked.platform.error.UnauthorizedException
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
+import org.springframework.transaction.annotation.Transactional
+
+interface ProfileRepository {
+    fun find(id: LearnerId): Profile?
+
+    fun save(
+        id: LearnerId,
+        profile: Profile,
+    )
+}
+
+class InactiveLearner : UnauthorizedException("UNAUTHENTICATED", "Bạn cần đăng nhập để tiếp tục.")
+
+@Service
+class ProfileService(
+    private val accounts: IdentityQueries,
+    private val profiles: ProfileRepository,
+) {
+    // Đọc hồ sơ và tập mục tiêu từ cùng một snapshot.
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun find(id: LearnerId): Profile? {
+        requireActive(id)
+        return profiles.find(id)
+    }
+
+    @Transactional
+    fun save(
+        id: LearnerId,
+        profile: Profile,
+    ) {
+        requireActive(id)
+        profiles.save(id, profile)
+    }
+
+    private fun requireActive(id: LearnerId) {
+        if (!accounts.isActive(id.value)) throw InactiveLearner()
+    }
+}

@@ -1,4 +1,27 @@
 {
+  "learner": {
+    "title": "Hồ sơ học tập",
+    "goals": "Bạn muốn làm gì bằng tiếng Anh?",
+    "conversation": "Giao tiếp hằng ngày",
+    "interview": "Phỏng vấn xin việc",
+    "minutes": "Số phút mỗi ngày",
+    "hint": "Chọn nhanh hoặc nhập từ 5 đến 240 phút. Bạn có thể chia nhỏ thời gian học.",
+    "profession": "Nghề nghiệp (tùy chọn)",
+    "stack": "Công nghệ sử dụng (tùy chọn)",
+    "example": "Ví dụ Kotlin, Swift",
+    "accent": "Giọng tham chiếu",
+    "us": "Anh Mỹ",
+    "uk": "Anh Anh",
+    "languages": "Tiếng Việt → Tiếng Anh",
+    "save": "Lưu hồ sơ",
+    "saved": "Đã lưu hồ sơ học tập.",
+    "saving": "Đang lưu…",
+    "invalid": "Chọn ít nhất một mục tiêu và nhập số phút nguyên từ 5 đến 240.",
+    "loadError": "Chưa tải được hồ sơ học tập.",
+    "saveError": "Chưa lưu được. Hãy thử lại, các lựa chọn của bạn vẫn còn ở đây.",
+    "retry": "Thử lại",
+    "loading": "Đang tải hồ sơ học tập…"
+  },
   "app": {
     "name": "English Unlocked",
     "description": "Huấn luyện viên tiếng Anh cùng AI"

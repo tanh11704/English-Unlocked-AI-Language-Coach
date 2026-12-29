@@ -8,6 +8,7 @@ final class AppEnvironment {
   let authRepository: AuthRepository
   let appState: AppState
   let authSession: AuthSession
+  let learnerRepository: LearnerRepository
 
   init() {
     let tokenStore = FreshInstallGuardedTokenStore(
@@ -18,10 +19,13 @@ final class AppEnvironment {
     self.tokenStore = tokenStore
     self.authRepository = authRepository
     self.appState = appState
-    authSession = AuthSession(repository: authRepository, store: tokenStore) {
+    let session = AuthSession(repository: authRepository, store: tokenStore) {
       @MainActor [weak appState] in
       appState?.sessionExpired()
     }
+    authSession = session
+    learnerRepository = LearnerRepository(
+      auth: session, url: Self.usesFakeAuth ? nil : AppConfig.apiBaseURL)
   }
 
   nonisolated static let installMarker: InstallMarker = FileInstallMarker.standard
