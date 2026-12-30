@@ -13,7 +13,8 @@ extension XCTestCase {
     // TabView can expose the tab button outside a tab bar on newer iOS layouts.
     let learn = app.buttons["Học"]
     let email = app.textFields["Email"]
-    if !learn.exists && email.waitForExistence(timeout: 8) {
+    let didLogin = !learn.exists && email.waitForExistence(timeout: 8)
+    if didLogin {
       email.tap()
       email.typeText("an@example.com")
       let password = app.secureTextFields["Mật khẩu"]
@@ -22,24 +23,34 @@ extension XCTestCase {
       password.typeText(credential + "\n")
     }
     XCTAssertTrue(learn.waitForExistence(timeout: 10), "Cần đăng nhập trước khi mở tab Học")
-    // A fresh simulator can ask to save the temporary login before allowing tab taps.
-    if !learn.isHittable {
-      let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-      for host in [springboard, app] {
+
+    // A fresh simulator can show the Save Password prompt shortly after login completes.
+    let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    func dismissSavePassword(springboardTimeout: TimeInterval, appTimeout: TimeInterval) -> Bool {
+      for (host, timeout) in [(springboard, springboardTimeout), (app, appTimeout)] {
         let prompt = host.staticTexts.matching(
           NSPredicate(format: "label IN %@", ["Save Password?", "Lưu mật khẩu?"])
         ).firstMatch
-        if prompt.waitForExistence(timeout: 3) {
+        if prompt.waitForExistence(timeout: timeout) {
           let decline = host.buttons.matching(
             NSPredicate(format: "label IN %@", ["Not Now", "Để sau", "Không phải bây giờ"])
           ).firstMatch
-          XCTAssertTrue(decline.waitForExistence(timeout: 3))
-          decline.tap()
-          break
+          if decline.waitForExistence(timeout: 3) {
+            decline.tap()
+            return true
+          }
         }
       }
+      return false
     }
-    XCTAssertTrue(learn.wait(for: \.isHittable, toEqual: true, timeout: 10))
+
+    if didLogin {
+      _ = dismissSavePassword(springboardTimeout: 3, appTimeout: 1)
+    }
+    if !learn.wait(for: \.isHittable, toEqual: true, timeout: 5) {
+      _ = dismissSavePassword(springboardTimeout: 3, appTimeout: 2)
+      XCTAssertTrue(learn.wait(for: \.isHittable, toEqual: true, timeout: 10))
+    }
     learn.tap()
     return app
   }

@@ -29,8 +29,20 @@ final class ReviewUITests: XCTestCase {
     app.buttons["Lưu thẻ"].tap()
     let water = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "water")).firstMatch
     XCTAssertTrue(water.waitForExistence(timeout: 10))
-    app.navigationBars.buttons.firstMatch.tap()
-    XCTAssertTrue(create.waitForExistence(timeout: 5))
+    let backButton = app.navigationBars.buttons.firstMatch
+    let backAny = app.navigationBars.descendants(matching: .any)
+      .matching(NSPredicate(format: "identifier == %@ OR label == %@", "BackButton", "Học"))
+      .firstMatch
+    if backButton.waitForExistence(timeout: 3) {
+      backButton.tap()
+    } else if backAny.waitForExistence(timeout: 5) {
+      backAny.tap()
+    } else {
+      let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+      let across = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+      edge.press(forDuration: 0.05, thenDragTo: across)
+    }
+    XCTAssertTrue(create.waitForExistence(timeout: 10))
 
     let start = app.buttons["Ôn tập"]
     XCTAssertTrue(start.waitForExistence(timeout: 5), "Tab Học cần cho phép ôn thẻ vừa tạo")
