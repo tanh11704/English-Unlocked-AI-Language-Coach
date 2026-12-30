@@ -35,16 +35,19 @@ async function write(deck: Deck | undefined, action: Action, form: FormData, typ
     if (!body.name) return;
     return id ? api.PUT(deckPath, { params: { path: { deckId: id } }, body }) : api.POST(decks, { body });
   }
+  const original = action.entry && "front" in action.entry ? action.entry.front : undefined;
+  // Browsers normalize textarea line endings to LF, even if only the back was edited.
+  const front = original?.replace(/\r\n?/g, "\n") === form.get("front") ? original : text("front");
   const body: Schemas["CardInput"] = {
     cardTypes: id ? undefined : types,
-    front: text("front"), back: text("back"), lemma: text("lemma") || text("front"),
+    front, back: text("back"), lemma: text("lemma") || front,
     kind: text("kind") as Card["kind"], ipa: text("ipa") || undefined,
     meaningVi: text("meaningVi") || undefined, definitionEn: text("definitionEn") || undefined,
     example: text("example") || undefined, memoryHook: text("memoryHook") || undefined,
     commonMistake: text("commonMistake") || undefined,
     collocations: text("collocations").split("\n").map((line) => line.trim()).filter(Boolean),
   };
-  if (!body.front || !body.back) return;
+  if (!body.front.trim() || !body.back) return;
   return id
     ? api.PUT(cardPath, { params: { path: { deckId: deck.id, cardId: id } }, body })
     : api.POST(cards, { params: { path: { deckId: deck.id } }, body });
@@ -92,7 +95,12 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
     <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
       <h1 className="mb-5 text-xl font-bold">{t(title)}</h1>
       <fieldset disabled={busy} className="grid min-w-0 gap-4 font-medium">
-        {removing ? <p className="break-words">{collection?.name ?? card?.front}</p> : deck ? (
+        {removing ? (
+          <div className="break-words">
+            {card && <p className="text-sm text-primary">{t(card.cardType)}</p>}
+            <p className="whitespace-pre-wrap">{collection?.name ?? card?.front}</p>
+          </div>
+        ) : deck ? (
           <>
             <p className="text-sm font-normal text-muted-foreground">{t("hint")}</p>
             {!card && (
@@ -112,7 +120,7 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
                 </div>
               </fieldset>
             )}
-            <label>{t("front")}<input autoFocus className={input} name="front" required defaultValue={card?.front} /></label>
+            <label>{t("front")}<textarea autoFocus rows={2} className={input} name="front" required defaultValue={card?.front} /></label>
             <label>{t("back")}<textarea className={input} name="back" required defaultValue={card?.back} /></label>
             <details open={!!card || needsExample}>
               <summary className="cursor-pointer py-3 text-primary">{t("more")}</summary>
@@ -180,6 +188,11 @@ export function Vocabulary() {
   const sharedCloze = !!editing && "itemId" in editing && !!entries?.some((entry) =>
     "itemId" in entry && entry.itemId === editing.itemId && entry.cardType === "CLOZE");
   if (action) return <Editor sharedCloze={sharedCloze} deck={deck} action={action} close={() => setAction(undefined)} saved={() => refresh(deck)} />;
+  const frontCounts = new Map<string, number>();
+  for (const entry of entries ?? []) {
+    if ("front" in entry) frontCounts.set(entry.front, (frontCounts.get(entry.front) ?? 0) + 1);
+  }
+
   return (
     <section className="space-y-5">
       {deck && <Button variant="outline" onClick={() => refresh()}><ArrowLeft />{t("backList")}</Button>}
@@ -205,13 +218,16 @@ export function Vocabulary() {
           {entries.map((entry) => {
             const isDeck = "name" in entry;
             const name = isDeck ? entry.name : entry.front;
+            const actionName = !isDeck && (frontCounts.get(name) ?? 0) > 1
+              ? t("cardLabel", { type: t(entry.cardType), front: name })
+              : name;
             return (
               <li key={entry.id} className="flex items-center gap-1 rounded-xl border border-border bg-surface p-2 shadow-sm">
                 <button className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg p-2 text-left hover:bg-background focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => isDeck ? refresh(entry) : setAction({ mode: "edit", entry })}>
                   <span className="min-w-0 flex-1 break-words">
                     {!isDeck && <span className="block text-sm text-primary">{t(entry.cardType)}</span>}
-                    <strong className="block text-lg">{name}</strong>
+                    <strong className="block whitespace-pre-wrap text-lg">{name}</strong>
                     <span className="block whitespace-pre-wrap text-muted-foreground">{isDeck ? entry.description : entry.back}</span>
                     {!isDeck && entry.cardType === "LISTENING" && (
                       <span className="block text-sm text-muted-foreground">{t("noAudio")}</span>
@@ -219,9 +235,9 @@ export function Vocabulary() {
                   </span>
                   {isDeck && <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-primary" />}
                 </button>
-                <Button variant="outline" className="px-3" aria-label={t("editEntry", { name })}
+                <Button variant="outline" className="px-3" aria-label={t("editEntry", { name: actionName })}
                   onClick={() => setAction({ mode: "edit", entry })}><Pencil /></Button>
-                <Button variant="outline" className="px-3" aria-label={t("deleteEntry", { name })}
+                <Button variant="outline" className="px-3" aria-label={t("deleteEntry", { name: actionName })}
                   onClick={() => setAction({ mode: "delete", entry })}><Trash2 /></Button>
               </li>
             );

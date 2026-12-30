@@ -1,5 +1,6 @@
 {
   "vocab": {
+    "cardLabel": "{type} card — {front}",
     "editEntry": "Edit {name}",
     "deleteEntry": "Delete {name}",
     "title": "My decks",

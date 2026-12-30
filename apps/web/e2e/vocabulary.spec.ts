@@ -124,3 +124,39 @@ test("chọn nhiều loại, giữ câu ví dụ chung và chỉ gửi cardTypes
   expect(writes).toHaveLength(2);
   expect(writes[1]).not.toHaveProperty("cardTypes");
 });
+
+test("sửa mặt sau giữ CRLF và xác nhận đúng loại thẻ trùng mặt trước", async ({ page }) => {
+  const deck = { id: crypto.randomUUID(), name: "Đồ uống" };
+  const itemId = crypto.randomUUID();
+  const front = "Water,\r\nplease.";
+  const cards = ["LISTENING", "SPEAKING"].map((cardType) => ({
+    id: crypto.randomUUID(), itemId, front, back: "nước", kind: "WORD", lemma: "water", cardType,
+  }));
+  await page.route(/\/bff\/api\/v1\/decks(?:\/|$)/, async (route) => {
+    const req = route.request();
+    if (req.method() === "GET") {
+      return route.fulfill({ json: req.url().endsWith("/cards") ? cards : [deck] });
+    }
+    expect(req.method()).toBe("PUT");
+    expect(req.url()).toContain(`/cards/${cards[0].id}`);
+    expect(req.postDataJSON()).toMatchObject({ front, back: "Cho tôi nước." });
+    Object.assign(cards[0], req.postDataJSON());
+    return route.fulfill({ json: cards[0] });
+  });
+  await page.goto("/login?next=%2Flearn");
+  await page.getByLabel("Email").fill("an@example.com");
+  await page.getByLabel("Mật khẩu").fill("mat-khau-dung");
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await click("Đăng nhập");
+  await page.getByText(deck.name).click();
+  await click("Sửa thẻ Nghe — Water, please.");
+  await expect(page.getByLabel("Mặt trước")).toHaveValue("Water,\nplease.");
+  await page.getByLabel("Mặt sau").fill("Cho tôi nước.");
+  await click("Lưu thẻ");
+  await expect(page.getByText("Cho tôi nước.")).toBeVisible();
+  await click("Xóa thẻ Nói — Water, please.");
+  await expect(page.getByText("Nói", { exact: true })).toBeVisible();
+  await expect(page.getByText("Water, please.", { exact: true })).toBeVisible();
+  await click("Hủy");
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(2);
+});

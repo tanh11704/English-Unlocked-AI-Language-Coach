@@ -1,5 +1,6 @@
 {
   "vocab": {
+    "cardLabel": "thẻ {type} — {front}",
     "editEntry": "Sửa {name}",
     "deleteEntry": "Xóa {name}",
     "title": "Bộ thẻ của tôi",

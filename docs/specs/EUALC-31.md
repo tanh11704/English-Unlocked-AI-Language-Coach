@@ -243,3 +243,55 @@ iOS CI lần đầu mất tiêu điểm bàn phím khi nhập tên bộ trong m�
 Lần chạy lại đạt 128/128 unit test và 3/3 XCUITest. testClozeNeedsExampleBeforeSavingGroup xác nhận nhắc nhập câu ví dụ và giữ màn hình chỉnh sửa. testCreateOnlyListeningAndSpeaking xác nhận chỉ có hai hàng Nghe và Nói. testCreateDeckFromLearn của AC1 vẫn đạt. VocabularyDraftTests kiểm tra thứ tự, mặc định, lựa chọn rỗng, ví dụ chung và bỏ cardTypes khi sửa. Release build thành công, kiểm tra không chứa auth giả đạt.
 
 Giới hạn kiểm chứng là Playwright dùng stub, iOS Debug dùng dữ liệu trong bộ nhớ. Chưa kiểm tra giao diện với API thật, VoiceOver hoặc Dynamic Type trên thiết bị. Các test giao diện không đo tiến độ FSRS.
+
+### PR #25 · CI và Red regression web · 30/12/2026
+
+Trên ad444d3, GitHub Actions báo 5 lỗi workflow và 66 thay đổi enum ở các phản hồi cũ. Đã tách VocabularyProblemDetail cho API Deck/Card, giữ nguyên ProblemDetail của các API có trước. Chạy lại gen:api, :api-contract:classes, 13/13 fixture oasdiff 1.46.0 và so với origin/main không còn breaking change. Không dùng nhãn miễn kiểm tra.
+
+Khai báo bốn lệnh Gradle còn thiếu cho srs và vocabulary. Fixture kiểm tra module mới dùng tên giả riêng vì vocabulary đã được include. Giữ kiểm tra cả quyền thiếu lẫn quyền thừa. Chạy python3 -B -m unittest discover -s .claude/hooks đạt 29/29 và tests/ci đạt 82/82.
+
+GitGuardian báo hai lần dùng mật khẩu mẫu trong XCUITest. Ba ca UI trên CI dừng ở bước nhận diện phiên hoặc mở Học. Fixture LearnFixture dùng mật khẩu ngẫu nhiên theo lần chạy, chỉ truyền tới FakeAuthRepository trong Debug. Tìm nút Học độc lập với cấu trúc tab bar. Không bỏ assertion nghiệp vụ. Cần xác nhận lại GitGuardian trên GitHub vì bản quét trước thuộc commit cũ.
+
+Trước khi thêm regression, 6/6 ca trang Học đạt. Chạy riêng từng ca mới bằng lệnh sau, mỗi lần đúng một thất bại. TypeScript và ESLint đạt.
+
+```sh
+for name in 'Regression xuống' 'Regression sửa' 'Regression xóa' 'Regression xác'; do
+  mise exec -- pnpm --dir apps/web exec vitest run 'src/app/(shell)/learn/page.test.tsx' -t "$name"
+done
+```
+
+| Ca | Kỳ vọng | Red |
+|---|---|---|
+| Xuống dòng | Chỉ đổi mặt sau, PUT giữ nguyên mặt trước | Water,\\nplease. thành Water,please. |
+| Sửa | Tên truy cập chỉ rõ loại thẻ và mặt trước | Sửa water thiếu Nghe |
+| Xóa | Tên truy cập chỉ rõ loại thẻ và mặt trước | Xóa water thiếu Nghe |
+| Xác nhận xóa | Nêu Nghe và water khi chọn thẻ Nghe trong cặp Nghe và Nói | Có water nhưng thiếu Nghe |
+
+Dừng trước Green regression. Chưa sửa giao diện web.
+
+Kiểm chứng cục bộ sau sửa CI
+
+- `mise exec -- ./gradlew build --continue` thành công. :app:test đạt 142/142, gồm 14 ca DeckCrudContractTest, 8 ca CardGenerationTest và các kiểm tra kiến trúc. `python3 -B -m unittest discover -s tests/evaluation` đạt 28/28.
+- `.github/scripts/ios-ci.sh` đạt 128 unit test, 3 XCUITest và Release không có auth giả trên simulator đã lưu phiên. Trên máy sạch, đã tái hiện hộp thoại Save Password? che nút Học sau khi đăng nhập. Bổ sung xử lý Not Now cho đúng hộp thoại và đợi điều khiển sẵn sàng. Sau cài mới trên iPhone 18 Pro iOS 27.2, chạy `xcodebuild test` với các tùy chọn simulator ở trên và `-only-testing:EnglishUnlockedUITests` đạt 3/3. Nhật ký xác nhận đã chạm Not Now.
+- Các kết quả trên là cục bộ. Chưa push bản sửa hoặc chạy lại GitHub Actions và GitGuardian trên commit mới.
+
+### PR #25 · Green regression web · 30/12/2026
+
+Trước khi sửa, chạy lại với `-t Regression` tái hiện 4/4 lỗi trên. Sau khi duyệt, chạy riêng từng bộ lọc với các lệnh Red, cả bốn đều đạt. Giữ nguyên các assertion đã duyệt.
+
+- Mặt trước dùng textarea và hiển thị nhiều dòng. Khi chỉ sửa mặt sau, PUT dùng lại chuỗi gốc, kể cả CRLF mà trình duyệt chuẩn hóa thành LF trong textarea.
+- Đếm các mặt trước trong một lượt duyệt danh sách. Với nội dung trùng, tên truy cập của nút sửa và xóa có thêm loại thẻ. Thẻ có mặt trước duy nhất vẫn dùng nhãn ngắn. Xác nhận xóa luôn nêu loại và mặt trước.
+- [Playwright](../../apps/web/e2e/vocabulary.spec.ts) kiểm tra trên stub BFF. Mở bộ chứa hai thẻ Nghe và Nói có cùng mặt trước hai dòng, đổi mặt sau thẻ Nghe, kiểm tra ID và CRLF trong PUT. Chọn xóa thẻ Nói, kiểm tra nội dung xác nhận rồi hủy. Danh sách vẫn có hai thẻ.
+
+```sh
+mise exec -- pnpm --dir apps/web gen:api
+mise exec -- pnpm --dir apps/web exec tsc --noEmit
+mise exec -- pnpm --dir apps/web lint
+mise exec -- pnpm --dir apps/web test
+mise exec -- pnpm --dir apps/web test:e2e --workers=1
+mise exec -- ./gradlew :app:test --tests 'com.englishunlocked.ArchitectureTest' --tests 'com.englishunlocked.architecture.*' --rerun
+python3 apps/ios/scripts/strings.py --check
+git diff --check
+```
+
+Kết quả cục bộ đạt 265/265 Vitest, 20/20 Playwright production, 4/4 ca từ vựng với cấu hình tạm chạy pnpm run dev, 35/35 kiểm tra kiến trúc (0 bỏ qua). TypeScript, ESLint, kiểm tra bản dịch và diff đều đạt.

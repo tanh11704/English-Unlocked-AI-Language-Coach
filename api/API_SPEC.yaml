@@ -320,9 +320,9 @@ paths:
                 items:
                   $ref: '#/components/schemas/Deck'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
     post:
       tags: [Deck]
       operationId: createDeck
@@ -342,11 +342,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Deck'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
   /api/v1/decks/{deckId}:
     get:
       tags: [Deck]
@@ -363,13 +363,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Deck'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
     put:
       tags: [Deck]
       operationId: updateDeck
@@ -391,13 +391,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Deck'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
     delete:
       tags: [Deck]
       operationId: deleteDeck
@@ -409,13 +409,13 @@ paths:
         '204':
           description: Đã xóa bộ thẻ
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
   /api/v1/decks/{deckId}/cards:
     get:
       tags: [Card]
@@ -434,13 +434,13 @@ paths:
                 items:
                   $ref: '#/components/schemas/Card'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
     post:
       tags: [Card]
       operationId: createCard
@@ -466,15 +466,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Card'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '409':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
   /api/v1/decks/{deckId}/cards/{cardId}:
     get:
       tags: [Card]
@@ -492,13 +492,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Card'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
     put:
       tags: [Card]
       operationId: updateCard
@@ -524,15 +524,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Card'
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '409':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
     delete:
       tags: [Card]
       operationId: deleteCard
@@ -545,13 +545,13 @@ paths:
         '204':
           description: Đã xóa thẻ
         '400':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '401':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '404':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
         '500':
-          $ref: '#/components/responses/Problem'
+          $ref: '#/components/responses/VocabularyProblem'
 components:
   securitySchemes:
     bearerAuth:
@@ -584,6 +584,12 @@ components:
       schema:
         type: string
   responses:
+    VocabularyProblem:
+      description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/VocabularyProblemDetail'
     Problem:
       description: Lỗi theo RFC 9457
       content:
@@ -842,6 +848,25 @@ components:
         createdAt:
           type: string
           format: date-time
+    VocabularyProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        errorCode:
+          type: string
+          enum:
+            - UNAUTHENTICATED
+            - VOCABULARY_NOT_FOUND
+            - VOCABULARY_DUPLICATE_ITEM
+            - INVALID_REQUEST
+            - INTERNAL_ERROR
     ProblemDetail:
       type: object
       properties:
@@ -867,8 +892,6 @@ components:
             - UNAUTHENTICATED
             - IDENTITY_EMAIL_ALREADY_USED
             - IDENTITY_USER_NOT_FOUND
-            - VOCABULARY_NOT_FOUND
-            - VOCABULARY_DUPLICATE_ITEM
             - INVALID_REQUEST
             - INTERNAL_ERROR
         remainingAttempts:

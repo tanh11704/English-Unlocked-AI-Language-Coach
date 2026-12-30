@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
@@ -124,4 +124,49 @@ it("AC2 báo thẻ Nghe chưa có âm thanh khi mở bộ thẻ", async () => {
   await user.click(await screen.findByText(deck.name));
   expect(await screen.findByText("Nghe")).toBeVisible();
   expect(screen.getByText(/chưa có âm thanh/i)).toBeVisible();
+});
+
+it("Regression xuống dòng ở mặt trước được giữ khi chỉ sửa mặt sau", async () => {
+  const card = { ...item, id: crypto.randomUUID(), cardType: "MEANING", front: "Water,\nplease." };
+  const edited = { ...card, back: "Cho tôi nước." };
+  const fetchFn = mockFetch(json(200, [deck]), json(200, [card]), json(200, edited), json(200, [edited]));
+  const user = await openLearn();
+  await user.click(await screen.findByText(deck.name));
+  await user.click(await screen.findByText("Nghĩa từ"));
+  const back = screen.getByLabelText("Mặt sau");
+  await user.clear(back);
+  await user.type(back, edited.back);
+  await user.click(screen.getByRole("button", { name: "Lưu thẻ" }));
+  expect(await screen.findByText(edited.back)).toBeVisible();
+  const request = calledRequest(fetchFn, 2);
+  expect(request.method).toBe("PUT");
+  expect(await request.json()).toMatchObject({ front: card.front, back: edited.back });
+});
+
+async function openSiblingCards() {
+  const cards = ["LISTENING", "SPEAKING"].map((cardType) => ({ ...item, cardType, id: crypto.randomUUID() }));
+  mockFetch(json(200, [deck]), json(200, cards));
+  const user = await openLearn();
+  await user.click(await screen.findByText(deck.name));
+  const rows = await screen.findAllByRole("listitem");
+  expect(rows).toHaveLength(2);
+  return { user, listening: within(rows[0]), speaking: within(rows[1]) };
+}
+
+it.each([["sửa", "Sửa"], ["xóa", "Xóa"]])("Regression %s phân biệt hai thẻ cùng mặt trước", async (_, action) => {
+  const { listening, speaking } = await openSiblingCards();
+  for (const [row, type] of [[listening, "Nghe"], [speaking, "Nói"]] as const) {
+    const button = row.getByRole("button", { name: new RegExp("^" + action) });
+    expect(button).toHaveAccessibleName(/water/);
+    expect(button).toHaveAccessibleName(new RegExp(type, "i"));
+  }
+});
+
+it("Regression xác nhận xóa nêu đúng loại thẻ và mặt trước", async () => {
+  const { user, listening } = await openSiblingCards();
+  await user.click(listening.getByRole("button", { name: /^Xóa/ }));
+  expect(screen.getByRole("button", { name: "Xóa" })).toBeVisible();
+  expect(screen.getByText(/water/)).toBeVisible();
+  expect(screen.getByText(/nghe/i)).toBeVisible();
+  expect(screen.queryByText(/nói/i)).not.toBeInTheDocument();
 });
