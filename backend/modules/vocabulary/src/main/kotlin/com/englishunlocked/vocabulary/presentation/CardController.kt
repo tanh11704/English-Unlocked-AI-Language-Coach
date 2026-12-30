@@ -74,24 +74,24 @@ class CardController(
                 memoryHook,
             ),
         )
-
-    private fun DomainCard.response(): Card =
-        with(content.notes) {
-            Card(
-                id.value,
-                itemId.value,
-                Card.CardType.forValue(type.name),
-                content.front,
-                content.back,
-                content.lemma,
-                Card.Kind.forValue(content.kind.name),
-                ipa,
-                meaningVi,
-                definitionEn,
-                example,
-                collocations,
-                commonMistake,
-                memoryHook,
-            )
-        }
 }
+
+internal fun DomainCard.response(): Card =
+    with(content.notes) {
+        Card(
+            id.value,
+            itemId.value,
+            Card.CardType.forValue(type.name),
+            content.front,
+            content.back,
+            content.lemma,
+            Card.Kind.forValue(content.kind.name),
+            ipa,
+            meaningVi,
+            definitionEn,
+            example,
+            collocations,
+            commonMistake,
+            memoryHook,
+        )
+    }

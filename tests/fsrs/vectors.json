@@ -1,0 +1,1171 @@
+{
+  "reference": "py-fsrs 5.1.3",
+  "sha256": "242616570261d79318b3a9af22de93e97806b9813cc7194c2a0d844959d36726",
+  "start": 1767225600,
+  "cases": [
+    {
+      "name": "learn",
+      "retention": 0.9,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 1,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.1949,
+          "stability": 0.40255,
+          "retrievability": 0,
+          "due": 1767225660
+        },
+        {
+          "elapsedSeconds": 60,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.629716592535107,
+          "stability": 0.33807814525704416,
+          "retrievability": 1.0,
+          "due": 1767225990
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 3,
+          "draw": 0.875,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 7.609452603520554,
+          "stability": 0.47593668122472393,
+          "retrievability": 1.0,
+          "due": 1767226590
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 3,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.5892818288554675,
+          "stability": 0.6700099598658835,
+          "retrievability": 1.0,
+          "due": 1767312990
+        },
+        {
+          "elapsedSeconds": 259200,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.569203839753841,
+          "stability": 4.717384899182732,
+          "retrievability": 0.6983811685377135,
+          "due": 1768004190
+        }
+      ]
+    },
+    {
+      "name": "hard",
+      "retention": 0.9,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 6.488305268471453,
+          "stability": 1.18385,
+          "retrievability": 0,
+          "due": 1767225930
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.040501547390819,
+          "stability": 0.9942462110608663,
+          "retrievability": 1.0,
+          "due": 1767226260
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.544929047238866,
+          "stability": 2.346177361994681,
+          "retrievability": 1.0,
+          "due": 1767399060
+        },
+        {
+          "elapsedSeconds": 1555200,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.087718970439682,
+          "stability": 7.544918880203654,
+          "retrievability": 0.5976551105951736,
+          "due": 1769386260
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "retention": 0.9,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 3,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 5.282434422319005,
+          "stability": 3.173,
+          "retrievability": 0,
+          "due": 1767226200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 6.0349502556102195,
+          "stability": 2.664816680910697,
+          "retrievability": 1.0,
+          "due": 1767226800
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.302893764397073,
+          "stability": 1.3351491688829296,
+          "retrievability": 1.0,
+          "due": 1767226860
+        },
+        {
+          "elapsedSeconds": 60,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.848495913911873,
+          "stability": 3.150624784958195,
+          "retrievability": 1.0,
+          "due": 1767399660
+        },
+        {
+          "elapsedSeconds": 3600,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.831825540018986,
+          "stability": 4.435358880702803,
+          "retrievability": 1.0,
+          "due": 1767576060
+        }
+      ]
+    },
+    {
+      "name": "lapse",
+      "retention": 0.9,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1768435200
+        },
+        {
+          "elapsedSeconds": 2592000,
+          "rating": 1,
+          "draw": 0.5,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 5.4132618481800785,
+          "stability": 3.256385515283334,
+          "retrievability": 0.8308919688430295,
+          "due": 1769818200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 6.884895645187779,
+          "stability": 1.631542028927526,
+          "retrievability": 1.0,
+          "due": 1769818800
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 7.371210235545338,
+          "stability": 1.3702364999347476,
+          "retrievability": 1.0,
+          "due": 1769819700
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.352135375772938,
+          "stability": 1.9289795019908564,
+          "retrievability": 1.0,
+          "due": 1769992200
+        },
+        {
+          "elapsedSeconds": 86400,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.905464530762825,
+          "stability": 7.266536476751688,
+          "retrievability": 0.9442360967448173,
+          "due": 1770683400
+        }
+      ]
+    },
+    {
+      "name": "late",
+      "retention": 0.9,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1768435200
+        },
+        {
+          "elapsedSeconds": 15552000,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713673,
+          "stability": 275.5013986390272,
+          "retrievability": 0.5205194366187542,
+          "due": 1806624000
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 5.413261848180078,
+          "stability": 9.732792292467858,
+          "retrievability": 0.8734477397032002,
+          "due": 1814314200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 4.6623425038904465,
+          "stability": 22.967004240548704,
+          "retrievability": 1.0,
+          "due": 1816128600
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "retention": 0.9,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1768435200
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 2.1301214599670124,
+          "stability": 1070.0780201808911,
+          "retrievability": 0.3935531714418282,
+          "due": 1891209600
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 3344.1690592081873,
+          "retrievability": 0.9622458516252932,
+          "due": 2130278400
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 5641.427990723991,
+          "retrievability": 0.9874396881701161,
+          "due": 2330812800
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 7810.888978986438,
+          "retrievability": 0.9924970310847276,
+          "due": 2568326400
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 9902.140618072759,
+          "retrievability": 0.994564012072321,
+          "due": 2812752000
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 11937.400746511783,
+          "retrievability": 0.9957046637462592,
+          "due": 2949004800
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 13929.259634865795,
+          "retrievability": 0.9964330814657542,
+          "due": 3191529600
+        }
+      ]
+    },
+    {
+      "name": "learn",
+      "retention": 0.8,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 1,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.1949,
+          "stability": 0.40255,
+          "retrievability": 0,
+          "due": 1767225660
+        },
+        {
+          "elapsedSeconds": 60,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.629716592535107,
+          "stability": 0.33807814525704416,
+          "retrievability": 1.0,
+          "due": 1767225990
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 3,
+          "draw": 0.875,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 7.609452603520554,
+          "stability": 0.47593668122472393,
+          "retrievability": 1.0,
+          "due": 1767226590
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 3,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.5892818288554675,
+          "stability": 0.6700099598658835,
+          "retrievability": 1.0,
+          "due": 1767399390
+        },
+        {
+          "elapsedSeconds": 259200,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.569203839753841,
+          "stability": 4.717384899182732,
+          "retrievability": 0.6983811685377135,
+          "due": 1768522590
+        }
+      ]
+    },
+    {
+      "name": "hard",
+      "retention": 0.8,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 6.488305268471453,
+          "stability": 1.18385,
+          "retrievability": 0,
+          "due": 1767225930
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.040501547390819,
+          "stability": 0.9942462110608663,
+          "retrievability": 1.0,
+          "due": 1767226260
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.544929047238866,
+          "stability": 2.346177361994681,
+          "retrievability": 1.0,
+          "due": 1767917460
+        },
+        {
+          "elapsedSeconds": 1555200,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.087718970439682,
+          "stability": 7.544918880203654,
+          "retrievability": 0.5976551105951736,
+          "due": 1770163860
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "retention": 0.8,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 3,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 5.282434422319005,
+          "stability": 3.173,
+          "retrievability": 0,
+          "due": 1767226200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 6.0349502556102195,
+          "stability": 2.664816680910697,
+          "retrievability": 1.0,
+          "due": 1767226800
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.302893764397073,
+          "stability": 1.3351491688829296,
+          "retrievability": 1.0,
+          "due": 1767226860
+        },
+        {
+          "elapsedSeconds": 60,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.848495913911873,
+          "stability": 3.150624784958195,
+          "retrievability": 1.0,
+          "due": 1767831660
+        },
+        {
+          "elapsedSeconds": 3600,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.831825540018986,
+          "stability": 4.435358880702803,
+          "retrievability": 1.0,
+          "due": 1768267260
+        }
+      ]
+    },
+    {
+      "name": "lapse",
+      "retention": 0.8,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1770249600
+        },
+        {
+          "elapsedSeconds": 2592000,
+          "rating": 1,
+          "draw": 0.5,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 5.4132618481800785,
+          "stability": 3.256385515283334,
+          "retrievability": 0.8308919688430295,
+          "due": 1769818200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 6.884895645187779,
+          "stability": 1.631542028927526,
+          "retrievability": 1.0,
+          "due": 1769818800
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 7.371210235545338,
+          "stability": 1.3702364999347476,
+          "retrievability": 1.0,
+          "due": 1769819700
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.352135375772938,
+          "stability": 1.9289795019908564,
+          "retrievability": 1.0,
+          "due": 1770337800
+        },
+        {
+          "elapsedSeconds": 86400,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.905464530762825,
+          "stability": 7.266536476751688,
+          "retrievability": 0.9442360967448173,
+          "due": 1771633800
+        }
+      ]
+    },
+    {
+      "name": "late",
+      "retention": 0.8,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1770249600
+        },
+        {
+          "elapsedSeconds": 15552000,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713673,
+          "stability": 275.5013986390272,
+          "retrievability": 0.5205194366187542,
+          "due": 1839974400
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 5.413261848180078,
+          "stability": 9.732792292467858,
+          "retrievability": 0.8734477397032002,
+          "due": 1814314200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 4.6623425038904465,
+          "stability": 22.967004240548704,
+          "retrievability": 1.0,
+          "due": 1818720600
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "retention": 0.8,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1770249600
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 2.1301214599670124,
+          "stability": 1070.0780201808911,
+          "retrievability": 0.3935531714418282,
+          "due": 2020464000
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 3344.1690592081873,
+          "retrievability": 0.9622458516252932,
+          "due": 2549318400
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 5641.427990723991,
+          "retrievability": 0.9874396881701161,
+          "due": 2986761600
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 7810.888978986438,
+          "retrievability": 0.9924970310847276,
+          "due": 3511814400
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 9902.140618072759,
+          "retrievability": 0.994564012072321,
+          "due": 4053715200
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 11937.400746511783,
+          "retrievability": 0.9957046637462592,
+          "due": 4336848000
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 13929.259634865795,
+          "retrievability": 0.9964330814657542,
+          "due": 4874083200
+        }
+      ]
+    },
+    {
+      "name": "learn",
+      "retention": 0.97,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 1,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.1949,
+          "stability": 0.40255,
+          "retrievability": 0,
+          "due": 1767225660
+        },
+        {
+          "elapsedSeconds": 60,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.629716592535107,
+          "stability": 0.33807814525704416,
+          "retrievability": 1.0,
+          "due": 1767225990
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 3,
+          "draw": 0.875,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 7.609452603520554,
+          "stability": 0.47593668122472393,
+          "retrievability": 1.0,
+          "due": 1767226590
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 3,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.5892818288554675,
+          "stability": 0.6700099598658835,
+          "retrievability": 1.0,
+          "due": 1767312990
+        },
+        {
+          "elapsedSeconds": 259200,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.569203839753841,
+          "stability": 4.717384899182732,
+          "retrievability": 0.6983811685377135,
+          "due": 1767572190
+        }
+      ]
+    },
+    {
+      "name": "hard",
+      "retention": 0.97,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 6.488305268471453,
+          "stability": 1.18385,
+          "retrievability": 0,
+          "due": 1767225930
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.040501547390819,
+          "stability": 0.9942462110608663,
+          "retrievability": 1.0,
+          "due": 1767226260
+        },
+        {
+          "elapsedSeconds": 330,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.544929047238866,
+          "stability": 2.346177361994681,
+          "retrievability": 1.0,
+          "due": 1767312660
+        },
+        {
+          "elapsedSeconds": 1555200,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.087718970439682,
+          "stability": 7.544918880203654,
+          "retrievability": 0.5976551105951736,
+          "due": 1768954260
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "retention": 0.97,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 3,
+          "draw": 0.125,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 5.282434422319005,
+          "stability": 3.173,
+          "retrievability": 0,
+          "due": 1767226200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 2,
+          "draw": 0.5,
+          "state": "LEARNING",
+          "step": 1,
+          "difficulty": 6.0349502556102195,
+          "stability": 2.664816680910697,
+          "retrievability": 1.0,
+          "due": 1767226800
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "LEARNING",
+          "step": 0,
+          "difficulty": 7.302893764397073,
+          "stability": 1.3351491688829296,
+          "retrievability": 1.0,
+          "due": 1767226860
+        },
+        {
+          "elapsedSeconds": 60,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.848495913911873,
+          "stability": 3.150624784958195,
+          "retrievability": 1.0,
+          "due": 1767313260
+        },
+        {
+          "elapsedSeconds": 3600,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.831825540018986,
+          "stability": 4.435358880702803,
+          "retrievability": 1.0,
+          "due": 1767316860
+        }
+      ]
+    },
+    {
+      "name": "lapse",
+      "retention": 0.97,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1767484800
+        },
+        {
+          "elapsedSeconds": 2592000,
+          "rating": 1,
+          "draw": 0.5,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 5.4132618481800785,
+          "stability": 3.256385515283334,
+          "retrievability": 0.8308919688430295,
+          "due": 1769818200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 6.884895645187779,
+          "stability": 1.631542028927526,
+          "retrievability": 1.0,
+          "due": 1769818800
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 2,
+          "draw": 0.125,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 7.371210235545338,
+          "stability": 1.3702364999347476,
+          "retrievability": 1.0,
+          "due": 1769819700
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 7.352135375772938,
+          "stability": 1.9289795019908564,
+          "retrievability": 1.0,
+          "due": 1769905800
+        },
+        {
+          "elapsedSeconds": 86400,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 6.905464530762825,
+          "stability": 7.266536476751688,
+          "retrievability": 0.9442360967448173,
+          "due": 1770078600
+        }
+      ]
+    },
+    {
+      "name": "late",
+      "retention": 0.97,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1767484800
+        },
+        {
+          "elapsedSeconds": 15552000,
+          "rating": 3,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713673,
+          "stability": 275.5013986390272,
+          "retrievability": 0.5205194366187542,
+          "due": 1789171200
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 1,
+          "draw": 0.875,
+          "state": "RELEARNING",
+          "step": 0,
+          "difficulty": 5.413261848180078,
+          "stability": 9.732792292467858,
+          "retrievability": 0.8734477397032002,
+          "due": 1814314200
+        },
+        {
+          "elapsedSeconds": 600,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 4.6623425038904465,
+          "stability": 22.967004240548704,
+          "retrievability": 1.0,
+          "due": 1814746200
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "retention": 0.97,
+      "reviews": [
+        {
+          "elapsedSeconds": 0,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 3.2245015893713678,
+          "stability": 15.69105,
+          "retrievability": 0,
+          "due": 1767484800
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 2.1301214599670124,
+          "stability": 1070.0780201808911,
+          "retrievability": 0.3935531714418282,
+          "due": 1823644800
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 3344.1690592081873,
+          "retrievability": 0.9622458516252932,
+          "due": 1910736000
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 5641.427990723991,
+          "retrievability": 0.9874396881701161,
+          "due": 1987372800
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 7810.888978986438,
+          "retrievability": 0.9924970310847276,
+          "due": 2074118400
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.875,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 9902.140618072759,
+          "retrievability": 0.994564012072321,
+          "due": 2162851200
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.125,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 11937.400746511783,
+          "retrievability": 0.9957046637462592,
+          "due": 2222208000
+        },
+        {
+          "elapsedSeconds": 31536000,
+          "rating": 4,
+          "draw": 0.5,
+          "state": "REVIEW",
+          "step": null,
+          "difficulty": 1.0,
+          "stability": 13929.259634865795,
+          "retrievability": 0.9964330814657542,
+          "due": 2310249600
+        }
+      ]
+    }
+  ]
+}

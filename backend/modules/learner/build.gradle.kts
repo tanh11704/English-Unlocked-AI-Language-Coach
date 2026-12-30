@@ -1,6 +1,7 @@
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
+    jacoco
     id("eu.module-conventions")
 }
 
@@ -43,4 +44,32 @@ dependencies {
     "codegenImplementation"("org.testcontainers:testcontainers-postgresql")
     "codegenRuntimeOnly"("org.flywaydb:flyway-database-postgresql")
     "codegenRuntimeOnly"("org.postgresql:postgresql")
+}
+
+val domainClasses =
+    sourceSets.main.get().output.classesDirs.asFileTree.matching {
+        include("com/englishunlocked/learner/domain/**")
+    }
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(domainClasses)
+    reports.xml.required.set(true)
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(domainClasses)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }

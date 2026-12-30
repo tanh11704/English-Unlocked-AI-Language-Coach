@@ -8,7 +8,13 @@ Tài khoản không tồn tại hoặc không hoạt động nhận 401. Không 
 - PUT thay thế hồ sơ và tập mục tiêu trong một transaction. Upsert khóa dòng theo người dùng trước khi thay mục tiêu. Bỏ qua trường nghề hoặc công nghệ khi PUT sẽ xóa giá trị cũ.
 - Mã mục tiêu không phụ thuộc ngôn ngữ giao diện. Không suy ra trình độ hoặc tạo lịch học từ hồ sơ.
 
-Từ root, chạy `mise exec -- ./gradlew :modules:learner:test :app:test --tests '*LearnerProfileIT'`.
+## Mục tiêu ghi nhớ · EUALC-32 AC2
+
+- `GET` và `PUT /api/v1/me/review-settings` lưu `learner_profile.desired_retention` (`numeric(3,2)`, mặc định `0.90`, nhận `0.80`–`0.97` theo bước `0.01`; giá trị sai trả `400 INVALID_REQUEST`).
+- `ReviewSettingsService` triển khai hợp đồng công khai `learner.api.ReviewSettingsQueries` để `srs` đọc mục tiêu ghi nhớ hiện tại.
+- Nếu người học chỉ lưu `review-settings` và chưa có mục tiêu học trong `learner.learning_goal`, `GET /api/v1/me/learner-profile` vẫn trả `204`. Cập nhật hồ sơ không ghi đè `desired_retention` và cập nhật `desired_retention` không làm mất các trường hồ sơ.
+
+Từ root, chạy `mise exec -- ./gradlew :modules:learner:test :modules:learner:jacocoTestReport :app:test --tests '*LearnerProfileIT' --tests '*ReviewSettingsTest'`.
 Flyway và jOOQ dùng PostgreSQL qua Testcontainers. Nếu Docker CLI dùng OrbStack và Testcontainers không thấy socket, đặt biến cho shell chạy test.
 
 ```sh

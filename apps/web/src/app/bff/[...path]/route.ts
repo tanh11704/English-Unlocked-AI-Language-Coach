@@ -9,7 +9,11 @@ type Context = { params: Promise<{ path: string[] }> };
 
 // Chỉ các endpoint web thật sự dùng. Auth đi qua /bff/auth để BFF giữ token.
 const ALLOWED = new Set([
+  "GET api/v1/reviews/due",
+  "POST api/v1/reviews",
   "GET api/v1/me",
+  "GET api/v1/me/review-settings",
+  "PUT api/v1/me/review-settings",
   "GET api/v1/me/learner-profile",
   "PUT api/v1/me/learner-profile",
   "POST auth/refresh",

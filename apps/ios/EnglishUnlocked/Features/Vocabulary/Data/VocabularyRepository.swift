@@ -9,6 +9,8 @@ actor VocabularyRepository {
   #if DEBUG
     private var previewDecks: [Deck] = []
     private var previewCards: [String: [Flashcard]] = [:]
+    private var previewSchedule: [String: FsrsCard] = [:]
+    private var previewRetention = 0.90
   #endif
 
   init(auth: AuthSession, url: URL?) {
@@ -151,6 +153,98 @@ actor VocabularyRepository {
         case .unauthorized: throw Unauthorized()
         default: throw AuthError.server
         }
+      }
+    }
+  }
+}
+
+extension VocabularyRepository {
+  func dueReviews() async throws -> [Components.Schemas.DueReview] {
+    #if DEBUG
+      if url == nil {
+        let now = Date()
+        return previewDecks.flatMap { previewCards[$0.id] ?? [] }.compactMap { card in
+          let state = previewSchedule[card.id] ?? FsrsCard(due: now)
+          guard card.cardType != .LISTENING, state.due <= now else { return nil }
+          func interval(_ rating: FsrsCard.Rating) -> Int64 {
+            let result = state.review(rating, at: now, retention: previewRetention, draw: 0.5)
+            return Int64(result.card.due.timeIntervalSince(now).rounded())
+          }
+          return .init(card: card, intervals: .init(
+            again: interval(.again), hard: interval(.hard), good: interval(.good), easy: interval(.easy)))
+        }
+      }
+    #endif
+    return try await request { client in
+      switch try await client.listDueReviews() {
+      case .ok(let response): return try response.body.json
+      case .unauthorized: throw Unauthorized()
+      default: throw AuthError.server
+      }
+    }
+  }
+
+  func submitReview(_ input: Components.Schemas.ReviewInput) async throws {
+    #if DEBUG
+      if url == nil {
+        let now = Date()
+        let state = previewSchedule[input.cardId] ?? FsrsCard(due: now)
+        let rating: FsrsCard.Rating = switch input.rating {
+        case .AGAIN: .again
+        case .HARD: .hard
+        case .GOOD: .good
+        case .EASY: .easy
+        }
+        previewSchedule[input.cardId] = state.review(
+          rating, at: now, retention: previewRetention, draw: 0.5
+        ).card
+        return
+      }
+    #endif
+    try await request { client in
+      switch try await client.submitReview(body: .json(input)) {
+      case .ok: return
+      case .unauthorized: throw Unauthorized()
+      case .notFound, .conflict: throw VocabularyError.invalid
+      default: throw AuthError.server
+      }
+    }
+  }
+
+  func reviewSettings() async throws -> Double {
+    #if DEBUG
+      if url == nil { return previewRetention }
+    #endif
+    return try await request { client in
+      switch try await client.getReviewSettings() {
+      case .ok(let response): return try response.body.json.desiredRetention
+      case .unauthorized: throw Unauthorized()
+      default: throw AuthError.server
+      }
+    }
+  }
+
+  @discardableResult
+  func saveReviewSettings(_ retention: Double) async throws -> Double {
+    guard retention.isFinite else { throw VocabularyError.invalid }
+    let scaled = retention * 100
+    let percent = Int(scaled.rounded())
+    guard (80...97).contains(percent), abs(scaled - Double(percent)) < 1e-9 else {
+      throw VocabularyError.invalid
+    }
+    let normalized = Double(percent) / 100.0
+    #if DEBUG
+      if url == nil {
+        previewRetention = normalized
+        return normalized
+      }
+    #endif
+    return try await request { client in
+      switch try await client.putReviewSettings(body: .json(.init(desiredRetention: normalized))) {
+      case .ok(let response): return try response.body.json.desiredRetention
+      case .badRequest: throw VocabularyError.invalid
+      case .unauthorized: throw Unauthorized()
+      default: throw AuthError.server
       }
     }
   }

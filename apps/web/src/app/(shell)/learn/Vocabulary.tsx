@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, BookOpen, ChevronRight, Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { ReviewScreen } from "./ReviewScreen";
 import { api } from "@/api/client";
 import type { components } from "@/api/schema";
 
@@ -156,6 +157,8 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
 }
 
 export function Vocabulary() {
+  const review = useTranslations("review");
+  const [reviewing, setReviewing] = useState(false);
   const t = useTranslations("vocab");
   const [deck, setDeck] = useState<Deck>();
   const [action, setAction] = useState<Action>();
@@ -184,6 +187,7 @@ export function Vocabulary() {
     setRevision((v) => v + 1);
   }
 
+  if (reviewing) return <ReviewScreen close={() => setReviewing(false)} />;
   const editing = action?.entry;
   const sharedCloze = !!editing && "itemId" in editing && !!entries?.some((entry) =>
     "itemId" in entry && entry.itemId === editing.itemId && entry.cardType === "CLOZE");
@@ -202,6 +206,9 @@ export function Vocabulary() {
           <h1 className="break-words text-2xl font-bold">{deck?.name ?? t("title")}</h1>
           <p className="mt-2 break-words">{deck?.description || t(deck ? "hint" : "intro")}</p>
         </div>
+        {!deck && <Button variant="outline" className="text-primary" onClick={() => setReviewing(true)}>
+          <BookOpen aria-hidden="true" />{review("title")}
+        </Button>}
         <Button variant="outline" className="text-primary" onClick={() => setAction({ mode: "edit" })}>
           <Plus aria-hidden="true" />{t(deck ? "add" : "newDeck")}
         </Button>

@@ -14,3 +14,9 @@ Từ thư mục gốc, chạy với Docker đang hoạt động.
 mise exec -- ./gradlew :modules:vocabulary:test :modules:vocabulary:detekt :modules:vocabulary:ktlintCheck
 mise exec -- ./gradlew :app:test --tests '*DeckCrudContractTest' --tests '*CardGenerationTest'
 ```
+
+## EUALC-32 · Ôn thẻ
+
+[ReviewController](src/main/kotlin/com/englishunlocked/vocabulary/presentation/ReviewController.kt) triển khai ReviewApi. GET /api/v1/reviews/due ghép các khoảng dự kiến từ [srs.api](../srs/README.md) với nội dung thẻ đang hoạt động theo thứ tự đến hạn. Thẻ LISTENING chưa có audio nên không được đưa vào phiên. Màn hình hiển thị mặt trước để tự nhớ, sau đó mới hiện mặt sau và các mức Again, Hard, Good, Easy.
+
+POST /api/v1/reviews lấy chủ sở hữu từ JWT, kiểm tra tài khoản và khóa đọc thẻ, mục từ, bộ thẻ trước khi gọi scheduler. Thẻ bị xóa hoặc thuộc tài khoản khác trả cùng mã SRS_CARD_NOT_FOUND. Xem [đặc tả và bằng chứng kiểm thử](../../../docs/specs/EUALC-32.md).
