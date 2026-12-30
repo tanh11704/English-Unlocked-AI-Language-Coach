@@ -1,6 +1,8 @@
 """Checks the root Makefile provides unified automation targets via mise."""
+import os
 import re
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -103,6 +105,44 @@ class MakefileTest(unittest.TestCase):
             ),
             f"shell-lint recipe must invoke .github/scripts/shell-lint.sh via 'mise exec -- ': {recipe!r}",
         )
+
+    def test_gen_serializes_openapi_before_web_under_parallel_make(self):
+        self.assertTrue(MAKEFILE.is_file(), "Root Makefile does not exist")
+        with tempfile.TemporaryDirectory() as tmp:
+            bin_dir = Path(tmp) / "bin"
+            bin_dir.mkdir()
+            log = Path(tmp) / "events.log"
+            mise_stub = bin_dir / "mise"
+            mise_stub.write_text(
+                "#!/bin/sh\n"
+                'case "$*" in\n'
+                "  *generateOpenApiSpec*)\n"
+                '    echo "start:gen-openapi" >> "$TEST_EVENT_LOG"\n'
+                "    sleep 0.3\n"
+                '    echo "end:gen-openapi" >> "$TEST_EVENT_LOG"\n'
+                "    ;;\n"
+                "  *gen:api*)\n"
+                '    echo "start:gen-web" >> "$TEST_EVENT_LOG"\n'
+                '    echo "end:gen-web" >> "$TEST_EVENT_LOG"\n'
+                "    ;;\n"
+                "esac\n"
+                "exit 0\n"
+            )
+            mise_stub.chmod(0o755)
+            python_stub = bin_dir / "python3"
+            python_stub.write_text("#!/bin/sh\nexit 0\n")
+            python_stub.chmod(0o755)
+            env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", TEST_EVENT_LOG=str(log))
+            result = subprocess.run(["make", "-j4", "gen"], cwd=ROOT, env=env, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            events = log.read_text().splitlines() if log.exists() else []
+            self.assertIn("end:gen-openapi", events)
+            self.assertIn("start:gen-web", events)
+            self.assertLess(
+                events.index("end:gen-openapi"),
+                events.index("start:gen-web"),
+                f"gen-openapi must finish before gen-web starts under make -j: {events}",
+            )
 
 
 if __name__ == "__main__":

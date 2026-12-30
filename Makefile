@@ -5,7 +5,11 @@
 help: ## Hiển thị danh sách các lệnh dùng chung cho toàn dự án
 	@grep -E '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
 
-gen: gen-openapi gen-web gen-tokens gen-strings ## Tái sinh OpenAPI spec, Orval web client, design tokens và String Catalog
+gen: ## Tái sinh OpenAPI spec, Orval web client, design tokens và String Catalog
+	$(MAKE) gen-openapi
+	$(MAKE) gen-web
+	$(MAKE) gen-tokens
+	$(MAKE) gen-strings
 
 gen-openapi: ## Xuất api/API_SPEC.yaml từ SpringDoc 3.x (không cần DB)
 	mise exec -- ./gradlew :app:generateOpenApiSpec
