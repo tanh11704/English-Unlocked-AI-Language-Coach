@@ -31,7 +31,6 @@
       "Bash(mise exec -- ./gradlew :modules:vocabulary:test --tests *)",
       "Bash(mise exec -- ./gradlew :app:classes)",
       "Bash(mise exec -- ./gradlew :platform:classes)",
-      "Bash(mise exec -- ./gradlew :api-contract:classes)",
       "Bash(mise exec -- ./gradlew classes)"
     ],
     "ask": [

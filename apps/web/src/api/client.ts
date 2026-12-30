@@ -1,5 +1,4 @@
-import createClient from "openapi-fetch";
-import type { paths } from "./schema";
+import { ApiError } from "./errors";
 
 /** URL tuyệt đối tới BFF cùng origin. Trình duyệt không gọi thẳng backend. */
 export function bffUrl(path = ""): string {
@@ -54,7 +53,19 @@ async function fetchWithSession(request: Request) {
   return fetch(retry);
 }
 
-export const api = createClient<paths>({
-  baseUrl: bffUrl(),
-  fetch: fetchWithSession,
-});
+/** Mutator cho Orval: mọi request đi qua BFF, giữ single-flight refresh và chuẩn hóa lỗi RFC 9457. */
+export async function customFetch<T>(url: string, options?: RequestInit): Promise<T> {
+  const response = await fetchWithSession(new Request(bffUrl(url), options));
+  if (!response.ok) {
+    const body = (await response.json().catch(() => undefined)) as { errorCode?: string } | undefined;
+    throw new ApiError(response.status, body?.errorCode);
+  }
+  if (response.status === 204 || response.headers.get("content-length") === "0") {
+    return undefined as T;
+  }
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
+}
+
+export type ErrorType<E = unknown> = E extends ApiError ? E : ApiError;

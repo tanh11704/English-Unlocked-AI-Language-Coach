@@ -2,12 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { api } from "@/api/client";
-import type { components } from "@/api/schema";
+import { getLearnerProfile, putLearnerProfile } from "@/api/generated/endpoints/learner/learner";
+import type { LearnerProfile } from "@/api/generated/model";
 import { Button } from "@/components/ui/button";
 
-type Profile = components["schemas"]["LearnerProfile"];
-const endpoint = "/api/v1/me/learner-profile";
+type Profile = LearnerProfile;
 const initial: Profile = {
   goals: [], dailyMinutes: 30, sourceLanguage: "vi", targetLanguage: "en", locale: "en-US",
 };
@@ -21,10 +20,8 @@ export function LearnerSettings() {
   async function load() {
     setState("loading");
     try {
-      const { response, data } = await api.GET(endpoint, { cache: "no-store" });
-      if (response.status === 204) setProfile(initial);
-      else if (data) setProfile(data);
-      else throw new Error();
+      const data = await getLearnerProfile({ cache: "no-store" });
+      setProfile(data ?? initial);
       setState("idle");
     } catch {
       setState("loadError");
@@ -65,7 +62,7 @@ function Editor({ profile }: { profile: Profile }) {
     };
     setStatus("saving");
     try {
-      const { data } = await api.PUT(endpoint, { body });
+      const data = await putLearnerProfile(body);
       setStatus(data ? "saved" : "saveError");
     } catch {
       setStatus("saveError");

@@ -39,7 +39,10 @@ wait_for_health() {
 }
 
 if [[ "${SMOKE_TEST_LIB:-}" == 1 ]]; then
-  return 0 2>/dev/null || exit 0
+  if (return 0 2>/dev/null); then
+    return 0
+  fi
+  exit 0
 fi
 
 image=${1:?usage: smoke-test.sh <image>}

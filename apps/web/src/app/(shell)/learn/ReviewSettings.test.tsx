@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
-import type { components } from "@/api/schema";
+import type { Card, ReviewSettings } from "@/api/generated/model";
 import { json } from "@/test/fetchMock";
 import messages from "../../../../messages/vi.json";
 import { ReviewScreen } from "./ReviewScreen";
@@ -14,8 +14,8 @@ it("mục tiêu ghi nhớ hiển thị 90%, lưu hai biên và cập nhật kho�
   const card = {
     id: crypto.randomUUID(), itemId: crypto.randomUUID(), kind: "WORD", cardType: "MEANING",
     lemma: "water", front: "water", back: "nước",
-  } satisfies components["schemas"]["Card"];
-  const writes: components["schemas"]["ReviewSettings"][] = [];
+  } satisfies Card;
+  const writes: ReviewSettings[] = [];
   const settings = "/bff/api/v1/me/review-settings";
   const fetchFn = vi.fn(async (request: Request) => {
     const path = new URL(request.url).pathname;

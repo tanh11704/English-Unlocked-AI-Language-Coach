@@ -10,7 +10,7 @@ const compat = new FlatCompat({
 const TEXT_ATTRIBUTES = "/^(aria-label|placeholder|alt|title)$/";
 
 const config = [
-  { ignores: ["next-env.d.ts", ".next/**", "node_modules/**", "src/api/schema.d.ts", "public/sw.js"] },
+  { ignores: ["next-env.d.ts", ".next/**", "node_modules/**", "src/api/generated/**", "public/sw.js"] },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
     files: ["src/**/*.tsx"],

@@ -12,7 +12,7 @@ Kotlin 2, Spring Boot 4, JVM 21, PostgreSQL 16 + pgvector, Flyway, jOOQ/Spring D
 
 ## 3. Kiến trúc
 Modular monolith, mỗi module sở hữu một schema. Chỉ gọi api công khai hoặc phát event qua transactional outbox. Không đọc bảng, entity hay repository nội bộ của module khác. Handler chống lặp bằng processed_event. `srs` không được phụ thuộc `ai-gateway`. Review SRS phải chạy khi AI lỗi. Mọi LLM/STT/TTS qua ai-gateway, chọn model qua AiTask → ModelRouter → ai_model_config.
-Sửa api/API_SPEC.yaml trước, sinh lại client rồi triển khai. Cập nhật thiết kế dữ liệu trước khi thêm bảng/cột.
+Sửa controller/DTO kèm annotation SpringDoc (`@Tag`, `@Operation(operationId)`, `@Schema`), chạy `make gen-openapi` để xuất `api/API_SPEC.yaml` rồi chạy `make gen-web` để tái sinh client Orval cho web (iOS tự sinh qua `swift-openapi-generator`). Cập nhật thiết kế dữ liệu trước khi thêm bảng/cột.
 
 ## 4. Quy ước
 Lưu UTC, hiển thị theo user.timezone. Tách source_language, target_language, locale. Dùng mã lỗi theo contract và RFC 9457. Không log audio, CV, JD, bài viết hay hội thoại đầy đủ. Che PII.
@@ -35,7 +35,7 @@ Nhánh feat/, fix/ hoặc docs/ + EUALC-<số>-<mô-tả>. Conventional Commits 
 - [ ] Kế hoạch có nhận xét của english-teacher và quyết định của người dùng.
 - [ ] Từng AC có bằng chứng Red → Green → Refactor hoặc lý do không áp dụng. Ghi riêng kết quả đánh giá sư phạm khi cần.
 - [ ] Test liên quan và ArchUnit đều đạt. Báo lệnh và kết quả thực tế.
-- [ ] OpenAPI và client đồng bộ nếu đổi API.
+- [ ] OpenAPI (`api/API_SPEC.yaml`) và client Orval đồng bộ nếu đổi API (`make gen-openapi && make gen-web`).
 - [ ] Có Flyway migration nếu đổi schema.
 - [ ] Tài liệu module phản ánh thay đổi hành vi.
 - [ ] Không có TODO thiếu ticket.

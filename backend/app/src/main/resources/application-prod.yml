@@ -3,3 +3,8 @@ app:
 server:
   error:
     include-stacktrace: never
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

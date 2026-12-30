@@ -14,11 +14,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "english-unlocked"
 
-include(":app", ":platform", ":api-contract", ":modules:identity")
+include(":app", ":platform", ":modules:identity")
 
 project(":app").projectDir = file("backend/app")
 project(":platform").projectDir = file("backend/platform")
-project(":api-contract").projectDir = file("backend/api-contract")
 project(":modules:identity").projectDir = file("backend/modules/identity")
 
 include(":modules:ai-gateway")

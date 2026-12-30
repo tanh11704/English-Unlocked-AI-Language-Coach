@@ -4,6 +4,7 @@ import com.tngtech.archunit.core.importer.ClassFileImporter
 import com.tngtech.archunit.core.importer.ImportOption
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import org.springframework.stereotype.Controller
 
 class ContractRulesTest {
     private val productionClasses =
@@ -12,27 +13,22 @@ class ContractRulesTest {
             .importPackages("com.englishunlocked")
 
     @Test
-    fun `should find generated contract interfaces when importing production classes`() {
-        productionClasses.any { it.packageName == ContractRules.CONTRACT_API_PACKAGE && it.isInterface } shouldBe true
+    fun `should find controllers when importing production classes`() {
+        productionClasses.any { !it.isInterface && it.isMetaAnnotatedWith(Controller::class.java) } shouldBe true
     }
 
     @Test
-    fun `C1 should pass when generated contract interfaces have no default methods`() {
-        ContractRules.noDefaultMethodsRule().check(productionClasses)
+    fun `C1 should pass when every controller declares an OpenAPI Tag`() {
+        ContractRules.controllersMustHaveOpenApiTagRule().check(productionClasses)
     }
 
     @Test
-    fun `C2 should pass when every rest controller implements a contract interface`() {
-        ContractRules.controllersImplementContractRule().check(productionClasses)
+    fun `C2 should pass when every endpoint declares an Operation with operationId`() {
+        ContractRules.endpointsMustHaveOperationIdRule().check(productionClasses)
     }
 
     @Test
-    fun `C3 should pass when rest controllers declare no mappings outside the spec`() {
-        ContractRules.controllersDeclareNoOwnMappingRule().check(productionClasses)
-    }
-
-    @Test
-    fun `C4 should pass when every contract interface has exactly one controller`() {
-        ContractRules.everyContractInterfaceHasOneControllerRule().check(productionClasses)
+    fun `C3 should pass when all Operation operationIds are globally unique`() {
+        ContractRules.operationIdsMustBeUniqueRule().check(productionClasses)
     }
 }

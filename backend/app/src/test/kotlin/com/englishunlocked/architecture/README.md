@@ -16,10 +16,10 @@ Thư mục này chứa các test khoá kiến trúc chạy trong `./gradlew chec
   - **L2**: `application` không phụ thuộc `infrastructure` hoặc `presentation`.
   - **L3**: `domain` không phụ thuộc `application`, `infrastructure` hoặc `presentation`.
 - `ContractRules.kt` (ArchUnit), kiểm tra trong `ContractRulesTest.kt` và test âm `ContractRulesNegativeTest.kt` + `fixtures/contract/`. "Controller" là mọi class có meta-annotation `@Controller` (`@RestController`, hoặc `@Controller` + `@ResponseBody`):
-  - **C1**: Interface sinh từ `api/API_SPEC.yaml` không có default method hay `DefaultImpls`. Nhờ vậy, controller thiếu endpoint sẽ không compile được. Luật này phụ thuộc `skipDefaultInterface=true` trong `backend/api-contract`.
-  - **C2**: Mọi controller implement ít nhất một interface trong `com.englishunlocked.contract.api`.
-  - **C3**: Controller không tự khai báo `@RequestMapping`/`@GetMapping`/... ở class hay method. Mapping phải kế thừa từ interface sinh từ spec.
-  - **C4**: Mỗi interface trong `com.englishunlocked.contract.api` có đúng một controller implement. Endpoint mới trong spec (kể cả tag mới) không thể merge khi chưa có hiện thực.
+  - **C1**: Mọi controller khai báo `@Tag(name = "...")` khác rỗng.
+  - **C2**: Mọi handler method (`@RequestMapping`/`@GetMapping`/...) khai báo `@Operation(operationId = "...")` khác rỗng.
+  - **C3**: Tất cả `operationId` trên toàn bộ controller là duy nhất để Orval và `swift-openapi-generator` không xung đột.
+- `OpenApiSpecSyncTest.kt` (**C4**): khởi động SpringDoc 3.x không cần DB (loại trừ `com.englishunlocked.architecture.fixtures`) và đối chiếu `/v3/api-docs.yaml` khớp từng dòng với `api/API_SPEC.yaml`.
 
 ## Khi thêm module mới (`backend/modules/<name>`)
 1. Tạo `src/main/java/com/englishunlocked/<module>/package-info.java` với `@ApplicationModule(allowedDependencies = {"platform", "contract", ...})`.

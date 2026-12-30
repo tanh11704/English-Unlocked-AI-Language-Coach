@@ -1,6 +1,4 @@
-import type { components } from "@/api/schema";
-
-type TokenResponse = components["schemas"]["TokenResponse"];
+import type { TokenResponse } from "@/api/generated/model";
 
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 

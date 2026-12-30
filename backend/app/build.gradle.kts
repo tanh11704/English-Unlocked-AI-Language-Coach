@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation(libs.jobrunr)
+    implementation(libs.springdoc.openapi.ui)
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-opentelemetry")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
@@ -28,6 +29,21 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     testImplementation(libs.archunit.junit5)
     testImplementation("org.springframework.modulith:spring-modulith-starter-test")
+}
+
+val openapi: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + configurations.runtimeClasspath.get()
+    runtimeClasspath += output + compileClasspath
+}
+
+val generateOpenApiSpec by tasks.registering(JavaExec::class) {
+    group = "documentation"
+    description = "Xuất api/API_SPEC.yaml từ SpringDoc 3.x không cần Database"
+    dependsOn(openapi.classesTaskName)
+    classpath = openapi.runtimeClasspath
+    mainClass.set("com.englishunlocked.OpenApiExporterKt")
+    args(rootProject.file("api/API_SPEC.yaml").absolutePath)
+    outputs.file(rootProject.file("api/API_SPEC.yaml"))
 }
 
 // ObservabilityTest khởi động app không bật profile: cần secret thật sự (không phải giá trị test/dev),

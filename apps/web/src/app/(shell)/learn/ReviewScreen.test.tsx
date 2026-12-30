@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
-import type { components } from "@/api/schema";
+import type { Card, DueReview } from "@/api/generated/model";
 import { calledRequest, json, mockFetch } from "@/test/fetchMock";
 import messages from "../../../../messages/vi.json";
 import LearnPage from "./page";
@@ -16,8 +16,8 @@ it("tự nhớ trước khi lật thẻ, xem bốn khoảng ôn và lưu Good", 
   const card = {
     id: crypto.randomUUID(), itemId: crypto.randomUUID(), front: "water", back: "nước",
     kind: "WORD", lemma: "water", cardType: "MEANING",
-  } satisfies components["schemas"]["Card"];
-  const due = { card, intervals: { again: 60, hard: 330, good: 600, easy: 15 * 86400 } } satisfies components["schemas"]["DueReview"];
+  } satisfies Card;
+  const due = { card, intervals: { again: 60, hard: 330, good: 600, easy: 15 * 86400 } } satisfies DueReview;
   const fetchFn = mockFetch(json(200, [{ id: crypto.randomUUID(), name: "Đồ uống" }]), json(200, [due]));
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(

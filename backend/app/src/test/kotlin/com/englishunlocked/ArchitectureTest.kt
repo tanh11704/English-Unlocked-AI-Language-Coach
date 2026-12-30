@@ -9,7 +9,7 @@ import com.tngtech.archunit.core.importer.ImportOption
 import org.junit.jupiter.api.Test
 
 private const val ROOT = "com.englishunlocked"
-private val SHARED = setOf("platform", "contract")
+private val SHARED = setOf("platform")
 
 private fun moduleOf(name: String): String = name.removePrefix("$ROOT.").substringBefore(".")
 

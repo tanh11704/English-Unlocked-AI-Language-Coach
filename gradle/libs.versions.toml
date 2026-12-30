@@ -14,7 +14,8 @@ mockk = "1.14.13"
 springmockk = "5.0.1"
 kotest = "6.2.7"
 konsist = "1.0.0-beta.1"
-openapi-generator = "7.28.0"
+springdoc = "3.3.1"
+swagger-annotations = "3.0.0"
 # Argon2id cho PasswordHasher (EUALC-24)
 bouncycastle = "1.87"
 
@@ -28,7 +29,8 @@ kotlin-allopen = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref =
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
 ktlint-gradle-plugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint-gradle" }
 detekt-gradle-plugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
-openapi-generator-gradle-plugin = { module = "org.openapitools:openapi-generator-gradle-plugin", version.ref = "openapi-generator" }
+springdoc-openapi-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+swagger-annotations = { module = "io.swagger.core.v3:swagger-annotations", version.ref = "swagger-annotations" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 springmockk = { module = "com.ninja-squad:springmockk", version.ref = "springmockk" }
 kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
@@ -39,4 +41,3 @@ spring-modulith-bom = { module = "org.springframework.modulith:spring-modulith-b
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
-openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
