@@ -24,6 +24,8 @@
       "Bash(mise exec -- ./gradlew :modules:learner:test)",
       "Bash(mise exec -- ./gradlew :modules:learner:test --tests *)",
       "Bash(mise exec -- ./gradlew :modules:srs:classes)",
+      "Bash(mise exec -- ./gradlew :modules:srs:test)",
+      "Bash(mise exec -- ./gradlew :modules:srs:test --tests *)",
       "Bash(mise exec -- ./gradlew :modules:vocabulary:classes)",
       "Bash(mise exec -- ./gradlew :modules:vocabulary:test)",
       "Bash(mise exec -- ./gradlew :modules:vocabulary:test --tests *)",
