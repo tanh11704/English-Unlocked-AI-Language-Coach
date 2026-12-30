@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":platform"))
     implementation(project(":modules:identity"))
     implementation(project(":modules:learner"))
+    implementation(project(":modules:vocabulary"))
     implementation(project(":modules:ai-gateway"))
     testImplementation(libs.konsist)
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")

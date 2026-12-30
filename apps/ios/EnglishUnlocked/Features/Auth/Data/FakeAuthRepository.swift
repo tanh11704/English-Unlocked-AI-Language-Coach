@@ -12,7 +12,8 @@
     private var currentRefreshToken: String?
 
     func login(email: String, password: String) async throws -> AuthTokens {
-      guard email.lowercased() == Self.email, password == Self.password else {
+      let expected = ProcessInfo.processInfo.environment["EUALC_UI_TEST_PASSWORD"] ?? Self.password
+      guard email.lowercased() == Self.email, password == expected else {
         throw AuthError.invalidCredentials
       }
       return issue()

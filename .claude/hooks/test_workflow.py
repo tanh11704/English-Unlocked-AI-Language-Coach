@@ -133,9 +133,10 @@ class WorkflowTests(unittest.TestCase):
     def test_allow_follows_included_modules(self):
         allow = json.loads((ROOT / "settings.json").read_text())["permissions"]["allow"]
         settings = (ROOT.parent / "settings.gradle.kts").read_text()
-        added = settings.replace('":modules:identity")', '":modules:identity", ":modules:vocabulary")')
-        self.assertNotEqual(settings, added)
-        reminded = [f"Bash(mise exec -- ./gradlew :modules:vocabulary:{task})"
+        module = ":modules:workflow-fixture"
+        self.assertNotIn(module, settings)
+        added = settings + f'\ninclude("{module}")\n'
+        reminded = [f"Bash(mise exec -- ./gradlew {module}:{task})"
                     for task in ("test", "test --tests *", "classes")]
         with self.subTest("new module with the entries /new-module asks for"):
             self.assertEqual([], gradle_allow_errors(allow + reminded, added))

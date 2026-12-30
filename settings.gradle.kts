@@ -26,3 +26,9 @@ project(":modules:ai-gateway").projectDir = file("backend/modules/ai-gateway")
 
 include(":modules:learner")
 project(":modules:learner").projectDir = file("backend/modules/learner")
+
+include(":modules:vocabulary")
+project(":modules:vocabulary").projectDir = file("backend/modules/vocabulary")
+
+include(":modules:srs")
+project(":modules:srs").projectDir = file("backend/modules/srs")

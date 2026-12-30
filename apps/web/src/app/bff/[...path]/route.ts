@@ -15,12 +15,23 @@ const ALLOWED = new Set([
   "POST auth/refresh",
 ]);
 
+const id = "[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}";
+const collection = new RegExp(`^api/v1/decks(?:/${id}/cards)?$`, "i");
+const item = new RegExp(`^api/v1/decks/${id}(?:/cards/${id})?$`, "i");
+
+function vocabularyPath(method: string, path: string) {
+  return (["GET", "POST"].includes(method) && collection.test(path)) ||
+    (["GET", "PUT", "DELETE"].includes(method) && item.test(path));
+}
+
 async function proxy(request: NextRequest, { params }: Context): Promise<Response> {
   const rejected = rejectCrossOrigin(request);
   if (rejected) return rejected;
 
   const path = (await params).path.join("/");
-  if (!ALLOWED.has(`${request.method} ${path}`)) return bffProblem(404, "Không có endpoint này");
+  if (!ALLOWED.has(`${request.method} ${path}`) && !vocabularyPath(request.method, path)) {
+    return bffProblem(404, "Không có endpoint này");
+  }
 
   if (path === "auth/refresh") return refreshSession(request);
 
