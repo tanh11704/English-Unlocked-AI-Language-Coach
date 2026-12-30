@@ -127,6 +127,30 @@ class GuardTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(["classes"], guard.targets([path, "backend/app/src/main/kotlin/A.kt"]))
 
+    def test_project_ignores_removed_api_contract(self):
+        self.assertIsNone(guard.project("backend/api-contract/build.gradle.kts"))
+
+    @patch.object(guard, "run")
+    def test_post_tool_use_skips_orval_generated_files(self, run):
+        guard.handle(dict(hook_event_name="PostToolUse",
+                          tool_input=dict(file_path="apps/web/src/api/generated/model/deck.ts")))
+        run.assert_not_called()
+        guard.handle(dict(hook_event_name="PostToolUse",
+                          tool_input=dict(file_path="apps/web/src/api/client.ts")))
+        run.assert_called_once_with(
+            "mise", "exec", "--", "pnpm", "--dir", "apps/web", "exec", "eslint", "--fix", "src/api/client.ts"
+        )
+
+    @patch.object(guard, "run")
+    def test_post_tool_use_runs_shellcheck_on_shell_scripts(self, run):
+        guard.handle(dict(hook_event_name="PostToolUse",
+                          tool_input=dict(file_path=".github/scripts/shell-lint.sh")))
+        run.assert_called_once_with("mise", "exec", "--", "shellcheck", ".github/scripts/shell-lint.sh")
+
+    def test_scope_ignores_static_api_docs_pages(self):
+        self.assertEqual([], guard.targets(["api/docs/index.html"]))
+        self.assertEqual(["classes"], guard.targets(["api/API_SPEC.yaml"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,6 +36,7 @@ Nhánh feat/, fix/ hoặc docs/ + EUALC-<số>-<mô-tả>. Conventional Commits 
 - [ ] Từng AC có bằng chứng Red → Green → Refactor hoặc lý do không áp dụng. Ghi riêng kết quả đánh giá sư phạm khi cần.
 - [ ] Test liên quan và ArchUnit đều đạt. Báo lệnh và kết quả thực tế.
 - [ ] OpenAPI (`api/API_SPEC.yaml`) và client Orval đồng bộ nếu đổi API (`make gen-openapi && make gen-web`).
+- [ ] Chạy `make shell-lint` và `make check-ci` đạt nếu đổi script `*.sh`, `Makefile`, `mise.toml`, CI workflow hoặc cấu hình `.claude/`.
 - [ ] Có Flyway migration nếu đổi schema.
 - [ ] Tài liệu module phản ánh thay đổi hành vi.
 - [ ] Không có TODO thiếu ticket.

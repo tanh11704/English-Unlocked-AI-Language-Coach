@@ -2,11 +2,11 @@
 name: tdd
 description: Thực hiện một hành vi đã duyệt theo Red, Green, Refactor. Dùng cho tính năng, sửa lỗi và thay đổi hành vi AI.
 argument-hint: EUALC-<số> AC-1
-allowed-tools: Bash(mise exec -- ./gradlew :modules:*:test), Bash(mise exec -- ./gradlew :modules:*:test --tests *), Bash(mise exec -- ./gradlew :app:test), Bash(mise exec -- ./gradlew :app:test --tests *), Bash(mise exec -- ./gradlew :platform:test), Bash(mise exec -- ./gradlew :platform:test --tests *), Bash(mise exec -- ./gradlew aiEval), Bash(mise exec -- pnpm --dir apps/web lint), Bash(mise exec -- pnpm --dir apps/web exec tsc --noEmit), Bash(git diff --stat)
+allowed-tools: Bash(mise exec -- ./gradlew :modules:*:test), Bash(mise exec -- ./gradlew :modules:*:test --tests *), Bash(mise exec -- ./gradlew :app:test), Bash(mise exec -- ./gradlew :app:test --tests *), Bash(mise exec -- ./gradlew :platform:test), Bash(mise exec -- ./gradlew :platform:test --tests *), Bash(mise exec -- ./gradlew aiEval), Bash(mise exec -- pnpm --dir apps/web lint), Bash(mise exec -- pnpm --dir apps/web exec tsc --noEmit), Bash(mise exec -- pnpm --dir apps/web test), Bash(make gen-openapi), Bash(make gen-web), Bash(make shell-lint), Bash(make check-ci), Bash(git diff --stat)
 ---
 Dùng $ARGUMENTS để xác định story và AC. Kiểm tra kế hoạch đã duyệt có nhận xét thật từ english-teacher. Nếu thiếu, quay lại quy trình lập kế hoạch trong [skill story](../story/SKILL.md). Không tự coi kế hoạch là đã duyệt.
 
-Làm một hành vi mỗi vòng. Chạy test liên quan trước khi sửa để phân biệt lỗi có sẵn. Với lỗi sản phẩm, tái hiện bằng regression test. Với API, chuẩn bị contract và client theo §3 trước phần hiện thực.
+Làm một hành vi mỗi vòng. Chạy test liên quan trước khi sửa để phân biệt lỗi có sẵn. Với lỗi sản phẩm, tái hiện bằng regression test. Với API (code-first SpringDoc 3.x), sau test Red hãy thêm/sửa controller và DTO kèm annotation SpringDoc theo §3, chạy `make gen-openapi` để xuất `api/API_SPEC.yaml` rồi chạy `make gen-web` để tái sinh client Orval (iOS tự sinh qua `swift-openapi-generator`). Với script shell (`*.sh`), chạy `make shell-lint`.
 
 1. **Red** — Viết test nhỏ nhất thể hiện AC. Chạy riêng test, ghi lệnh, tên test, kỳ vọng và kết quả thực tế. Nếu xanh ngay, kiểm tra lại giả định và phạm vi bao phủ. Lỗi môi trường, không tìm thấy test, biên dịch hoặc thiếu runner không chứng minh hành vi sai. Nếu thiếu runner, báo vướng mắc. Khi đỏ đúng lý do, dừng chờ người dùng duyệt trước khi viết logic.
 2. **Green** — Sau duyệt, viết lượng code tối thiểu để đạt hành vi. Chạy lại đúng test bằng cùng lệnh. Không nới assertion, đổi fixture để che lỗi hay bỏ test.
