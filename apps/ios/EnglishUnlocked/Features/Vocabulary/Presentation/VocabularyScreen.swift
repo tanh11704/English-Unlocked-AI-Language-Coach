@@ -19,6 +19,11 @@ struct VocabularyScreen: View {
           .font(DesignTokens.Typography.headline)
           .foregroundStyle(DesignTokens.Color.primary)
         if deck == nil { Text("vocab.intro").foregroundStyle(.secondary) }
+        if deck == nil {
+          NavigationLink { ReviewScreen(repository: repository) } label: {
+            Label("review.title", systemImage: "rectangle.on.rectangle")
+          }
+        }
         Button {
           draft = deck == nil ? VocabularyDraft(deck: nil) : VocabularyDraft(card: nil)
         } label: {

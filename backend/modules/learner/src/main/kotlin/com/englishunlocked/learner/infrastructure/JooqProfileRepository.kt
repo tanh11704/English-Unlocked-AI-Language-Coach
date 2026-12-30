@@ -25,15 +25,20 @@ class JooqProfileRepository(
                 .from(LEARNING_GOAL)
                 .where(LEARNING_GOAL.USER_ID.eq(id.value))
                 .fetchSet(LEARNING_GOAL.GOAL)
-        return Profile(
-            goals,
-            row.dailyMinutes,
-            row.sourceLanguage,
-            row.targetLanguage,
-            row.targetLocale,
-            row.profession,
-            row.techStack?.toList(),
-        )
+        // Only review settings may exist before onboarding; keep profile absent until goals are saved.
+        return if (goals.isEmpty()) {
+            null
+        } else {
+            Profile(
+                goals,
+                row.dailyMinutes,
+                row.sourceLanguage,
+                row.targetLanguage,
+                row.targetLocale,
+                row.profession,
+                row.techStack?.toList(),
+            )
+        }
     }
 
     override fun save(

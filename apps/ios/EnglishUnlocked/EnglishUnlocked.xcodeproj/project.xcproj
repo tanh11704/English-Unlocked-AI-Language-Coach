@@ -35,6 +35,7 @@
   ],
   "files": [
     { "path": "openapi.yaml", "target-membership": [ "EnglishUnlocked/resources" ] },
+    { "path": "../../../tests/fsrs/vectors.json", "target-membership": [ "EnglishUnlockedTests/resources" ] },
     { "path": "Assets.xcassets", "target-membership": [ "EnglishUnlocked/resources" ] },
     { "kind": "folder", "path": "App", "target-membership": [ "EnglishUnlocked" ] },
     { "kind": "folder", "path": "Core", "target-membership": [ "EnglishUnlocked" ] },

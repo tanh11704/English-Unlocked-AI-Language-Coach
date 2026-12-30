@@ -93,7 +93,7 @@ class DeckService(
         if (!decks.delete(active(owner), id)) throw DeckNotFound()
     }
 
-    private fun active(owner: OwnerId): OwnerId {
+    internal fun active(owner: OwnerId): OwnerId {
         if (!accounts.isActive(owner.value)) throw InactiveOwner()
         return owner
     }

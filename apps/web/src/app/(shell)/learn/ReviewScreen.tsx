@@ -1,0 +1,241 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, CheckCircle2, SlidersHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { api } from "@/api/client";
+import type { components } from "@/api/schema";
+import { Button } from "@/components/ui/button";
+
+type Review = components["schemas"]["DueReview"];
+type Input = components["schemas"]["ReviewInput"];
+const ratings = ["again", "hard", "good", "easy"] as const;
+const retentionEndpoint = "/api/v1/me/review-settings";
+const retentionMin = 80;
+const retentionMax = 97;
+const retentionOptions = Array.from({ length: retentionMax - retentionMin + 1 }, (_, i) => retentionMin + i);
+const selectField = "mt-1 min-h-12 w-full rounded-lg border border-input-border bg-background px-3 py-2 font-normal focus-visible:ring-2 focus-visible:ring-ring";
+
+function ReviewSettingsPanel({ close, saved }: { close: () => void; saved: () => void }) {
+  const t = useTranslations("review");
+  const vocab = useTranslations("vocab");
+  const [percent, setPercent] = useState<number>();
+  const [revision, reload] = useState(0);
+  const [error, setError] = useState<"load" | "save">();
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.GET(retentionEndpoint, { cache: "no-store", signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (data) {
+          setPercent(Math.min(retentionMax, Math.max(retentionMin, Math.round(data.desiredRetention * 100))));
+        } else setError("load");
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("load"); });
+    return () => controller.abort();
+  }, [revision]);
+
+  function retryLoad() {
+    setError(undefined);
+    setPercent(undefined);
+    reload((n) => n + 1);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (percent === undefined || saving) return;
+    setSaving(true);
+    setError(undefined);
+    try {
+      const { response } = await api.PUT(retentionEndpoint, { body: { desiredRetention: percent / 100 } });
+      if (response.ok) saved();
+      else setError("save");
+    } catch {
+      setError("save");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="review-settings-title" className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+      <h2 id="review-settings-title" className="mb-4 text-xl font-bold">{t("settings")}</h2>
+      {percent === undefined && error === "load" && (
+        <div role="alert" className="flex flex-wrap items-center gap-4">
+          {t("settingsLoadError")}
+          <Button variant="outline" onClick={retryLoad}>{vocab("retry")}</Button>
+          <Button variant="outline" onClick={close}>{vocab("cancel")}</Button>
+        </div>
+      )}
+      {percent === undefined && error !== "load" && (
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p role="status">{vocab("loading")}</p>
+          <Button variant="outline" onClick={close}>{vocab("cancel")}</Button>
+        </div>
+      )}
+      {percent !== undefined && (
+        <form onSubmit={submit} className="space-y-4">
+          <fieldset disabled={saving} className="space-y-4">
+            <label htmlFor="desired-retention" className="block font-medium">
+              {t("retention")}
+              <select id="desired-retention" className={selectField} value={percent}
+                aria-describedby="retention-hint"
+                onChange={(event) => {
+                  setPercent(Number(event.target.value));
+                  setError(undefined);
+                }}>
+                {retentionOptions.map((value) => (
+                  <option key={value} value={value}>{t("retentionPercent", { value })}</option>
+                ))}
+              </select>
+            </label>
+            <p id="retention-hint" className="text-sm text-muted-foreground">{t("retentionHint")}</p>
+            {error === "save" && <p role="alert">{t("settingsSaveError")}</p>}
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button type="button" variant="outline" onClick={close}>{vocab("cancel")}</Button>
+              <Button type="submit">{saving ? vocab("saving") : t("saveSettings")}</Button>
+            </div>
+          </fieldset>
+        </form>
+      )}
+    </section>
+  );
+}
+
+export function ReviewScreen({ close }: { close: () => void }) {
+  const t = useTranslations("review");
+  const vocab = useTranslations("vocab");
+  const [queue, setQueue] = useState<Review[]>();
+  const [revealed, reveal] = useState(false);
+  const [revision, reload] = useState(0);
+  const [error, setError] = useState<"load" | "failed" | "changed">();
+  const [saving, setSaving] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const pending = useRef<Input | null>(null);
+  const locked = useRef(false);
+  const current = queue?.[0];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api.GET("/api/v1/reviews/due", { cache: "no-store", signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        if (data) setQueue(data);
+        else setError("load");
+      })
+      .catch(() => { if (!controller.signal.aborted) setError("load"); });
+    return () => controller.abort();
+  }, [revision]);
+
+  function refresh() {
+    setError(undefined);
+    setQueue(undefined);
+    reload((n) => n + 1);
+  }
+
+  function settingsSaved() {
+    setSettingsOpen(false);
+    reveal(false);
+    pending.current = null;
+    refresh();
+  }
+
+  async function save(input: Input) {
+    if (locked.current) return;
+    locked.current = true;
+    pending.current = input;
+    setError(undefined);
+    setSaving(true);
+    try {
+      const { response } = await api.POST("/api/v1/reviews", { body: input });
+      if (response.status === 404 || response.status === 409) {
+        pending.current = null;
+        reveal(false);
+        setQueue(undefined);
+        setError("changed");
+      } else if (response.ok) {
+        pending.current = null;
+        reveal(false);
+        if (queue && queue.length > 1) setQueue(queue.slice(1));
+        else refresh();
+      } else setError("failed");
+    } catch {
+      setError("failed");
+    } finally {
+      locked.current = false;
+      setSaving(false);
+    }
+  }
+
+  const controls = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!current || saving || error || settingsOpen) return;
+    function keydown(event: KeyboardEvent) {
+      if (event.repeat || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const index = revealed ? ["1", "2", "3", "4"].indexOf(event.key) : event.code === "Space" ? 0 : -1;
+      const button = controls.current?.querySelectorAll("button")[index];
+      if (!button || (event.code === "Space" && event.target instanceof HTMLButtonElement)) return;
+      event.preventDefault();
+      button.click();
+    }
+    window.addEventListener("keydown", keydown);
+    return () => window.removeEventListener("keydown", keydown);
+  }, [current, revealed, saving, error, settingsOpen]);
+
+  function interval(seconds: number) {
+    const unit = (n: number, key: "day" | "minute" | "second") =>
+      `${n} ${t(n === 1 ? key : `${key}s`)}`;
+    if (seconds >= 86400) return unit(seconds / 86400, "day");
+    if (seconds < 60) return unit(seconds, "second");
+    const minutes = unit(Math.floor(seconds / 60), "minute");
+    return seconds % 60 ? `${minutes} ${unit(seconds % 60, "second")}` : minutes;
+  }
+
+  return (
+    <section className="mx-auto max-w-3xl space-y-6">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="outline" onClick={close} disabled={saving}><ArrowLeft />{vocab("backList")}</Button>
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <Button variant="outline" onClick={() => setSettingsOpen(true)} disabled={saving || settingsOpen}>
+          <SlidersHorizontal aria-hidden="true" />{t("settings")}
+        </Button>
+      </header>
+      {settingsOpen ? (
+        <ReviewSettingsPanel close={() => setSettingsOpen(false)} saved={settingsSaved} />
+      ) : <>
+        {!queue && !error && <p role="status">{vocab("loading")}</p>}
+        {queue?.length === 0 && <div role="status" className="grid justify-items-center gap-4 rounded-2xl bg-surface p-10">
+          <CheckCircle2 className="size-10 text-primary" aria-hidden="true" />
+          <h2 className="text-xl font-semibold">{t("done")}</h2>
+        </div>}
+        {current && <>
+          <article aria-live="polite" className="grid min-h-64 content-center gap-6 rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
+            <p className="text-sm font-semibold text-primary">{revealed ? vocab(current.card.cardType) : t("hint")}</p>
+            <h2 className="whitespace-pre-wrap break-words text-3xl font-bold">{current.card.front}</h2>
+            {revealed && <p className="whitespace-pre-wrap break-words border-t border-border pt-6 text-xl">{current.card.back}</p>}
+          </article>
+          <div ref={controls} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {!revealed ? <Button className="col-span-full" onClick={() => reveal(true)}>{t("show")}</Button> :
+              ratings.map((key, index) => {
+                const rating = key.toUpperCase() as Input["rating"];
+                return <Button key={key} variant="outline" className="min-w-0 flex-col gap-1 px-2 py-4"
+                  disabled={saving || !!error} aria-keyshortcuts={String(index + 1)}
+                  onClick={() => save({ cardId: current.card.id, rating, clientReviewId: crypto.randomUUID() })}>
+                  <span className="text-lg">{t(rating)}</span>
+                  <span className="text-sm font-normal text-muted-foreground">{t(`${rating}Hint`)}</span>
+                  <span className="text-sm tabular-nums text-primary">{interval(current.intervals[key])}</span>
+                </Button>;
+              })}
+          </div>
+        </>}
+        {saving && <p role="status">{vocab("saving")}</p>}
+        {error && <div role="alert" className="flex flex-wrap items-center gap-4">
+          {error === "load" ? vocab("loadError") : t(error)}
+          <Button onClick={() => pending.current ? save(pending.current) : refresh()}>{vocab("retry")}</Button>
+        </div>}
+      </>}
+    </section>
+  );
+}

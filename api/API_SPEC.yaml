@@ -199,6 +199,51 @@ paths:
           $ref: '#/components/responses/Problem'
         '500':
           $ref: '#/components/responses/Problem'
+  /api/v1/me/review-settings:
+    get:
+      tags: [ReviewSettings]
+      operationId: getReviewSettings
+      description: Trả mục tiêu ghi nhớ của chủ JWT, mặc định 0.90 kể cả khi chưa thiết lập hồ sơ.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Thiết lập ôn tập hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSettings'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [ReviewSettings]
+      operationId: putReviewSettings
+      description: >
+        Lưu mục tiêu ghi nhớ của chủ JWT cho các lần xem trước và ôn tiếp theo.
+        Không thay đổi lịch đã lưu hay mục tiêu học. Giá trị không hợp lệ trả 400 INVALID_REQUEST.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSettings'
+      responses:
+        '200':
+          description: Thiết lập ôn tập đã lưu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewSettings'
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '500':
+          $ref: '#/components/responses/Problem'
   /api/v1/me/learner-profile:
     get:
       tags: [Learner]
@@ -552,6 +597,58 @@ paths:
           $ref: '#/components/responses/VocabularyProblem'
         '500':
           $ref: '#/components/responses/VocabularyProblem'
+  /api/v1/reviews/due:
+    get:
+      tags: [Review]
+      operationId: listDueReviews
+      description: Thẻ đến hạn của người học hiện tại. Xem trước không ghi lượt ôn hay thay đổi lịch.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Danh sách rỗng nếu không có thẻ đến hạn.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DueReview'
+        '401':
+          $ref: '#/components/responses/ReviewProblem'
+        '500':
+          $ref: '#/components/responses/ReviewProblem'
+  /api/v1/reviews:
+    post:
+      tags: [Review]
+      operationId: submitReview
+      description: >
+        Ghi một lượt ôn online theo giờ server. Gửi lại cùng clientReviewId với cùng thẻ,
+        rating và chủ sở hữu trả lại kết quả đã lưu, không tính lượt mới.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+      responses:
+        '200':
+          description: Trạng thái sau lượt ôn.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewResult'
+        '400':
+          $ref: '#/components/responses/ReviewProblem'
+        '401':
+          $ref: '#/components/responses/ReviewProblem'
+        '404':
+          $ref: '#/components/responses/ReviewProblem'
+        '409':
+          $ref: '#/components/responses/ReviewProblem'
+        '500':
+          $ref: '#/components/responses/ReviewProblem'
 components:
   securitySchemes:
     bearerAuth:
@@ -584,6 +681,12 @@ components:
       schema:
         type: string
   responses:
+    ReviewProblem:
+      description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại cùng trả 404.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ReviewProblemDetail'
     VocabularyProblem:
       description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
       content:
@@ -597,6 +700,79 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetail'
   schemas:
+    ReviewSettings:
+      type: object
+      required: [desiredRetention]
+      properties:
+        desiredRetention:
+          type: number
+          format: double
+          minimum: 0.80
+          maximum: 0.97
+          multipleOf: 0.01
+          example: 0.90
+          description: Xác suất mong muốn nhớ được thẻ khi đến hạn, 0.90 tương ứng 90%.
+    ReviewProblemDetail:
+      type: object
+      required: [status, errorCode]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        errorCode:
+          type: string
+          enum: [INVALID_REQUEST, UNAUTHENTICATED, SRS_CARD_NOT_FOUND, SRS_REVIEW_CONFLICT, INTERNAL_ERROR]
+    DueReview:
+      type: object
+      required: [card, intervals]
+      properties:
+        card:
+          $ref: '#/components/schemas/Card'
+        intervals:
+          $ref: '#/components/schemas/ReviewIntervals'
+    ReviewIntervals:
+      type: object
+      description: Khoảng ôn dự kiến theo giây, dùng cùng mẫu fuzz khi lưu nếu trạng thái thẻ và đầu vào FSRS không đổi.
+      required: [again, hard, good, easy]
+      properties:
+        again: { type: integer, format: int64, minimum: 1 }
+        hard: { type: integer, format: int64, minimum: 1 }
+        good: { type: integer, format: int64, minimum: 1 }
+        easy: { type: integer, format: int64, minimum: 1 }
+    ReviewInput:
+      type: object
+      required: [clientReviewId, cardId, rating]
+      properties:
+        clientReviewId: { type: string, format: uuid }
+        cardId: { type: string, format: uuid }
+        rating:
+          type: string
+          description: Tự đánh giá theo thứ tự FSRS 1 đến 4.
+          enum: [AGAIN, HARD, GOOD, EASY]
+    ReviewResult:
+      type: object
+      required: [clientReviewId, cardId, reviewedAt, due, state, difficulty, stability, retrievabilityBefore]
+      properties:
+        clientReviewId: { type: string, format: uuid }
+        cardId: { type: string, format: uuid }
+        reviewedAt:
+          type: string
+          format: date-time
+          description: Thời điểm server ghi nhận lượt ôn theo UTC.
+        due:
+          type: string
+          format: date-time
+          description: Thời điểm ôn tiếp theo theo UTC.
+        state: { type: string, enum: [LEARNING, REVIEW, RELEARNING] }
+        difficulty: { type: number, format: double, minimum: 1, maximum: 10 }
+        stability: { type: number, format: double, minimum: 0, exclusiveMinimum: true, description: Đơn vị ngày. }
+        retrievabilityBefore:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: Xác suất nhớ tại reviewedAt trước khi cập nhật, bằng 0 với thẻ mới.
     DeckInput:
       type: object
       required: [name]
