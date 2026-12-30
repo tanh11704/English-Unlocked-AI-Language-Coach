@@ -1,6 +1,5 @@
 package com.englishunlocked.identity.presentation
 
-import com.englishunlocked.contract.model.ProblemDetail
 import com.englishunlocked.identity.domain.InvalidCredentialsException
 import com.englishunlocked.identity.domain.PasswordInvalidException
 import com.englishunlocked.identity.domain.RegistrationId
@@ -9,6 +8,7 @@ import com.englishunlocked.identity.domain.ResendTooSoonException
 import com.englishunlocked.identity.domain.VerificationCodeExhaustedException
 import com.englishunlocked.identity.domain.VerificationCodeExpiredException
 import com.englishunlocked.identity.domain.VerificationCodeInvalidException
+import com.englishunlocked.platform.web.ApiProblemDetail
 import io.kotest.matchers.collections.shouldContainAll
 import org.junit.jupiter.api.Test
 import java.time.Duration
@@ -29,7 +29,7 @@ class AuthProblemContractTest {
                 PasswordInvalidException(),
             ).map { it.errorCode } + "UNAUTHENTICATED"
         val declared =
-            ProblemDetail::class.java
+            ApiProblemDetail::class.java
                 .getDeclaredField("errorCode")
                 .type.enumConstants
                 .orEmpty()

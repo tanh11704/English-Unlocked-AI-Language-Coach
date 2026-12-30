@@ -1,4 +1,4 @@
 @org.springframework.modulith.ApplicationModule(
-    allowedDependencies = {"platform", "contract", "identity :: api"}
+    allowedDependencies = {"platform", "identity :: api"}
 )
 package com.englishunlocked.learner;

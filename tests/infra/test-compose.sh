@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-export REDIS_PASSWORD="$(openssl rand -hex 24)"
-export MINIO_ROOT_USER="test-user" MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
+POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+REDIS_PASSWORD="$(openssl rand -hex 24)"
+MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
+export POSTGRES_PASSWORD REDIS_PASSWORD MINIO_ROOT_PASSWORD
+export MINIO_ROOT_USER="test-user"
 export POSTGRES_PORT=0 REDIS_PORT=0 MINIO_PORT=0 MINIO_CONSOLE_PORT=0
 compose() {
   docker compose --env-file /dev/null -p "eualc-test-$$" -f infra/docker-compose.yml "$@"

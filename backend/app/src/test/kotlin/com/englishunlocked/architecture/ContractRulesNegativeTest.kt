@@ -3,7 +3,6 @@ package com.englishunlocked.architecture
 import com.tngtech.archunit.core.importer.ClassFileImporter
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.string.shouldContain
-import io.kotest.matchers.string.shouldNotContain
 import org.junit.jupiter.api.Test
 
 class ContractRulesNegativeTest {
@@ -12,49 +11,34 @@ class ContractRulesNegativeTest {
     private fun fixtures(vararg packages: String) = ClassFileImporter().importPackages(packages.map { "$base.$it" })
 
     @Test
-    fun `C1 should fail when a contract interface has a default method`() {
+    fun `C1 should fail when a controller is missing a non-blank OpenAPI Tag`() {
         val error =
             shouldThrow<AssertionError> {
-                ContractRules.noDefaultMethodsRule("$base.api").check(fixtures("api"))
+                ContractRules.controllersMustHaveOpenApiTagRule().check(fixtures("missingtag"))
             }
         error.message shouldContain "C1 violation"
-        error.message shouldContain "FakeDefaultApi"
+        error.message shouldContain "ControllerWithoutTag"
+        error.message shouldContain "ControllerWithBlankTag"
     }
 
     @Test
-    fun `C2 should fail when a controller does not implement a contract interface`() {
+    fun `C2 should fail when an endpoint is missing a non-blank operationId`() {
         val error =
             shouldThrow<AssertionError> {
-                ContractRules.controllersImplementContractRule("$base.api").check(fixtures("api", "nocontract"))
+                ContractRules.endpointsMustHaveOperationIdRule().check(fixtures("missingop"))
             }
         error.message shouldContain "C2 violation"
-        error.message shouldContain "nocontract.ControllerWithoutContract"
-        error.message shouldContain "ResponseBodyControllerWithoutContract"
+        error.message shouldContain "ControllerWithMissingOperation"
+        error.message shouldContain "blankOperationId"
     }
 
     @Test
-    fun `C3 should fail when a controller declares its own mapping`() {
+    fun `C3 should fail when two endpoints share the same operationId`() {
         val error =
             shouldThrow<AssertionError> {
-                ContractRules.controllersDeclareNoOwnMappingRule().check(fixtures("api", "extramapping"))
+                ContractRules.operationIdsMustBeUniqueRule().check(fixtures("duplicateop"))
             }
         error.message shouldContain "C3 violation"
-        error.message shouldContain "ControllerWithExtraMapping"
-        error.message shouldContain "ControllerWithClassMapping"
-        error.message shouldContain "ResponseBodyControllerWithMapping"
-    }
-
-    @Test
-    fun `C4 should fail when a contract interface has no controller or more than one`() {
-        val error =
-            shouldThrow<AssertionError> {
-                ContractRules
-                    .everyContractInterfaceHasOneControllerRule("$base.coverage.api")
-                    .check(fixtures("coverage"))
-            }
-        error.message shouldContain "C4 violation"
-        error.message shouldContain "coverage.api.UnimplementedApi"
-        error.message shouldContain "coverage.api.TwiceImplementedApi"
-        error.message shouldNotContain "coverage.api.ImplementedApi "
+        error.message shouldContain "duplicateAction"
     }
 }

@@ -31,8 +31,16 @@
       "Bash(mise exec -- ./gradlew :modules:vocabulary:test --tests *)",
       "Bash(mise exec -- ./gradlew :app:classes)",
       "Bash(mise exec -- ./gradlew :platform:classes)",
-      "Bash(mise exec -- ./gradlew :api-contract:classes)",
-      "Bash(mise exec -- ./gradlew classes)"
+      "Bash(mise exec -- ./gradlew classes)",
+      "Bash(make help)",
+      "Bash(make gen)",
+      "Bash(make gen-openapi)",
+      "Bash(make gen-web)",
+      "Bash(make shell-lint)",
+      "Bash(make check-ci)",
+      "Bash(make backend-lint)",
+      "Bash(make web-lint)",
+      "Bash(make web-test)"
     ],
     "ask": [
       "Edit(./.claude/**)",

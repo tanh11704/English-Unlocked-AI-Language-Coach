@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import type { components } from "@/api/schema";
+import type { RefreshRequest } from "@/api/generated/model";
 import { backendUrl, REFRESH_COOKIE } from "./config";
 import { bffProblem, callBackend, clearSessionCookies, setSessionCookies } from "./http";
 import { parseTokenResponse } from "./tokens";
@@ -9,7 +9,7 @@ export function sendRefreshToken(action: "refresh" | "logout", refreshToken: str
     method: "POST",
     headers: { "content-type": "application/json", accept: "application/json" },
     redirect: "error",
-    body: JSON.stringify({ refreshToken } satisfies components["schemas"]["RefreshRequest"]),
+    body: JSON.stringify({ refreshToken } satisfies RefreshRequest),
   });
 }
 

@@ -33,7 +33,6 @@ dependencies {
     implementation(project(":platform"))
     implementation(project(":modules:identity"))
     implementation(project(":modules:srs"))
-    implementation(project(":api-contract"))
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-jooq")

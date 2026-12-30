@@ -3,10 +3,11 @@
 Từ gốc repo, dùng Docker Compose v2 có hỗ trợ --wait hoặc mới hơn. Chạy các lệnh sau một lần trong cùng terminal. Giữ nguyên mật khẩu PostgreSQL khi dùng lại volume cũ. Có thể lưu các giá trị vào trình quản lý secrets cá nhân để nạp lại cho phiên sau. Không commit .env.
 
 ```sh
-export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
-export REDIS_PASSWORD="$(openssl rand -hex 24)"
+POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+REDIS_PASSWORD="$(openssl rand -hex 24)"
+MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
+export POSTGRES_PASSWORD REDIS_PASSWORD MINIO_ROOT_PASSWORD
 export MINIO_ROOT_USER=englishlocal
-export MINIO_ROOT_PASSWORD="$(openssl rand -hex 24)"
 docker compose -f infra/docker-compose.yml up -d --wait
 docker compose -f infra/docker-compose.yml ps
 SPRING_PROFILES_ACTIVE=local mise exec -- ./gradlew :app:bootRun

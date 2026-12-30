@@ -5,20 +5,15 @@ import { ArrowLeft, BookOpen, ChevronRight, Layers, Pencil, Plus, Trash2 } from 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ReviewScreen } from "./ReviewScreen";
-import { api } from "@/api/client";
-import type { components } from "@/api/schema";
+import { ApiError } from "@/api/errors";
+import { createCard, deleteCard, listCards, updateCard } from "@/api/generated/endpoints/card/card";
+import { createDeck, deleteDeck, listDecks, updateDeck } from "@/api/generated/endpoints/deck/deck";
+import type { Card, CardInput, Deck } from "@/api/generated/model";
 
-type Schemas = components["schemas"];
-type Deck = Schemas["Deck"];
-type Card = Schemas["Card"];
 type CardType = Card["cardType"];
 const cardTypes = ["MEANING", "CLOZE", "LISTENING", "SPEAKING"] as const;
 type Entry = Deck | Card;
 type Action = { mode: "edit"; entry?: Entry } | { mode: "delete"; entry: Entry };
-const decks = "/api/v1/decks";
-const deckPath = "/api/v1/decks/{deckId}";
-const cards = "/api/v1/decks/{deckId}/cards";
-const cardPath = "/api/v1/decks/{deckId}/cards/{cardId}";
 const kinds = ["WORD", "PHRASE", "COLLOCATION", "PHRASAL_VERB", "IDIOM", "PATTERN", "PHONEME", "CONNECTED_SPEECH"] as const;
 const notes = ["ipa", "meaningVi", "definitionEn", "example", "collocations", "commonMistake", "memoryHook"] as const;
 const input = "mt-1 min-h-12 w-full rounded-lg border border-input-border bg-background px-3 py-2 font-normal focus-visible:ring-2 focus-visible:ring-ring";
@@ -27,19 +22,21 @@ async function write(deck: Deck | undefined, action: Action, form: FormData, typ
   const id = action.entry?.id;
   const text = (key: string) => String(form.get(key) ?? "").trim();
   if (action.mode === "delete") {
-    return deck
-      ? api.DELETE(cardPath, { params: { path: { deckId: deck.id, cardId: action.entry.id } } })
-      : api.DELETE(deckPath, { params: { path: { deckId: action.entry.id } } });
+    if (deck) await deleteCard(deck.id, action.entry.id);
+    else await deleteDeck(action.entry.id);
+    return true;
   }
   if (!deck) {
     const body = { name: text("name"), description: text("description") || undefined };
-    if (!body.name) return;
-    return id ? api.PUT(deckPath, { params: { path: { deckId: id } }, body }) : api.POST(decks, { body });
+    if (!body.name) return false;
+    if (id) await updateDeck(id, body);
+    else await createDeck(body);
+    return true;
   }
   const original = action.entry && "front" in action.entry ? action.entry.front : undefined;
   // Browsers normalize textarea line endings to LF, even if only the back was edited.
   const front = original?.replace(/\r\n?/g, "\n") === form.get("front") ? original : text("front");
-  const body: Schemas["CardInput"] = {
+  const body: CardInput = {
     cardTypes: id ? undefined : types,
     front, back: text("back"), lemma: text("lemma") || front,
     kind: text("kind") as Card["kind"], ipa: text("ipa") || undefined,
@@ -48,10 +45,10 @@ async function write(deck: Deck | undefined, action: Action, form: FormData, typ
     commonMistake: text("commonMistake") || undefined,
     collocations: text("collocations").split("\n").map((line) => line.trim()).filter(Boolean),
   };
-  if (!body.front.trim() || !body.back) return;
-  return id
-    ? api.PUT(cardPath, { params: { path: { deckId: deck.id, cardId: id } }, body })
-    : api.POST(cards, { params: { path: { deckId: deck.id } }, body });
+  if (!body.front.trim() || !body.back) return false;
+  if (id) await updateCard(deck.id, id, body);
+  else await createCard(deck.id, body);
+  return true;
 }
 
 function Editor({ deck, action, close, saved, sharedCloze }: {
@@ -81,12 +78,11 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
     setBusy(true);
     setError(undefined);
     try {
-      const result = await write(deck, action, data, types);
-      if (!result) setError("invalid");
-      else if (result.response.ok) saved();
-      else setError(result.response.status === 409 ? "duplicate" : "failed");
-    } catch {
-      setError("failed");
+      const ok = await write(deck, action, data, types);
+      if (!ok) setError("invalid");
+      else saved();
+    } catch (caught) {
+      setError(caught instanceof ApiError && caught.status === 409 ? "duplicate" : "failed");
     } finally {
       setBusy(false);
     }
@@ -169,9 +165,9 @@ export function Vocabulary() {
   useEffect(() => {
     let active = true;
     const load = deck
-      ? api.GET(cards, { params: { path: { deckId: deck.id } }, cache: "no-store" })
-      : api.GET(decks, { cache: "no-store" });
-    load.then(({ data }) => {
+      ? listCards(deck.id, { cache: "no-store" })
+      : listDecks({ cache: "no-store" });
+    load.then((data) => {
       if (!active) return;
       if (data) setEntries(data);
       else setFailed(true);

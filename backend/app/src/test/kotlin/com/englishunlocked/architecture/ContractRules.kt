@@ -1,141 +1,113 @@
 package com.englishunlocked.architecture
 
 import com.tngtech.archunit.core.domain.JavaClass
-import com.tngtech.archunit.core.domain.JavaModifier
+import com.tngtech.archunit.core.domain.JavaMethod
 import com.tngtech.archunit.lang.ArchCondition
 import com.tngtech.archunit.lang.ArchRule
 import com.tngtech.archunit.lang.ConditionEvents
 import com.tngtech.archunit.lang.SimpleConditionEvent
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
+import io.swagger.v3.oas.annotations.Operation
+import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.stereotype.Controller
 import org.springframework.web.bind.annotation.RequestMapping
 
 /**
- * Rules keeping the server in sync with interfaces generated from api/API_SPEC.yaml.
+ * Code-first OpenAPI rules keeping SpringDoc 3.x annotations clean and deterministic across controllers.
  */
 object ContractRules {
-    const val CONTRACT_API_PACKAGE = "com.englishunlocked.contract.api"
-
-    private fun inPackage(
-        javaClass: JavaClass,
-        packageName: String,
-    ) = javaClass.packageName == packageName || javaClass.packageName.startsWith("$packageName.")
-
-    /**
-     * C1: generated contract interfaces must not contain default method bodies, otherwise a controller
-     * missing an endpoint still compiles. Kotlin may compile bodies to JVM default methods or to a
-     * nested `DefaultImpls` class, so both are rejected.
-     */
-    fun noDefaultMethodsRule(contractApiPackage: String = CONTRACT_API_PACKAGE): ArchRule =
-        classes()
-            .that()
-            .resideInAPackage("$contractApiPackage..")
-            .should(
-                object : ArchCondition<JavaClass>("not provide default implementations") {
-                    override fun check(
-                        item: JavaClass,
-                        events: ConditionEvents,
-                    ) {
-                        if (item.simpleName == "DefaultImpls") {
-                            val message = "C1 violation: ${item.name} holds default bodies of a contract interface"
-                            events.add(SimpleConditionEvent.violated(item, message))
-                        }
-                        if (!item.isInterface) return
-                        item.methods
-                            .filter { JavaModifier.ABSTRACT !in it.modifiers && JavaModifier.STATIC !in it.modifiers }
-                            .filter { JavaModifier.SYNTHETIC !in it.modifiers }
-                            .forEach { method ->
-                                val message = "C1 violation: ${method.fullName} has a default body"
-                                events.add(SimpleConditionEvent.violated(method, message))
-                            }
-                    }
-                },
-            ).allowEmptyShould(true)
-            .because("C1: generated interfaces must force controllers to implement every endpoint")
-
-    /** C2: every controller (@RestController, or @Controller and @ResponseBody) implements a contract interface. */
-    fun controllersImplementContractRule(contractApiPackage: String = CONTRACT_API_PACKAGE): ArchRule =
-        classes()
-            .that()
-            .areMetaAnnotatedWith(Controller::class.java)
-            .and()
-            .areNotInterfaces()
-            .should(
-                object : ArchCondition<JavaClass>("implement an interface from $contractApiPackage") {
-                    override fun check(
-                        item: JavaClass,
-                        events: ConditionEvents,
-                    ) {
-                        if (item.allRawInterfaces.none { inPackage(it, contractApiPackage) }) {
-                            val message =
-                                "C2 violation: ${item.name} does not implement an interface from $contractApiPackage"
-                            events.add(SimpleConditionEvent.violated(item, message))
-                        }
-                    }
-                },
-            ).allowEmptyShould(true)
-            .because("C2: endpoints must come from api/API_SPEC.yaml")
-
-    /** C3: controllers must not declare request mappings outside the spec. */
-    fun controllersDeclareNoOwnMappingRule(): ArchRule =
-        classes()
-            .that()
-            .areMetaAnnotatedWith(Controller::class.java)
-            .and()
-            .areNotInterfaces()
-            .should(
-                object : ArchCondition<JavaClass>("not declare their own request mappings") {
-                    override fun check(
-                        item: JavaClass,
-                        events: ConditionEvents,
-                    ) {
-                        if (item.isMetaAnnotatedWith(RequestMapping::class.java)) {
-                            val message = "C3 violation: ${item.name} declares a class-level request mapping"
-                            events.add(SimpleConditionEvent.violated(item, message))
-                        }
-                        item.methods
-                            .filter { it.isMetaAnnotatedWith(RequestMapping::class.java) }
-                            .forEach { method ->
-                                val message = "C3 violation: ${method.fullName} declares a request mapping"
-                                events.add(SimpleConditionEvent.violated(method, message))
-                            }
-                    }
-                },
-            ).allowEmptyShould(true)
-            .because("C3: mappings must be inherited from the generated contract interface")
-
-    private fun isController(javaClass: JavaClass) =
+    private fun isController(javaClass: JavaClass): Boolean =
         !javaClass.isInterface && javaClass.isMetaAnnotatedWith(Controller::class.java)
 
-    /**
-     * C4: every interface generated from the spec is implemented by exactly one controller, so an endpoint
-     * added to api/API_SPEC.yaml (for example under a new tag) cannot ship without a server implementation.
-     */
-    fun everyContractInterfaceHasOneControllerRule(contractApiPackage: String = CONTRACT_API_PACKAGE): ArchRule =
+    private fun isEndpoint(method: JavaMethod): Boolean = method.isMetaAnnotatedWith(RequestMapping::class.java)
+
+    /** C1: every controller (@RestController, or @Controller) declares @Tag with a non-blank name. */
+    fun controllersMustHaveOpenApiTagRule(): ArchRule =
         classes()
             .that()
-            .resideInAPackage("$contractApiPackage..")
+            .areMetaAnnotatedWith(Controller::class.java)
             .and()
-            .areInterfaces()
+            .areNotInterfaces()
             .should(
-                object : ArchCondition<JavaClass>("be implemented by exactly one controller") {
+                object : ArchCondition<JavaClass>("be annotated with @Tag having a non-blank name") {
                     override fun check(
                         item: JavaClass,
                         events: ConditionEvents,
                     ) {
-                        val controllers =
-                            item.allSubclasses
-                                .filter(::isController)
-                                .map { it.name }
-                                .sorted()
-                        if (controllers.size != 1) {
-                            val message =
-                                "C4 violation: ${item.name} is implemented by ${controllers.size} " +
-                                    "controllers $controllers"
+                        val tag = item.tryGetAnnotationOfType(Tag::class.java).orElse(null)
+                        if (tag == null || tag.name.isBlank()) {
+                            val message = "C1 violation: ${item.name} must declare @Tag(name = \"...\")"
                             events.add(SimpleConditionEvent.violated(item, message))
                         }
                     }
                 },
             ).allowEmptyShould(true)
-            .because("C4: every endpoint in api/API_SPEC.yaml needs exactly one server implementation")
+            .because("C1: every controller must group its endpoints under a non-blank OpenAPI @Tag")
+
+    /** C2: every request-mapping handler method declares @Operation with a non-blank operationId. */
+    fun endpointsMustHaveOperationIdRule(): ArchRule =
+        classes()
+            .that()
+            .areMetaAnnotatedWith(Controller::class.java)
+            .and()
+            .areNotInterfaces()
+            .should(
+                object : ArchCondition<JavaClass>("declare @Operation(operationId) on every endpoint method") {
+                    override fun check(
+                        item: JavaClass,
+                        events: ConditionEvents,
+                    ) {
+                        item.methods
+                            .filter(::isEndpoint)
+                            .forEach { method ->
+                                val op = method.tryGetAnnotationOfType(Operation::class.java).orElse(null)
+                                if (op == null || op.operationId.isBlank()) {
+                                    val message =
+                                        "C2 violation: ${method.fullName} must declare " +
+                                            "@Operation(operationId = \"...\")"
+                                    events.add(SimpleConditionEvent.violated(method, message))
+                                }
+                            }
+                    }
+                },
+            ).allowEmptyShould(true)
+            .because("C2: every endpoint must have an explicit @Operation(operationId) for client codegen")
+
+    /** C3: all declared @Operation(operationId) values across controllers must be globally unique. */
+    fun operationIdsMustBeUniqueRule(): ArchRule =
+        classes()
+            .that()
+            .areMetaAnnotatedWith(Controller::class.java)
+            .and()
+            .areNotInterfaces()
+            .should(
+                object : ArchCondition<JavaClass>("have globally unique @Operation operationIds") {
+                    private val seen = mutableMapOf<String, MutableList<String>>()
+
+                    override fun check(
+                        item: JavaClass,
+                        events: ConditionEvents,
+                    ) {
+                        if (!isController(item)) return
+                        item.methods
+                            .filter(::isEndpoint)
+                            .forEach { method ->
+                                val op = method.tryGetAnnotationOfType(Operation::class.java).orElse(null)
+                                val id = op?.operationId?.takeIf { it.isNotBlank() } ?: return@forEach
+                                seen.getOrPut(id) { mutableListOf() }.add(method.fullName)
+                            }
+                    }
+
+                    override fun finish(events: ConditionEvents) {
+                        seen
+                            .filter { (_, owners) -> owners.size > 1 }
+                            .toSortedMap()
+                            .forEach { (id, owners) ->
+                                val message = "C3 violation: duplicate operationId '$id' on ${owners.sorted()}"
+                                events.add(SimpleConditionEvent.violated(id, message))
+                            }
+                    }
+                },
+            ).allowEmptyShould(true)
+            .because("C3: duplicate operationIds break Orval and swift-openapi-generator client generation")
 }

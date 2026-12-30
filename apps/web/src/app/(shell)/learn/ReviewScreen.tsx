@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, CheckCircle2, SlidersHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { api } from "@/api/client";
-import type { components } from "@/api/schema";
+import { ApiError } from "@/api/errors";
+import { getReviewSettings, putReviewSettings } from "@/api/generated/endpoints/review-settings/review-settings";
+import { listDueReviews, submitReview } from "@/api/generated/endpoints/review/review";
+import type { DueReview, ReviewInput } from "@/api/generated/model";
 import { Button } from "@/components/ui/button";
 
-type Review = components["schemas"]["DueReview"];
-type Input = components["schemas"]["ReviewInput"];
+type Review = DueReview;
+type Input = ReviewInput;
 const ratings = ["again", "hard", "good", "easy"] as const;
-const retentionEndpoint = "/api/v1/me/review-settings";
 const retentionMin = 80;
 const retentionMax = 97;
 const retentionOptions = Array.from({ length: retentionMax - retentionMin + 1 }, (_, i) => retentionMin + i);
@@ -26,8 +27,8 @@ function ReviewSettingsPanel({ close, saved }: { close: () => void; saved: () =>
 
   useEffect(() => {
     const controller = new AbortController();
-    api.GET(retentionEndpoint, { cache: "no-store", signal: controller.signal })
-      .then(({ data }) => {
+    getReviewSettings({ cache: "no-store", signal: controller.signal })
+      .then((data) => {
         if (controller.signal.aborted) return;
         if (data) {
           setPercent(Math.min(retentionMax, Math.max(retentionMin, Math.round(data.desiredRetention * 100))));
@@ -49,9 +50,8 @@ function ReviewSettingsPanel({ close, saved }: { close: () => void; saved: () =>
     setSaving(true);
     setError(undefined);
     try {
-      const { response } = await api.PUT(retentionEndpoint, { body: { desiredRetention: percent / 100 } });
-      if (response.ok) saved();
-      else setError("save");
+      await putReviewSettings({ desiredRetention: percent / 100 });
+      saved();
     } catch {
       setError("save");
     } finally {
@@ -119,8 +119,8 @@ export function ReviewScreen({ close }: { close: () => void }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    api.GET("/api/v1/reviews/due", { cache: "no-store", signal: controller.signal })
-      .then(({ data }) => {
+    listDueReviews({ cache: "no-store", signal: controller.signal })
+      .then((data) => {
         if (controller.signal.aborted) return;
         if (data) setQueue(data);
         else setError("load");
@@ -149,20 +149,18 @@ export function ReviewScreen({ close }: { close: () => void }) {
     setError(undefined);
     setSaving(true);
     try {
-      const { response } = await api.POST("/api/v1/reviews", { body: input });
-      if (response.status === 404 || response.status === 409) {
+      await submitReview(input);
+      pending.current = null;
+      reveal(false);
+      if (queue && queue.length > 1) setQueue(queue.slice(1));
+      else refresh();
+    } catch (caught) {
+      if (caught instanceof ApiError && (caught.status === 404 || caught.status === 409)) {
         pending.current = null;
         reveal(false);
         setQueue(undefined);
         setError("changed");
-      } else if (response.ok) {
-        pending.current = null;
-        reveal(false);
-        if (queue && queue.length > 1) setQueue(queue.slice(1));
-        else refresh();
       } else setError("failed");
-    } catch {
-      setError("failed");
     } finally {
       locked.current = false;
       setSaving(false);

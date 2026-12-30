@@ -3,9 +3,23 @@
 Monorepo chứa backend (Kotlin + Spring Boot 4), web (Next.js) và iOS (SwiftUI).
 
 ## Yêu cầu môi trường
-- JDK 21 (Temurin)
-- Node.js LTS + pnpm
+- `mise` (`mise install`) quản lý JDK 21 (Temurin), Node 22, pnpm 10, Gradle 8.14, ktlint 1.5.0, `shellcheck 0.12.0` và `jq 1.8.2` theo [mise.toml](mise.toml) (trên macOS nên dùng bản chính thức từ `mise.run` để tránh lỗi TLS 1.3 của Homebrew `mise` khi xác thực Sigstore cho `jq`)
 - Xcode (cho iOS)
+
+## Lệnh nhanh (`Makefile`)
+Chạy `make help` ở root để xem toàn bộ lệnh thống nhất qua `mise exec --`:
+```bash
+make gen          # Tái sinh OpenAPI spec (SpringDoc 3.x), Orval web client, design tokens và iOS String Catalog
+make gen-openapi  # Xuất api/API_SPEC.yaml từ SpringDoc 3.x (không cần DB)
+make gen-web      # Sinh TypeScript models + TanStack Query hooks vào apps/web/src/api/generated
+make shell-lint   # Kiểm tra toàn bộ script shell (*.sh) bằng ShellCheck
+make verify       # Chạy tests/ci, .claude/hooks, tests/evaluation, shell-lint, backend build và web lint/test/build
+make ios-ci       # Build, test simulator và kiểm tra Release iOS
+```
+
+## Tài liệu OpenAPI (Swagger UI)
+- Local/Dev: bật backend với profile `local` hoặc `dev` rồi mở `/swagger-ui.html` (tắt mặc định và ở `prod`).
+- GitHub Pages (chỉ đọc): workflow [OpenAPI Docs (GitHub Pages)](.github/workflows/openapi-pages.yml) triển khai `api/docs/index.html` (Swagger UI 5.36.0 có SRI hash) cùng `api/API_SPEC.yaml` mỗi khi spec thay đổi trên `main`. Lần đầu cần bật **Settings → Pages → Source: GitHub Actions** trên repository GitHub.
 
 ## Chạy Backend
 Xem [hướng dẫn Docker Compose và Spring profiles](infra/README.md) để chạy PostgreSQL, Redis và MinIO local.
@@ -24,7 +38,7 @@ Kiểm tra lint:
 Hai workflow chạy trên mọi pull request và khi merge lên `main`. Commit mới trên cùng PR hủy lần chạy cũ; mỗi lượt chạy trên `main` có group riêng nên không bị hủy.
 
 [Backend CI](.github/workflows/ci.yml), job `verify` (tối đa 10 phút):
-1. Kiểm tra cấu hình CI trong `tests/ci`.
+1. Cài `shellcheck 0.12.0` và `jq 1.8.2` khớp [mise.toml](mise.toml) (xác thực `sha256sum`), kiểm tra cấu hình CI trong `tests/ci`, và chạy [`shell-lint.sh`](.github/scripts/shell-lint.sh) (fail-fast trước `./gradlew build`).
 2. `./gradlew build`: compile, unit test, Testcontainers (PostgreSQL thật, toàn bộ Flyway migration), ArchUnit/Konsist (L1–L3, C1–C4, R1–R5), ktlint, detekt. Report test được upload kể cả khi fail, giữ 7 ngày.
 3. Buildpacks tạo image `english-unlocked/app:<head SHA của PR>` trên runner, không push.
 4. [`smoke-test.sh`](.github/scripts/smoke-test.sh) chạy image với profile `prod` cạnh `pgvector/pgvector:pg16`, yêu cầu health và `db` UP trong `SMOKE_HEALTH_TIMEOUT` giây (mặc định 120, mỗi request tối đa 5 giây, in log app khi fail), rồi kiểm tra `flyway_schema_history` có ít nhất một migration thành công và không có migration lỗi.
@@ -43,7 +57,7 @@ Chạy `mise exec -- python3 -m unittest discover -s tests/evaluation -p test_gr
 
 Mã thoát của [`openapi-compat.sh`](.github/scripts/openapi-compat.sh): `0` tương thích hoặc chỉ báo cáo, `1` breaking change, `2` lỗi công cụ hoặc đầu vào.
 
-Chạy cục bộ với Docker đang hoạt động, Python 3, Ruby (đọc YAML bằng thư viện chuẩn) và `jq`.
+Chạy cục bộ với Docker đang hoạt động, Python 3, Ruby (đọc YAML bằng thư viện chuẩn), `shellcheck` và `jq` (qua `mise install`).
 
 ```bash
 python3 -m unittest discover -s tests/ci -v
@@ -70,10 +84,9 @@ cập nhật image. Buildpacks vẫn cần mạng để tải JRE nếu cache tr
 
 ## Chạy Web (`apps/web`)
 ```bash
-cd apps/web
-pnpm install
-pnpm gen:api
-pnpm dev
+make web-install
+make gen-web
+make web-dev
 ```
 
 ## Chạy iOS (`apps/ios`)

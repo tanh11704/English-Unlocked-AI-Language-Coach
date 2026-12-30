@@ -1,841 +1,1098 @@
-openapi: 3.0.3
+openapi: 3.0.1
 info:
   title: English Unlocked API
   version: 0.1.0
+servers:
+- url: /
 paths:
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Auth
+      description: "Mọi lỗi đăng nhập (sai email, sai mật khẩu, mật khẩu sai độ dà\
+        i, email chưa xác thực, tài khoản không hoạt động) trả cùng một 401 IDENTITY_INVALID_CREDENTIALS\
+        \ (chống dò email)."
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Logout
+      description: "Thu hồi family của refresh token trên thiết bị hiện tại, kể cả\
+        \ khi JWT đã hết hạn. Token không tồn tại hoặc đã thu hồi cũng trả 204. JWT\
+        \ đã cấp còn hiệu lực đến khi hết hạn."
+      operationId: logout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "204":
+          description: Đã đăng xuất phiên hiện tại.
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/auth/logout-all:
+    post:
+      tags:
+      - Logout
+      description: "Thu hồi mọi refresh token của chủ JWT, trên tất cả thiết bị. JWT\
+        \ đã cấp còn hiệu lực đến khi hết hạn."
+      operationId: logoutAll
+      responses:
+        "204":
+          description: Đã thu hồi mọi phiên làm mới của tài khoản.
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Session
+      description: "Đổi refresh token một lần lấy cặp token cùng phiên, hạn refresh\
+        \ trượt 30 ngày. Token sai, hết hạn, đã thu hồi hoặc đã đổi trả 401 UNAUTHENTICATED.\
+        \ Dùng lại token đã đổi trong 60 giây đầu không thu hồi phiên. Từ giây thứ\
+        \ 60, dùng lại token sẽ thu hồi cả phiên."
+      operationId: refreshSession
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
   /api/v1/auth/registrations:
     post:
       tags:
-        - Auth
+      - Auth
+      description: "Luôn trả 202 với cùng cấu trúc cho email mới, email chưa xác thự\
+        c và email đã có tài khoản (chống dò email). Thư được gửi bất đồng bộ và có\
+        \ giới hạn theo email. Mật khẩu sai độ dài (8–128 ký tự sau chuẩn hoá NFC)\
+        \ trả 400 IDENTITY_PASSWORD_INVALID; email hoặc tên hiển thị không hợp lệ\
+        \ trả 400 INVALID_REQUEST."
       operationId: startRegistration
-      description: >
-        Luôn trả 202 với cùng cấu trúc cho email mới, email chưa xác thực và email đã có tài khoản
-        (chống dò email). Thư được gửi bất đồng bộ và có giới hạn theo email.
-        Mật khẩu sai độ dài (8–128 ký tự sau chuẩn hoá NFC) trả 400 IDENTITY_PASSWORD_INVALID;
-        email hoặc tên hiển thị không hợp lệ trả 400 INVALID_REQUEST.
       parameters:
-        - $ref: '#/components/parameters/AcceptLanguage'
+      - name: Accept-Language
+        in: header
+        description: "vi (mặc định) hoặc en, chọn ngôn ngữ thư"
+        required: false
+        schema:
+          type: string
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StartRegistrationRequest'
+              $ref: "#/components/schemas/StartRegistrationRequest"
+        required: true
       responses:
-        '202':
+        "202":
           description: Accepted
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RegistrationResponse'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/auth/registrations/{registrationId}/verification:
-    post:
-      tags:
-        - Auth
-      operationId: verifyRegistration
-      parameters:
-        - $ref: '#/components/parameters/RegistrationId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/VerifyRegistrationRequest'
-      responses:
-        '200':
-          description: Đã xác thực, cấp phiên
+                $ref: "#/components/schemas/RegistrationResponse"
+        "400":
+          description: Lỗi theo RFC 9457
           content:
-            application/json:
+            application/problem+json:
               schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '404':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
   /api/v1/auth/registrations/{registrationId}/resend:
     post:
       tags:
-        - Auth
+      - Auth
       operationId: resendVerification
       parameters:
-        - $ref: '#/components/parameters/RegistrationId'
-        - $ref: '#/components/parameters/AcceptLanguage'
+      - name: registrationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Accept-Language
+        in: header
+        description: "vi (mặc định) hoặc en, chọn ngôn ngữ thư"
+        required: false
+        schema:
+          type: string
       responses:
-        '202':
+        "202":
           description: Accepted
-        '400':
-          $ref: '#/components/responses/Problem'
-        '404':
-          $ref: '#/components/responses/Problem'
-        '429':
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "429":
           description: Gửi lại quá sớm hoặc vượt giới hạn theo email
           headers:
             Retry-After:
               description: Số giây cần chờ
+              style: simple
               schema:
                 type: integer
           content:
             application/problem+json:
               schema:
-                $ref: '#/components/schemas/ProblemDetail'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/auth/login:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+  /api/v1/auth/registrations/{registrationId}/verification:
     post:
       tags:
-        - Auth
-      operationId: login
-      description: >
-        Mọi lỗi đăng nhập (sai email, sai mật khẩu, mật khẩu sai độ dài, email chưa xác thực,
-        tài khoản không hoạt động) trả cùng một 401 IDENTITY_INVALID_CREDENTIALS (chống dò email).
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LoginRequest'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/auth/refresh:
-    post:
-      tags:
-        - Session
-      operationId: refreshSession
-      description: >
-        Đổi refresh token một lần lấy cặp token cùng phiên, hạn refresh trượt 30 ngày.
-        Token sai, hết hạn, đã thu hồi hoặc đã đổi trả 401 UNAUTHENTICATED.
-        Dùng lại token đã đổi trong 60 giây đầu không thu hồi phiên.
-        Từ giây thứ 60, dùng lại token sẽ thu hồi cả phiên.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefreshRequest'
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/auth/logout:
-    post:
-      tags:
-        - Logout
-      operationId: logout
-      description: >
-        Thu hồi family của refresh token trên thiết bị hiện tại, kể cả khi JWT đã hết hạn.
-        Token không tồn tại hoặc đã thu hồi cũng trả 204. JWT đã cấp còn hiệu lực đến khi hết hạn.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefreshRequest'
-      responses:
-        '204':
-          description: Đã đăng xuất phiên hiện tại.
-        '400':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/auth/logout-all:
-    post:
-      tags:
-        - Logout
-      operationId: logoutAll
-      description: >
-        Thu hồi mọi refresh token của chủ JWT, trên tất cả thiết bị.
-        JWT đã cấp còn hiệu lực đến khi hết hạn.
-      security:
-        - bearerAuth: []
-      responses:
-        '204':
-          description: Đã thu hồi mọi phiên làm mới của tài khoản.
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/me:
-    get:
-      tags:
-        - Me
-      operationId: getMe
-      description: Thiếu/sai JWT hoặc tài khoản không còn ACTIVE trả 401 UNAUTHENTICATED.
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserResponse'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/me/review-settings:
-    get:
-      tags: [ReviewSettings]
-      operationId: getReviewSettings
-      description: Trả mục tiêu ghi nhớ của chủ JWT, mặc định 0.90 kể cả khi chưa thiết lập hồ sơ.
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Thiết lập ôn tập hiện tại
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReviewSettings'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-    put:
-      tags: [ReviewSettings]
-      operationId: putReviewSettings
-      description: >
-        Lưu mục tiêu ghi nhớ của chủ JWT cho các lần xem trước và ôn tiếp theo.
-        Không thay đổi lịch đã lưu hay mục tiêu học. Giá trị không hợp lệ trả 400 INVALID_REQUEST.
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ReviewSettings'
-      responses:
-        '200':
-          description: Thiết lập ôn tập đã lưu
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReviewSettings'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/me/learner-profile:
-    get:
-      tags: [Learner]
-      operationId: getLearnerProfile
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Hồ sơ học tập của người dùng hiện tại
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LearnerProfile'
-        '204':
-          description: Chưa thiết lập hồ sơ
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-    put:
-      tags: [Learner]
-      operationId: putLearnerProfile
-      description: Tạo hoặc thay thế hồ sơ của chủ JWT. Dữ liệu không hợp lệ trả 400 INVALID_REQUEST.
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/LearnerProfile'
-      responses:
-        '200':
-          description: Hồ sơ học tập của người dùng hiện tại
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LearnerProfile'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-  /api/v1/users:
-    post:
-      deprecated: true
-      description: >-
-        Thay bằng /api/v1/auth/registrations. Chỉ có ở profile local/test; các profile khác trả 404.
-        Gỡ trước lần deploy đầu tiên (ticket follow-up).
-      tags:
-        - Users
-      operationId: registerUser
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RegisterUserRequest'
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserResponse'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-        '409':
-          $ref: '#/components/responses/Problem'
-  /api/v1/users/{id}:
-    get:
-      deprecated: true
-      description: >-
-        Client mới dùng GET /api/v1/me. Cần JWT; chỉ trả khi id trùng sub của token, id khác trả 404
-        giống hệt id không tồn tại. Gỡ trước lần deploy đầu tiên (ticket follow-up).
-      tags:
-        - Users
-      operationId: getUser
-      security:
-        - bearerAuth: []
+      - Auth
+      operationId: verifyRegistration
       parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-            format: uuid
+      - name: registrationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyRegistrationRequest"
+        required: true
       responses:
-        '200':
-          description: OK
+        "200":
+          description: "Đã xác thực, cấp phiên"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UserResponse'
-        '400':
-          $ref: '#/components/responses/Problem'
-        '500':
-          $ref: '#/components/responses/Problem'
-        '401':
-          $ref: '#/components/responses/Problem'
-        '404':
-          $ref: '#/components/responses/Problem'
+                $ref: "#/components/schemas/TokenResponse"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
   /api/v1/decks:
     get:
-      tags: [Deck]
+      tags:
+      - Deck
       operationId: listDecks
-      security:
-        - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Danh sách bộ thẻ
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Deck'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
-    post:
-      tags: [Deck]
-      operationId: createDeck
+                  $ref: "#/components/schemas/Deck"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+    post:
+      tags:
+      - Deck
+      operationId: createDeck
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DeckInput'
+              $ref: "#/components/schemas/DeckInput"
+        required: true
       responses:
-        '201':
+        "201":
           description: Đã tạo bộ thẻ
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Deck'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
+                $ref: "#/components/schemas/Deck"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+      security:
+      - bearerAuth: []
   /api/v1/decks/{deckId}:
     get:
-      tags: [Deck]
+      tags:
+      - Deck
       operationId: getDeck
-      security:
-        - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/DeckId'
+      - name: deckId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        '200':
+        "200":
           description: Chi tiết bộ thẻ
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Deck'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
-    put:
-      tags: [Deck]
-      operationId: updateDeck
+                $ref: "#/components/schemas/Deck"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+    put:
+      tags:
+      - Deck
+      operationId: updateDeck
       parameters:
-        - $ref: '#/components/parameters/DeckId'
-      requestBody:
+      - name: deckId
+        in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DeckInput'
+              $ref: "#/components/schemas/DeckInput"
+        required: true
       responses:
-        '200':
+        "200":
           description: Đã cập nhật bộ thẻ
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Deck'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
-    delete:
-      tags: [Deck]
-      operationId: deleteDeck
+                $ref: "#/components/schemas/Deck"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+    delete:
+      tags:
+      - Deck
+      operationId: deleteDeck
       parameters:
-        - $ref: '#/components/parameters/DeckId'
+      - name: deckId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        '204':
+        "204":
           description: Đã xóa bộ thẻ
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+      security:
+      - bearerAuth: []
   /api/v1/decks/{deckId}/cards:
     get:
-      tags: [Card]
+      tags:
+      - Card
       operationId: listCards
-      security:
-        - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/DeckId'
+      - name: deckId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        '200':
+        "200":
           description: Danh sách thẻ
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Card'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
-    post:
-      tags: [Card]
-      operationId: createCard
-      description: >
-        Tạo một mục từ và các thẻ đã chọn trong cùng transaction. Khi bỏ qua cardTypes,
-        chỉ tạo MEANING. CLOZE cần example có ngữ cảnh. LISTENING có thể tạo khi chưa có audio.
-        Trả thẻ đầu tiên theo thứ tự yêu cầu. Dùng listCards và itemId để xem các thẻ cùng mục từ.
+                  $ref: "#/components/schemas/Card"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+    post:
+      tags:
+      - Card
+      description: "Tạo một mục từ và các thẻ đã chọn trong cùng transaction. Khi\
+        \ bỏ qua cardTypes, chỉ tạo MEANING. CLOZE cần example có ngữ cảnh. LISTENING\
+        \ có thể tạo khi chưa có audio. Trả thẻ đầu tiên theo thứ tự yêu cầu. Dùng\
+        \ listCards và itemId để xem các thẻ cùng mục từ."
+      operationId: createCard
       parameters:
-        - $ref: '#/components/parameters/DeckId'
-      requestBody:
+      - name: deckId
+        in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CardInput'
+              $ref: "#/components/schemas/CardInput"
+        required: true
       responses:
-        '201':
+        "201":
           description: Đã tạo thẻ
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Card'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '409':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
+                $ref: "#/components/schemas/Card"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "409":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+      security:
+      - bearerAuth: []
   /api/v1/decks/{deckId}/cards/{cardId}:
     get:
-      tags: [Card]
+      tags:
+      - Card
       operationId: getCard
-      security:
-        - bearerAuth: []
       parameters:
-        - $ref: '#/components/parameters/DeckId'
-        - $ref: '#/components/parameters/CardId'
+      - name: deckId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        '200':
+        "200":
           description: Chi tiết thẻ
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Card'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
-    put:
-      tags: [Card]
-      operationId: updateCard
-      description: >
-        Cập nhật nội dung, giữ nguyên id, itemId, loại thẻ và tiến độ của từng thẻ.
-        Không truyền cardTypes khi cập nhật.
+                $ref: "#/components/schemas/Card"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+    put:
+      tags:
+      - Card
+      description: "Cập nhật nội dung, giữ nguyên id, itemId, loại thẻ và tiến độ\
+        \ của từng thẻ. Không truyền cardTypes khi cập nhật."
+      operationId: updateCard
       parameters:
-        - $ref: '#/components/parameters/DeckId'
-        - $ref: '#/components/parameters/CardId'
-      requestBody:
+      - name: deckId
+        in: path
         required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CardInput'
+              $ref: "#/components/schemas/CardInput"
+        required: true
       responses:
-        '200':
+        "200":
           description: Đã cập nhật thẻ
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Card'
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '409':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
-    delete:
-      tags: [Card]
-      operationId: deleteCard
+                $ref: "#/components/schemas/Card"
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "409":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+    delete:
+      tags:
+      - Card
+      operationId: deleteCard
       parameters:
-        - $ref: '#/components/parameters/DeckId'
-        - $ref: '#/components/parameters/CardId'
+      - name: deckId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: cardId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
       responses:
-        '204':
+        "204":
           description: Đã xóa thẻ
-        '400':
-          $ref: '#/components/responses/VocabularyProblem'
-        '401':
-          $ref: '#/components/responses/VocabularyProblem'
-        '404':
-          $ref: '#/components/responses/VocabularyProblem'
-        '500':
-          $ref: '#/components/responses/VocabularyProblem'
+        "400":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "401":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "404":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+        "500":
+          description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/VocabularyProblemDetail"
+      security:
+      - bearerAuth: []
+  /api/v1/me:
+    get:
+      tags:
+      - Me
+      description: Thiếu/sai JWT hoặc tài khoản không còn ACTIVE trả 401 UNAUTHENTICATED.
+      operationId: getMe
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+  /api/v1/me/learner-profile:
+    get:
+      tags:
+      - Learner
+      operationId: getLearnerProfile
+      responses:
+        "200":
+          description: Hồ sơ học tập của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearnerProfile"
+        "204":
+          description: Chưa thiết lập hồ sơ
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Learner
+      description: Tạo hoặc thay thế hồ sơ của chủ JWT. Dữ liệu không hợp lệ trả 400
+        INVALID_REQUEST.
+      operationId: putLearnerProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearnerProfile"
+        required: true
+      responses:
+        "200":
+          description: Hồ sơ học tập của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearnerProfile"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+  /api/v1/me/review-settings:
+    get:
+      tags:
+      - ReviewSettings
+      description: "Trả mục tiêu ghi nhớ của chủ JWT, mặc định 0.90 kể cả khi chư\
+        a thiết lập hồ sơ."
+      operationId: getReviewSettings
+      responses:
+        "200":
+          description: Thiết lập ôn tập hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewSettings"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - ReviewSettings
+      description: Lưu mục tiêu ghi nhớ của chủ JWT cho các lần xem trước và ôn tiếp
+        theo. Không thay đổi lịch đã lưu hay mục tiêu học. Giá trị không hợp lệ trả
+        400 INVALID_REQUEST.
+      operationId: putReviewSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewSettings"
+        required: true
+      responses:
+        "200":
+          description: Thiết lập ôn tập đã lưu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewSettings"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+  /api/v1/reviews:
+    post:
+      tags:
+      - Review
+      description: "Ghi một lượt ôn online theo giờ server. Gửi lại cùng clientReviewId\
+        \ với cùng thẻ, rating và chủ sở hữu trả lại kết quả đã lưu, không tính lư\
+        ợt mới."
+      operationId: submitReview
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+        required: true
+      responses:
+        "200":
+          description: Trạng thái sau lượt ôn.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewResult"
+        "400":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
+        "401":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
+        "404":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
+        "409":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
+        "500":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
+      security:
+      - bearerAuth: []
   /api/v1/reviews/due:
     get:
-      tags: [Review]
+      tags:
+      - Review
+      description: Thẻ đến hạn của người học hiện tại. Xem trước không ghi lượt ôn
+        hay thay đổi lịch.
       operationId: listDueReviews
-      description: Thẻ đến hạn của người học hiện tại. Xem trước không ghi lượt ôn hay thay đổi lịch.
-      security:
-        - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Danh sách rỗng nếu không có thẻ đến hạn.
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/DueReview'
-        '401':
-          $ref: '#/components/responses/ReviewProblem'
-        '500':
-          $ref: '#/components/responses/ReviewProblem'
-  /api/v1/reviews:
-    post:
-      tags: [Review]
-      operationId: submitReview
-      description: >
-        Ghi một lượt ôn online theo giờ server. Gửi lại cùng clientReviewId với cùng thẻ,
-        rating và chủ sở hữu trả lại kết quả đã lưu, không tính lượt mới.
+                  $ref: "#/components/schemas/DueReview"
+        "401":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
+        "500":
+          description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại
+            cùng trả 404.
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ReviewProblemDetail"
       security:
-        - bearerAuth: []
+      - bearerAuth: []
+  /api/v1/users:
+    post:
+      tags:
+      - Users
+      description: Thay bằng /api/v1/auth/registrations. Chỉ có ở profile local/test;
+        các profile khác trả 404. Gỡ trước lần deploy đầu tiên (ticket follow-up).
+      operationId: registerUser
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ReviewInput'
+              $ref: "#/components/schemas/RegisterUserRequest"
+        required: true
       responses:
-        '200':
-          description: Trạng thái sau lượt ôn.
+        "201":
+          description: Created
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReviewResult'
-        '400':
-          $ref: '#/components/responses/ReviewProblem'
-        '401':
-          $ref: '#/components/responses/ReviewProblem'
-        '404':
-          $ref: '#/components/responses/ReviewProblem'
-        '409':
-          $ref: '#/components/responses/ReviewProblem'
-        '500':
-          $ref: '#/components/responses/ReviewProblem'
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-  parameters:
-    DeckId:
-      name: deckId
-      in: path
-      required: true
-      schema: { type: string, format: uuid }
-    CardId:
-      name: cardId
-      in: path
-      required: true
-      schema: { type: string, format: uuid }
-    RegistrationId:
-      name: registrationId
-      in: path
-      required: true
-      schema:
-        type: string
-        format: uuid
-    AcceptLanguage:
-      name: Accept-Language
-      in: header
-      required: false
-      description: vi (mặc định) hoặc en, chọn ngôn ngữ thư
-      schema:
-        type: string
-  responses:
-    ReviewProblem:
-      description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại cùng trả 404.
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ReviewProblemDetail'
-    VocabularyProblem:
-      description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/VocabularyProblemDetail'
-    Problem:
-      description: Lỗi theo RFC 9457
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ProblemDetail'
-  schemas:
-    ReviewSettings:
-      type: object
-      required: [desiredRetention]
-      properties:
-        desiredRetention:
-          type: number
-          format: double
-          minimum: 0.80
-          maximum: 0.97
-          multipleOf: 0.01
-          example: 0.90
-          description: Xác suất mong muốn nhớ được thẻ khi đến hạn, 0.90 tương ứng 90%.
-    ReviewProblemDetail:
-      type: object
-      required: [status, errorCode]
-      properties:
-        type: { type: string }
-        title: { type: string }
-        status: { type: integer }
-        detail: { type: string }
-        errorCode:
-          type: string
-          enum: [INVALID_REQUEST, UNAUTHENTICATED, SRS_CARD_NOT_FOUND, SRS_REVIEW_CONFLICT, INTERNAL_ERROR]
-    DueReview:
-      type: object
-      required: [card, intervals]
-      properties:
-        card:
-          $ref: '#/components/schemas/Card'
-        intervals:
-          $ref: '#/components/schemas/ReviewIntervals'
-    ReviewIntervals:
-      type: object
-      description: Khoảng ôn dự kiến theo giây, dùng cùng mẫu fuzz khi lưu nếu trạng thái thẻ và đầu vào FSRS không đổi.
-      required: [again, hard, good, easy]
-      properties:
-        again: { type: integer, format: int64, minimum: 1 }
-        hard: { type: integer, format: int64, minimum: 1 }
-        good: { type: integer, format: int64, minimum: 1 }
-        easy: { type: integer, format: int64, minimum: 1 }
-    ReviewInput:
-      type: object
-      required: [clientReviewId, cardId, rating]
-      properties:
-        clientReviewId: { type: string, format: uuid }
-        cardId: { type: string, format: uuid }
-        rating:
-          type: string
-          description: Tự đánh giá theo thứ tự FSRS 1 đến 4.
-          enum: [AGAIN, HARD, GOOD, EASY]
-    ReviewResult:
-      type: object
-      required: [clientReviewId, cardId, reviewedAt, due, state, difficulty, stability, retrievabilityBefore]
-      properties:
-        clientReviewId: { type: string, format: uuid }
-        cardId: { type: string, format: uuid }
-        reviewedAt:
-          type: string
-          format: date-time
-          description: Thời điểm server ghi nhận lượt ôn theo UTC.
-        due:
-          type: string
-          format: date-time
-          description: Thời điểm ôn tiếp theo theo UTC.
-        state: { type: string, enum: [LEARNING, REVIEW, RELEARNING] }
-        difficulty: { type: number, format: double, minimum: 1, maximum: 10 }
-        stability: { type: number, format: double, minimum: 0, exclusiveMinimum: true, description: Đơn vị ngày. }
-        retrievabilityBefore:
-          type: number
-          format: double
-          minimum: 0
-          maximum: 1
-          description: Xác suất nhớ tại reviewedAt trước khi cập nhật, bằng 0 với thẻ mới.
-    DeckInput:
-      type: object
-      required: [name]
-      properties:
-        name:
-          type: string
-          pattern: '[\s\S]*\S[\s\S]*'
-        description:
-          type: string
-    Deck:
-      type: object
-      required: [id, name]
-      properties:
-        id:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "409":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      deprecated: true
+  /api/v1/users/{id}:
+    get:
+      tags:
+      - Users
+      description: "Client mới dùng GET /api/v1/me. Cần JWT; chỉ trả khi id trùng\
+        \ sub của token, id khác trả 404 giống hệt id không tồn tại. Gỡ trước lần\
+        \ deploy đầu tiên (ticket follow-up)."
+      operationId: getUser
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
           type: string
           format: uuid
-        name:
-          type: string
-          pattern: '[\s\S]*\S[\s\S]*'
-        description:
-          type: string
-    CardInput:
-      type: object
-      required: [front, back, lemma, kind]
-      properties:
-        cardTypes:
-          description: Chỉ dùng khi tạo thẻ. Giữ thứ tự lựa chọn. Lặp loại thẻ trả 400 INVALID_REQUEST.
-          type: array
-          minItems: 1
-          maxItems: 4
-          items:
-            type: string
-            enum: [MEANING, CLOZE, LISTENING, SPEAKING]
-        front:
-          type: string
-          pattern: '[\s\S]*\S[\s\S]*'
-        back:
-          type: string
-          pattern: '[\s\S]*\S[\s\S]*'
-        lemma:
-          type: string
-          pattern: '[\s\S]*\S[\s\S]*'
-        kind:
-          type: string
-          enum: [WORD, PHRASE, COLLOCATION, PHRASAL_VERB, IDIOM, PATTERN, PHONEME, CONNECTED_SPEECH]
-        ipa:
-          type: string
-        meaningVi:
-          type: string
-        definitionEn:
-          type: string
-        example:
-          type: string
-        collocations:
-          type: array
-          items: { type: string }
-        commonMistake:
-          type: string
-        memoryHook:
-          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "404":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      deprecated: true
+      security:
+      - bearerAuth: []
+components:
+  schemas:
     Card:
+      required:
+      - back
+      - cardType
+      - front
+      - id
+      - itemId
+      - kind
+      - lemma
       type: object
-      required: [id, itemId, cardType, front, back, lemma, kind]
       properties:
         id:
           type: string
@@ -845,19 +1102,31 @@ components:
           format: uuid
         cardType:
           type: string
-          enum: [MEANING, CLOZE, LISTENING, SPEAKING]
+          enum:
+          - MEANING
+          - CLOZE
+          - LISTENING
+          - SPEAKING
         front:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
           type: string
-          pattern: '[\s\S]*\S[\s\S]*'
         back:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
           type: string
-          pattern: '[\s\S]*\S[\s\S]*'
         lemma:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
           type: string
-          pattern: '[\s\S]*\S[\s\S]*'
         kind:
           type: string
-          enum: [WORD, PHRASE, COLLOCATION, PHRASAL_VERB, IDIOM, PATTERN, PHONEME, CONNECTED_SPEECH]
+          enum:
+          - WORD
+          - PHRASE
+          - COLLOCATION
+          - PHRASAL_VERB
+          - IDIOM
+          - PATTERN
+          - PHONEME
+          - CONNECTED_SPEECH
         ipa:
           type: string
         meaningVi:
@@ -868,181 +1137,156 @@ components:
           type: string
         collocations:
           type: array
-          items: { type: string }
+          items:
+            type: string
         commonMistake:
           type: string
         memoryHook:
           type: string
-    LearnerProfile:
+    CardInput:
+      required:
+      - back
+      - front
+      - kind
+      - lemma
       type: object
-      required: [goals, dailyMinutes, sourceLanguage, targetLanguage, locale]
       properties:
-        goals:
-          type: array
+        cardTypes:
+          maxItems: 4
           minItems: 1
-          uniqueItems: true
+          type: array
+          description: Chỉ dùng khi tạo thẻ. Giữ thứ tự lựa chọn. Lặp loại thẻ trả
+            400 INVALID_REQUEST.
           items:
             type: string
+            enum:
+            - MEANING
+            - CLOZE
+            - LISTENING
+            - SPEAKING
+        front:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
+          type: string
+        back:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
+          type: string
+        lemma:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
+          type: string
+        kind:
+          type: string
+          enum:
+          - WORD
+          - PHRASE
+          - COLLOCATION
+          - PHRASAL_VERB
+          - IDIOM
+          - PATTERN
+          - PHONEME
+          - CONNECTED_SPEECH
+        ipa:
+          type: string
+        meaningVi:
+          type: string
+        definitionEn:
+          type: string
+        example:
+          type: string
+        collocations:
+          type: array
+          items:
+            type: string
+        commonMistake:
+          type: string
+        memoryHook:
+          type: string
+    Deck:
+      required:
+      - id
+      - name
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
+          type: string
+        description:
+          type: string
+    DeckInput:
+      required:
+      - name
+      type: object
+      properties:
+        name:
+          pattern: "[\\s\\S]*\\S[\\s\\S]*"
+          type: string
+        description:
+          type: string
+    DueReview:
+      required:
+      - card
+      - intervals
+      type: object
+      properties:
+        card:
+          $ref: "#/components/schemas/Card"
+        intervals:
+          $ref: "#/components/schemas/ReviewIntervals"
+    LearnerProfile:
+      required:
+      - dailyMinutes
+      - goals
+      - locale
+      - sourceLanguage
+      - targetLanguage
+      type: object
+      properties:
+        goals:
+          minItems: 1
+          uniqueItems: true
+          type: array
+          items:
             minLength: 1
+            type: string
         dailyMinutes:
-          type: integer
-          minimum: 5
           maximum: 240
+          minimum: 5
+          type: integer
+        sourceLanguage:
+          minLength: 1
+          type: string
+        targetLanguage:
+          minLength: 1
+          type: string
+        locale:
+          minLength: 1
+          type: string
+          description: "Giọng tham chiếu của ngôn ngữ đích, độc lập với ngôn ngữ giao\
+            \ diện."
+          example: en-US
         profession:
           type: string
         techStack:
           type: array
           items:
-            type: string
             minLength: 1
-        sourceLanguage:
-          type: string
-          minLength: 1
-          example: vi
-        targetLanguage:
-          type: string
-          minLength: 1
-          example: en
-        locale:
-          type: string
-          description: Giọng tham chiếu của ngôn ngữ đích, độc lập với ngôn ngữ giao diện.
-          minLength: 1
-          example: en-US
-    RegisterUserRequest:
-      type: object
-      required:
-        - email
-        - displayName
-      properties:
-        email:
-          type: string
-          format: email
-        displayName:
-          type: string
-          minLength: 1
-          maxLength: 50
-    StartRegistrationRequest:
-      type: object
-      required:
-        - email
-        - password
-        - displayName
-      properties:
-        email:
-          type: string
-          format: email
-        password:
-          type: string
-          minLength: 1
-          maxLength: 512
-          format: password
-          description: 8–128 code point sau chuẩn hóa NFC, kiểm tra ở domain
-        displayName:
-          type: string
-          minLength: 1
-          maxLength: 50
-    RegistrationResponse:
-      type: object
-      required:
-        - registrationId
-        - resendAfterSeconds
-      properties:
-        registrationId:
-          type: string
-          format: uuid
-        resendAfterSeconds:
-          type: integer
-          format: int64
-          minimum: 0
-          description: Số giây đến lần gửi thư tiếp theo được phép cho email này (tính giống nhau cho mọi lượt đăng ký)
-    VerifyRegistrationRequest:
-      type: object
-      required:
-        - code
-      properties:
-        code:
-          type: string
-          pattern: '^[0-9]{6}$'
+            type: string
     LoginRequest:
-      type: object
       required:
-        - email
-        - password
+      - email
+      - password
+      type: object
       properties:
         email:
           type: string
           format: email
         password:
-          type: string
-          minLength: 1
           maxLength: 512
+          minLength: 1
+          type: string
           format: password
-    RefreshRequest:
-      type: object
-      required:
-        - refreshToken
-      properties:
-        refreshToken:
-          type: string
-          minLength: 1
-          maxLength: 512
-    TokenResponse:
-      type: object
-      required:
-        - accessToken
-        - refreshToken
-        - tokenType
-        - expiresIn
-      properties:
-        accessToken:
-          type: string
-        refreshToken:
-          type: string
-        tokenType:
-          type: string
-          enum:
-            - Bearer
-        expiresIn:
-          type: integer
-          format: int64
-          description: Số giây access token còn hiệu lực
-    UserResponse:
-      type: object
-      required:
-        - id
-        - email
-        - displayName
-        - createdAt
-      properties:
-        id:
-          type: string
-          format: uuid
-        email:
-          type: string
-        displayName:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-    VocabularyProblemDetail:
-      type: object
-      properties:
-        type:
-          type: string
-        title:
-          type: string
-        status:
-          type: integer
-        detail:
-          type: string
-        errorCode:
-          type: string
-          enum:
-            - UNAUTHENTICATED
-            - VOCABULARY_NOT_FOUND
-            - VOCABULARY_DUPLICATE_ITEM
-            - INVALID_REQUEST
-            - INTERNAL_ERROR
     ProblemDetail:
       type: object
       properties:
@@ -1058,18 +1302,282 @@ components:
           type: string
           description: Mã lỗi ổn định cho client
           enum:
-            - IDENTITY_REGISTRATION_NOT_FOUND
-            - IDENTITY_VERIFICATION_CODE_INVALID
-            - IDENTITY_VERIFICATION_CODE_EXHAUSTED
-            - IDENTITY_VERIFICATION_CODE_EXPIRED
-            - IDENTITY_RESEND_TOO_SOON
-            - IDENTITY_INVALID_CREDENTIALS
-            - IDENTITY_PASSWORD_INVALID
-            - UNAUTHENTICATED
-            - IDENTITY_EMAIL_ALREADY_USED
-            - IDENTITY_USER_NOT_FOUND
-            - INVALID_REQUEST
-            - INTERNAL_ERROR
+          - IDENTITY_REGISTRATION_NOT_FOUND
+          - IDENTITY_VERIFICATION_CODE_INVALID
+          - IDENTITY_VERIFICATION_CODE_EXHAUSTED
+          - IDENTITY_VERIFICATION_CODE_EXPIRED
+          - IDENTITY_RESEND_TOO_SOON
+          - IDENTITY_INVALID_CREDENTIALS
+          - IDENTITY_PASSWORD_INVALID
+          - UNAUTHENTICATED
+          - IDENTITY_EMAIL_ALREADY_USED
+          - IDENTITY_USER_NOT_FOUND
+          - INVALID_REQUEST
+          - INTERNAL_ERROR
         remainingAttempts:
           type: integer
           description: Số lượt nhập mã còn lại (IDENTITY_VERIFICATION_CODE_*)
+      description: Lỗi theo RFC 9457
+    RefreshRequest:
+      required:
+      - refreshToken
+      type: object
+      properties:
+        refreshToken:
+          maxLength: 512
+          minLength: 1
+          type: string
+    RegisterUserRequest:
+      required:
+      - displayName
+      - email
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        displayName:
+          maxLength: 50
+          minLength: 1
+          type: string
+    RegistrationResponse:
+      required:
+      - registrationId
+      - resendAfterSeconds
+      type: object
+      properties:
+        registrationId:
+          type: string
+          format: uuid
+        resendAfterSeconds:
+          minimum: 0
+          type: integer
+          description: Số giây đến lần gửi thư tiếp theo được phép cho email này (tính
+            giống nhau cho mọi lượt đăng ký)
+          format: int64
+    ReviewInput:
+      required:
+      - cardId
+      - clientReviewId
+      - rating
+      type: object
+      properties:
+        clientReviewId:
+          type: string
+          format: uuid
+        cardId:
+          type: string
+          format: uuid
+        rating:
+          type: string
+          description: Tự đánh giá theo thứ tự FSRS 1 đến 4.
+          enum:
+          - AGAIN
+          - HARD
+          - GOOD
+          - EASY
+    ReviewIntervals:
+      required:
+      - again
+      - easy
+      - good
+      - hard
+      type: object
+      properties:
+        again:
+          minimum: 1
+          type: integer
+          format: int64
+        hard:
+          minimum: 1
+          type: integer
+          format: int64
+        good:
+          minimum: 1
+          type: integer
+          format: int64
+        easy:
+          minimum: 1
+          type: integer
+          format: int64
+      description: "Khoảng ôn dự kiến theo giây, dùng cùng mẫu fuzz khi lưu nếu trạ\
+        ng thái thẻ và đầu vào FSRS không đổi."
+    ReviewProblemDetail:
+      required:
+      - errorCode
+      - status
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        errorCode:
+          type: string
+          enum:
+          - INVALID_REQUEST
+          - UNAUTHENTICATED
+          - SRS_CARD_NOT_FOUND
+          - SRS_REVIEW_CONFLICT
+          - INTERNAL_ERROR
+      description: Lỗi RFC 9457. Thẻ không thuộc người học và thẻ không tồn tại cùng
+        trả 404.
+    ReviewResult:
+      required:
+      - cardId
+      - clientReviewId
+      - difficulty
+      - due
+      - retrievabilityBefore
+      - reviewedAt
+      - stability
+      - state
+      type: object
+      properties:
+        clientReviewId:
+          type: string
+          format: uuid
+        cardId:
+          type: string
+          format: uuid
+        reviewedAt:
+          type: string
+          description: Thời điểm server ghi nhận lượt ôn theo UTC.
+          format: date-time
+        due:
+          type: string
+          description: Thời điểm ôn tiếp theo theo UTC.
+          format: date-time
+        state:
+          type: string
+          enum:
+          - LEARNING
+          - REVIEW
+          - RELEARNING
+        difficulty:
+          maximum: 10
+          minimum: 1
+          type: number
+          format: double
+        stability:
+          minimum: 0
+          exclusiveMinimum: true
+          type: number
+          description: Đơn vị ngày.
+          format: double
+        retrievabilityBefore:
+          maximum: 1
+          minimum: 0
+          type: number
+          description: "Xác suất nhớ tại reviewedAt trước khi cập nhật, bằng 0 vớ\
+            i thẻ mới."
+          format: double
+    ReviewSettings:
+      required:
+      - desiredRetention
+      type: object
+      properties:
+        desiredRetention:
+          multipleOf: 0.01
+          maximum: 0.97
+          minimum: 0.8
+          type: number
+          description: "Xác suất mong muốn nhớ được thẻ khi đến hạn, 0.90 tương ứ\
+            ng 90%."
+          format: double
+          example: 0.9
+    StartRegistrationRequest:
+      required:
+      - displayName
+      - email
+      - password
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          maxLength: 512
+          minLength: 1
+          type: string
+          description: "8–128 code point sau chuẩn hóa NFC, kiểm tra ở domain"
+          format: password
+        displayName:
+          maxLength: 50
+          minLength: 1
+          type: string
+    TokenResponse:
+      required:
+      - accessToken
+      - expiresIn
+      - refreshToken
+      - tokenType
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        tokenType:
+          type: string
+          enum:
+          - Bearer
+        expiresIn:
+          type: integer
+          description: Số giây access token còn hiệu lực
+          format: int64
+    UserResponse:
+      required:
+      - createdAt
+      - displayName
+      - email
+      - id
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    VerifyRegistrationRequest:
+      required:
+      - code
+      type: object
+      properties:
+        code:
+          pattern: "^[0-9]{6}$"
+          type: string
+    VocabularyProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        errorCode:
+          type: string
+          enum:
+          - UNAUTHENTICATED
+          - VOCABULARY_NOT_FOUND
+          - VOCABULARY_DUPLICATE_ITEM
+          - INVALID_REQUEST
+          - INTERNAL_ERROR
+      description: Lỗi quản lý bộ thẻ và thẻ theo RFC 9457
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

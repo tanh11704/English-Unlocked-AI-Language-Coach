@@ -1,22 +1,23 @@
-# ADR-011 · OpenAPI contract-first
+# ADR-011 · OpenAPI code-first bằng SpringDoc 3.x
 
-- Trạng thái: Đã chấp nhận
-- Cập nhật: 20/12/2026
+- Trạng thái: Đã chấp nhận (cập nhật từ contract-first ngày 30/12/2026)
+- Cập nhật: 30/12/2026
 
 ## Bối cảnh
-Backend, web và iOS dùng ba ngôn ngữ khác nhau. Viết tay kiểu dữ liệu ở từng nơi dễ làm contract lệch nhau.
+Backend, web và iOS dùng ba ngôn ngữ khác nhau. Trước đây dự án duy trì tay `api/API_SPEC.yaml` rồi sinh interface Kotlin qua `backend/api-contract` (`openapi-generator`). Khi số endpoint tăng, việc viết tay YAML và giữ đồng bộ với DTO/controller tốn công và dễ trùng lặp.
 
 ## Quyết định
-[API_SPEC.yaml](../../api/API_SPEC.yaml) là nguồn duy nhất của HTTP API. Sửa spec trước, sinh lại code rồi mới triển khai.
+Controller và DTO Spring Boot là nguồn sự thật của HTTP API. **SpringDoc 3.x** (`springdoc-openapi-starter-webmvc-ui`, tương thích Spring Boot 4 / Jackson 3) tự sinh [API_SPEC.yaml](../../api/API_SPEC.yaml) chuẩn OpenAPI 3.0 qua task Gradle `:app:generateOpenApiSpec` (`make gen-openapi`, không cần DB/Docker). Swagger UI và `/v3/api-docs` chỉ bật ở profile `local`/`dev`, tắt ở mặc định và `prod`. Bản xem tĩnh (read-only) được xuất bản lên GitHub Pages qua `.github/workflows/openapi-pages.yml` và `api/docs/index.html`.
 
 | Nơi dùng | Công cụ |
 |---|---|
-| Backend | openapi-generator sinh interface Kotlin |
-| Web | openapi-typescript sinh kiểu, openapi-fetch gọi API |
-| iOS | swift-openapi-generator sinh client khi build |
+| Backend | SpringDoc 3.x + `swagger-annotations` sinh `api/API_SPEC.yaml` từ controller/DTO (`OpenApiConfig` giữ `servers: [{url: /}]`, tự suy `required` từ non-nullable Kotlin, giữ thứ tự constructor, bỏ `format: int32` và `nullable: true`) |
+| Web | Orval (`client: 'react-query'`, `httpClient: 'fetch'`) + `customFetch` mutator sinh types, fetch functions và TanStack Query hooks vào `apps/web/src/api/generated/` |
+| iOS | `swift-openapi-generator` (build-tool plugin của Apple) sinh client từ symlink `openapi.yaml` trỏ tới `api/API_SPEC.yaml` |
 
 ## Hệ quả
-- Controller thiếu endpoint sẽ không compile (C1 giữ điều kiện này). C2–C3 chặn endpoint ngoài spec. C4 yêu cầu mỗi interface sinh ra có đúng một controller.
-- CI dùng oasdiff để làm đỏ PR có thay đổi phá vỡ tương thích, trừ khi có nhãn `breaking-change-approved`.
-- Không sửa tay code sinh ra.
-- Các trường như rating, `reviewedAt` và `due` phải có cùng ý nghĩa trên mọi client, nên cần mô tả rõ trong spec.
+- ArchUnit C1–C3 yêu cầu mọi controller có `@Tag`, mọi handler có `@Operation(operationId)` và `operationId` duy nhất toàn cục.
+- `OpenApiSpecSyncTest` (C4) chặn PR nếu `api/API_SPEC.yaml` lệch đầu ra live `/v3/api-docs.yaml`.
+- CI vẫn dùng `oasdiff` để làm đỏ PR có thay đổi phá vỡ tương thích, trừ khi có nhãn `breaking-change-approved`.
+- Không sửa tay `api/API_SPEC.yaml` hoặc code sinh ra ở `apps/web/src/api/generated/`.
+- Các trường như rating, `reviewedAt` và `due` phải giữ cùng ý nghĩa trên mọi client và ghi rõ trong `@Schema`/`@Operation`.

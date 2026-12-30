@@ -23,7 +23,7 @@ def gradle_allow_errors(allow, settings_gradle):
     projects = [p for block in re.findall(r"include\(([^)]*)\)", settings_gradle)
                 for p in re.findall(r'"(:[^"]+)"', block)]
     dirs = dict(re.findall(r'project\("(:[^"]+)"\)\.projectDir = file\("([^"]+)"\)', settings_gradle))
-    # A project without src/test (api-contract) has no test task worth allowing.
+    # A project without src/test has no test task worth allowing.
     tested = [f"{p}:test" for p in projects
               if p not in dirs or (ROOT.parent / dirs[p] / "src/test").is_dir()]
     tasks = ["test", "build", "classes", ":modules:identity:test :app:test",
@@ -209,6 +209,61 @@ class WorkflowTests(unittest.TestCase):
                 with self.subTest(file=str(path.relative_to(repo)), line=number):
                     # EUALC-123 is the real iOS ticket, not an example.
                     self.assertNotIn("EUALC-123", line)
+
+    def test_allow_lists_safe_makefile_automation_commands(self):
+        allow = set(json.loads((ROOT / "settings.json").read_text())["permissions"]["allow"])
+        expected = {
+            "Bash(make help)",
+            "Bash(make gen)",
+            "Bash(make gen-openapi)",
+            "Bash(make gen-web)",
+            "Bash(make shell-lint)",
+            "Bash(make check-ci)",
+            "Bash(make backend-lint)",
+            "Bash(make web-lint)",
+            "Bash(make web-test)",
+        }
+        self.assertEqual([], sorted(expected - allow))
+
+    def test_skills_and_reviewer_reflect_springdoc_orval_and_shell_lint(self):
+        def parse(name):
+            _, metadata, body = skill(name).split("---", 2)
+            fields = dict(line.split(": ", 1) for line in metadata.strip().splitlines())
+            return fields["allowed-tools"], body
+
+        tdd_tools, tdd_body = parse("tdd")
+        for token in ("Bash(make gen-openapi)", "Bash(make gen-web)", "Bash(make shell-lint)", "Bash(make check-ci)"):
+            with self.subTest(skill="tdd", allowed_tools=token):
+                self.assertIn(token, tdd_tools)
+        for token in ("make gen-openapi", "make gen-web", "make shell-lint", "SpringDoc"):
+            with self.subTest(skill="tdd", body=token):
+                self.assertIn(token, tdd_body)
+
+        verify_tools, verify_body = parse("verify")
+        for token in ("Bash(make shell-lint)", "Bash(make check-ci)"):
+            with self.subTest(skill="verify", allowed_tools=token):
+                self.assertIn(token, verify_tools)
+        for token in ("OpenApiSpecSyncTest", "make gen-openapi", "make gen-web", "make shell-lint"):
+            with self.subTest(skill="verify", body=token):
+                self.assertIn(token, verify_body)
+
+        _, new_module_body = parse("new-module")
+        for token in ("@Tag", "@Operation", "make gen-openapi"):
+            with self.subTest(skill="new-module", body=token):
+                self.assertIn(token, new_module_body)
+
+        reviewer = (ROOT / "agents/reviewer.md").read_text()
+        for token in (
+            "apps/web/src/api/generated/",
+            "make shell-lint",
+            "Swagger UI",
+            "prod",
+            "english-teacher",
+            "SRS phụ thuộc AI",
+            "Không coi test xanh là bằng chứng duy nhất về chất lượng sư phạm",
+        ):
+            with self.subTest(agent="reviewer", token=token):
+                self.assertIn(token, reviewer)
 
 
 if __name__ == "__main__":

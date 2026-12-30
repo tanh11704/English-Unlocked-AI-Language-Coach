@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "gen:api": "openapi-typescript ../../api/API_SPEC.yaml -o src/api/schema.d.ts",
+    "gen:api": "orval",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "tokens": "node ../../packages/design-tokens/build-css.mjs",
@@ -21,7 +21,6 @@
     "lucide-react": "^1.95.0",
     "next": "^15.3.0",
     "next-intl": "^4.17.4",
-    "openapi-fetch": "^0.13.5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.7.3"
@@ -40,7 +39,7 @@
     "eslint": "^9",
     "eslint-config-next": "^15.3.0",
     "jsdom": "^31.3.0",
-    "openapi-typescript": "^7.6.1",
+    "orval": "^8.57.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"

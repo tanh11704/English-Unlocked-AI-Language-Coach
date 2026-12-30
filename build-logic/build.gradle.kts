@@ -8,5 +8,4 @@ dependencies {
     implementation(libs.spring.boot.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
-    implementation(libs.openapi.generator.gradle.plugin)
 }

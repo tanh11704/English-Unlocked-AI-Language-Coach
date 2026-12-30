@@ -30,15 +30,15 @@ def protected(path):
 
 
 def project(path):
-    match = re.match(r"backend/(modules/[a-z][a-z0-9-]*|app|platform|api-contract)/", path)
+    match = re.match(r"backend/(modules/[a-z][a-z0-9-]*|app|platform)/", path)
     return ":" + match[1].replace("/", ":") if match else None
 
 
 def targets(paths):
     tasks = set()
     for path in paths:
-        if path.startswith(("build-logic/", "gradle/", "api/")) or path in (
-                "settings.gradle.kts", "build.gradle.kts", "gradle.properties"):
+        if path.startswith(("build-logic/", "gradle/")) or path in (
+                "settings.gradle.kts", "build.gradle.kts", "gradle.properties", "api/API_SPEC.yaml"):
             return ["classes"]
         # Red tests often do not compile yet, so Stop only compiles main code.
         if not path.endswith((".kt", ".kts", ".java")) or "/src/test/" in path:
@@ -117,11 +117,15 @@ def handle(event):
         target = project(relative)
         if target and relative.endswith(".kt"):
             run("mise", "exec", "--", "ktlint", "-F", relative)
-        elif relative.startswith("apps/web/src/") and relative.endswith((".ts", ".tsx")):
+        elif (relative.startswith("apps/web/src/")
+              and not relative.startswith("apps/web/src/api/generated/")
+              and relative.endswith((".ts", ".tsx"))):
             run("mise", "exec", "--", "pnpm", "--dir", "apps/web", "exec",
                 "eslint", "--fix", relative[len("apps/web/"):])
         elif relative.startswith("apps/ios/") and relative.endswith(".swift"):
             run("xcrun", "swift-format", "format", "--in-place", relative)
+        elif relative.endswith(".sh"):
+            run("mise", "exec", "--", "shellcheck", relative)
 
 
 def main(event):

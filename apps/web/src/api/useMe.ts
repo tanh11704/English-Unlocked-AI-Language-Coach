@@ -1,15 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { api } from "./client";
-import { ApiError, errorMessageKey } from "./errors";
-import type { components } from "./schema";
-
-type User = components["schemas"]["UserResponse"];
+import { useGetMe } from "./generated/endpoints/me/me";
+import type { UserResponse } from "./generated/model";
+import { errorMessageKey } from "./errors";
 
 type ProfileQuery = {
-  data?: User;
+  data?: UserResponse;
   errorMessage?: string;
   sessionExpired: boolean;
   isLoading: boolean;
@@ -18,14 +15,7 @@ type ProfileQuery = {
 
 export function useMe(): ProfileQuery {
   const t = useTranslations("errors");
-  const query = useQuery({
-    queryKey: ["me"],
-    queryFn: async () => {
-      const { data, error, response } = await api.GET("/api/v1/me");
-      if (!data) throw new ApiError(response.status, error?.errorCode);
-      return data;
-    },
-  });
+  const query = useGetMe({ query: { queryKey: ["me"] } });
   const errorKey = query.error ? errorMessageKey(query.error) : undefined;
   return {
     data: query.data,
