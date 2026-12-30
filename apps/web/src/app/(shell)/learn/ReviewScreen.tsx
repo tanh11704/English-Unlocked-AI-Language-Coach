@@ -8,6 +8,8 @@ import { getReviewSettings, putReviewSettings } from "@/api/generated/endpoints/
 import { listDueReviews, submitReview } from "@/api/generated/endpoints/review/review";
 import type { DueReview, ReviewInput } from "@/api/generated/model";
 import { Button } from "@/components/ui/button";
+import { TypingFeedback } from "./TypingFeedback";
+import { typingAnswer } from "./typingAnswer";
 
 type Review = DueReview;
 type Input = ReviewInput;
@@ -108,6 +110,8 @@ export function ReviewScreen({ close }: { close: () => void }) {
   const t = useTranslations("review");
   const vocab = useTranslations("vocab");
   const [queue, setQueue] = useState<Review[]>();
+  const [draft, setDraft] = useState("");
+  const [answer, setAnswer] = useState<ReturnType<typeof typingAnswer>>();
   const [revealed, reveal] = useState(false);
   const [revision, reload] = useState(0);
   const [error, setError] = useState<"load" | "failed" | "changed">();
@@ -116,6 +120,20 @@ export function ReviewScreen({ close }: { close: () => void }) {
   const pending = useRef<Input | null>(null);
   const locked = useRef(false);
   const current = queue?.[0];
+  const meaning = current?.card.cardType === "MEANING" ? current.card.meaningVi?.trim() : undefined;
+
+  function checkAnswer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!current || !draft.trim()) return;
+    setAnswer(typingAnswer(draft, current.card.lemma));
+    reveal(true);
+  }
+
+  function resetAnswer() {
+    setAnswer(undefined);
+    setDraft("");
+    reveal(false);
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -137,7 +155,7 @@ export function ReviewScreen({ close }: { close: () => void }) {
 
   function settingsSaved() {
     setSettingsOpen(false);
-    reveal(false);
+    resetAnswer();
     pending.current = null;
     refresh();
   }
@@ -151,13 +169,13 @@ export function ReviewScreen({ close }: { close: () => void }) {
     try {
       await submitReview(input);
       pending.current = null;
-      reveal(false);
+      resetAnswer();
       if (queue && queue.length > 1) setQueue(queue.slice(1));
       else refresh();
     } catch (caught) {
       if (caught instanceof ApiError && (caught.status === 404 || caught.status === 409)) {
         pending.current = null;
-        reveal(false);
+        resetAnswer();
         setQueue(undefined);
         setError("changed");
       } else setError("failed");
@@ -171,6 +189,7 @@ export function ReviewScreen({ close }: { close: () => void }) {
   useEffect(() => {
     if (!current || saving || error || settingsOpen) return;
     function keydown(event: KeyboardEvent) {
+      if (event.target instanceof HTMLInputElement) return;
       if (event.repeat || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
       const index = revealed ? ["1", "2", "3", "4"].indexOf(event.key) : event.code === "Space" ? 0 : -1;
       const button = controls.current?.querySelectorAll("button")[index];
@@ -211,21 +230,34 @@ export function ReviewScreen({ close }: { close: () => void }) {
         {current && <>
           <article aria-live="polite" className="grid min-h-64 content-center gap-6 rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
             <p className="text-sm font-semibold text-primary">{revealed ? vocab(current.card.cardType) : t("hint")}</p>
-            <h2 className="whitespace-pre-wrap break-words text-3xl font-bold">{current.card.front}</h2>
-            {revealed && <p className="whitespace-pre-wrap break-words border-t border-border pt-6 text-xl">{current.card.back}</p>}
+            <h2 className="whitespace-pre-wrap break-words text-3xl font-bold">{meaning || current.card.front}</h2>
+            {meaning && !revealed && (
+              <form className="mx-auto grid w-full max-w-sm gap-4" onSubmit={checkAnswer}>
+                <label className="grid gap-2 text-left font-medium">
+                  {t("typing")}
+                  <input className={selectField} value={draft} onChange={(event) => setDraft(event.target.value)}
+                    autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} lang="en" />
+                </label>
+                <Button type="submit" disabled={!draft.trim()}>{t("check")}</Button>
+              </form>
+            )}
+            {answer && <TypingFeedback answer={answer} />}
+            {revealed && !answer && <p className="whitespace-pre-wrap break-words border-t border-border pt-6 text-xl">{current.card.back}</p>}
           </article>
           <div ref={controls} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {!revealed ? <Button className="col-span-full" onClick={() => reveal(true)}>{t("show")}</Button> :
-              ratings.map((key, index) => {
-                const rating = key.toUpperCase() as Input["rating"];
-                return <Button key={key} variant="outline" className="min-w-0 flex-col gap-1 px-2 py-4"
-                  disabled={saving || !!error} aria-keyshortcuts={String(index + 1)}
-                  onClick={() => save({ cardId: current.card.id, rating, clientReviewId: crypto.randomUUID() })}>
-                  <span className="text-lg">{t(rating)}</span>
-                  <span className="text-sm font-normal text-muted-foreground">{t(`${rating}Hint`)}</span>
-                  <span className="text-sm tabular-nums text-primary">{interval(current.intervals[key])}</span>
-                </Button>;
-              })}
+            {!revealed && !meaning && (
+              <Button className="col-span-full" onClick={() => reveal(true)}>{t("show")}</Button>
+            )}
+            {revealed && ratings.map((key, index) => {
+              const rating = key.toUpperCase() as Input["rating"];
+              return <Button key={key} variant="outline" className="min-w-0 flex-col gap-1 px-2 py-4"
+                disabled={saving || !!error} aria-keyshortcuts={String(index + 1)}
+                onClick={() => save({ cardId: current.card.id, rating, clientReviewId: crypto.randomUUID() })}>
+                <span className="text-lg">{t(rating)}</span>
+                <span className="text-sm font-normal text-muted-foreground">{t(`${rating}Hint`)}</span>
+                <span className="text-sm tabular-nums text-primary">{interval(current.intervals[key])}</span>
+              </Button>;
+            })}
           </div>
         </>}
         {saving && <p role="status">{vocab("saving")}</p>}

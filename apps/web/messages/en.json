@@ -1,5 +1,18 @@
 {
   "review": {
+    "typing": "Type the English word",
+    "check": "Check",
+    "exact": "Correct",
+    "near": "Almost right",
+    "incorrect": "Not quite",
+    "suggestHard": "Suggested rating: Hard",
+    "typed": "You typed",
+    "expected": "Correct answer",
+    "missing": "Missing letter: {added}",
+    "extra": "Extra letter: {removed}",
+    "replace": "Replace {removed} with {added}",
+    "space": "space",
+    "compare": "Compare the marked parts.",
     "title": "Review",
     "hint": "Try to recall the answer first",
     "show": "Show answer",
