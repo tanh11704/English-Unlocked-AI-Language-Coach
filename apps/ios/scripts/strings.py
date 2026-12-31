@@ -13,6 +13,20 @@ APP = ROOT / "apps/ios/EnglishUnlocked/App"
 WEB = ROOT / "apps/web/messages"
 
 FROM_WEB = [
+    "interests.title",
+    "interests.hint",
+    "interests.custom",
+    "interests.save",
+    "interests.saved",
+    "interests.loading",
+    "interests.loadError",
+    "interests.flex",
+    "interests.empty",
+    "interests.tech",
+    "interests.music",
+    "interests.football",
+    "interests.travel",
+    "interests.food",
     "review.typing",
     "review.check",
     "review.exact",

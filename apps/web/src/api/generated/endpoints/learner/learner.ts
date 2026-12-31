@@ -24,6 +24,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  LearnerInterests,
   LearnerProfile,
   ProblemDetail
 } from '../../model';
@@ -71,7 +72,172 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getGetLearnerProfileUrl = () => {
+export const getGetLearnerInterestsUrl = () => {
+
+
+
+
+  return `/api/v1/me/interests`
+}
+
+export const getLearnerInterests = async ( options?: Parameters<typeof customFetch>[1]): Promise<LearnerInterests | void> => {
+
+  return customFetch<LearnerInterests | void>(getGetLearnerInterestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLearnerInterestsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/me/interests`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getLearnerInterests>>, ErrorType<ProblemDetail>>;
+    }
+
+
+export const getGetLearnerInterestsQueryOptions = <TData = Awaited<ReturnType<typeof getLearnerInterests>>, TError = ErrorType<ProblemDetail>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLearnerInterests>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLearnerInterestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLearnerInterests>>> = ({ signal }) => getLearnerInterests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLearnerInterests>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLearnerInterests>>, TError> }
+}
+
+export type GetLearnerInterestsQueryResult = NonNullable<Awaited<ReturnType<typeof getLearnerInterests>>>
+export type GetLearnerInterestsQueryError = ErrorType<ProblemDetail>
+
+
+export function useGetLearnerInterests<TData = Awaited<ReturnType<typeof getLearnerInterests>>, TError = ErrorType<ProblemDetail>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLearnerInterests>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLearnerInterests>>,
+          TError,
+          Awaited<ReturnType<typeof getLearnerInterests>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLearnerInterests>>, TError> }
+export function useGetLearnerInterests<TData = Awaited<ReturnType<typeof getLearnerInterests>>, TError = ErrorType<ProblemDetail>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLearnerInterests>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getLearnerInterests>>,
+          TError,
+          Awaited<ReturnType<typeof getLearnerInterests>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLearnerInterests>>, TError> }
+export function useGetLearnerInterests<TData = Awaited<ReturnType<typeof getLearnerInterests>>, TError = ErrorType<ProblemDetail>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLearnerInterests>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLearnerInterests>>, TError> }
+export function useGetLearnerInterests<TData = Awaited<ReturnType<typeof getLearnerInterests>>, TError = ErrorType<ProblemDetail>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getLearnerInterests>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLearnerInterests>>, TError> } {
+
+  const queryOptions = getGetLearnerInterestsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getLearnerInterests>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getPutLearnerInterestsUrl = () => {
+
+
+
+
+  return `/api/v1/me/interests`
+}
+
+/**
+ * Tạo hoặc thay thế chủ đề của chủ JWT. Dữ liệu không hợp lệ trả 400 INVALID_REQUEST.
+ */
+export const putLearnerInterests = async (learnerInterests: LearnerInterests, options?: Parameters<typeof customFetch>[1]): Promise<LearnerInterests> => {
+
+  return customFetch<LearnerInterests>(getPutLearnerInterestsUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(learnerInterests)
+  }
+);}
+
+
+
+
+
+export const getPutLearnerInterestsMutationKey = () => ['putLearnerInterests'] as const;
+
+export const getPutLearnerInterestsMutationOptions = <TError = ErrorType<ProblemDetail>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putLearnerInterests>>, TError,PutLearnerInterestsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof putLearnerInterests>>, TError,PutLearnerInterestsMutationVariables, TContext> => {
+
+const mutationKey = getPutLearnerInterestsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putLearnerInterests>>, PutLearnerInterestsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  putLearnerInterests(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutLearnerInterestsMutationResult = NonNullable<Awaited<ReturnType<typeof putLearnerInterests>>>
+    export type PutLearnerInterestsMutationBody = LearnerInterests
+    export type PutLearnerInterestsMutationError = ErrorType<ProblemDetail>
+    export type PutLearnerInterestsMutationVariables = {data: LearnerInterests}
+
+    /** Tạo hoặc thay thế chủ đề của chủ JWT. Dữ liệu không hợp lệ trả 400 INVALID_REQUEST. */
+export const usePutLearnerInterests = <TError = ErrorType<ProblemDetail>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putLearnerInterests>>, TError,PutLearnerInterestsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putLearnerInterests>>,
+        TError,
+        PutLearnerInterestsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutLearnerInterestsMutationOptions(options), queryClient);
+    }
+    export const getGetLearnerProfileUrl = () => {
 
 
 

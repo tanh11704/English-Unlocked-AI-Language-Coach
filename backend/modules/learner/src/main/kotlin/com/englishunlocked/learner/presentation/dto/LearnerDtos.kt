@@ -60,3 +60,12 @@ data class ReviewSettings(
     @param:JsonProperty("desiredRetention")
     val desiredRetention: Double,
 )
+
+@Schema(description = "Chọn ít nhất ba mã khác nhau hoặc nhập một chủ đề riêng.")
+data class LearnerInterests(
+    @field:ArraySchema(uniqueItems = true, schema = Schema(description = "tech, travel, football, food, music"))
+    @param:JsonProperty("tags")
+    val tags: Set<String>,
+    @param:JsonProperty("customText")
+    val customText: String? = null,
+)

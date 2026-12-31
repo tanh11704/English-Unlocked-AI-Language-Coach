@@ -24,6 +24,8 @@ struct MainTabView: View {
     switch tab {
     case .learn:
       VocabularyScreen(repository: environment.vocabulary)
+    case .ai:
+      InterestScreen(repository: environment.learnerRepository, editing: false)
     case .profile:
       ProfileView(appState: environment.appState, repository: environment.learnerRepository)
     default:
@@ -66,6 +68,11 @@ struct ProfileView: View {
             LearnerScreen(repository: repository)
           } label: {
             Label("learner.title", systemImage: "graduationcap")
+          }
+          NavigationLink {
+            InterestScreen(repository: repository, editing: true)
+          } label: {
+            Label("interests.title", systemImage: "heart")
           }
         }
         Section {

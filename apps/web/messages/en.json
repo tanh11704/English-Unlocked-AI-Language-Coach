@@ -1,4 +1,20 @@
 {
+  "interests": {
+    "title": "Interests",
+    "hint": "Choose at least 3 topics or enter your own.",
+    "custom": "Your own topic",
+    "save": "Save topics",
+    "saved": "Topics saved. See suggestions in AI Practice.",
+    "loading": "Loading topics…",
+    "loadError": "Couldn’t load topics.",
+    "flex": "Flex Talk suggestions",
+    "empty": "Choose topics in Profile to see suggestions here.",
+    "tech": "Technology",
+    "music": "Music",
+    "football": "Soccer",
+    "travel": "Travel",
+    "food": "Food"
+  },
   "review": {
     "typing": "Type the English word",
     "check": "Check",

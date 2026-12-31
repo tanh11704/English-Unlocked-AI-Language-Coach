@@ -21,3 +21,9 @@ Flyway và jOOQ dùng PostgreSQL qua Testcontainers. Nếu Docker CLI dùng OrbS
 export DOCKER_HOST="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ```
+
+## Chủ đề quan tâm · EUALC-27
+
+[Thiết kế và AC1](../../../docs/specs/EUALC-27.md) dùng GET và PUT `/api/v1/me/interests`. Chủ JWT chọn từ ba tag khác nhau hoặc nhập một chủ đề riêng. Danh sách mã được hỗ trợ gồm `tech`, `travel`, `football`, `food`, `music`. `custom` chỉ dùng nội bộ trong bảng `learner.learner_interest`. Dữ liệu độc lập với hồ sơ và cài đặt ôn tập. Flex Talk hiển thị lại những lựa chọn đã lưu.
+
+Chạy `mise exec -- ./gradlew :modules:learner:check :app:test --tests '*LearnerInterestsIT'` để kiểm tra quy tắc, hợp đồng và lưu trữ.
