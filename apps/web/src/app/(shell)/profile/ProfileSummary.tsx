@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { useMe } from "@/api/useMe";
 import { Button } from "@/components/ui/button";
+import { InterestSettings } from "../Interests";
 import { LearnerSettings } from "./LearnerSettings";
 
 export function ProfileSummary() {
@@ -66,6 +67,7 @@ function ProfileName() {
     <>
       <p className="wrap-anywhere text-lg font-semibold">{data?.displayName}</p>
       {data && <LearnerSettings key={data.id} />}
+      {data && <InterestSettings key={data.id} />}
     </>
   );
 }

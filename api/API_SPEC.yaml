@@ -768,6 +768,73 @@ paths:
                 $ref: "#/components/schemas/ProblemDetail"
       security:
       - bearerAuth: []
+  /api/v1/me/interests:
+    get:
+      tags:
+      - Learner
+      operationId: getLearnerInterests
+      responses:
+        "200":
+          description: Chủ đề quan tâm của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearnerInterests"
+        "204":
+          description: Chưa thiết lập chủ đề
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
+    put:
+      tags:
+      - Learner
+      description: Tạo hoặc thay thế chủ đề của chủ JWT. Dữ liệu không hợp lệ trả
+        400 INVALID_REQUEST.
+      operationId: putLearnerInterests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearnerInterests"
+        required: true
+      responses:
+        "200":
+          description: Chủ đề quan tâm của người dùng hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearnerInterests"
+        "400":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "401":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+        "500":
+          description: Lỗi theo RFC 9457
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+      security:
+      - bearerAuth: []
   /api/v1/me/learner-profile:
     get:
       tags:
@@ -1234,6 +1301,20 @@ components:
           $ref: "#/components/schemas/Card"
         intervals:
           $ref: "#/components/schemas/ReviewIntervals"
+    LearnerInterests:
+      required:
+      - tags
+      type: object
+      properties:
+        tags:
+          uniqueItems: true
+          type: array
+          items:
+            type: string
+            description: "tech, travel, football, food, music"
+        customText:
+          type: string
+      description: Chọn ít nhất ba mã khác nhau hoặc nhập một chủ đề riêng.
     LearnerProfile:
       required:
       - dailyMinutes

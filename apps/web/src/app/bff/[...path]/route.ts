@@ -12,6 +12,8 @@ const ALLOWED = new Set([
   "GET api/v1/reviews/due",
   "POST api/v1/reviews",
   "GET api/v1/me",
+  "GET api/v1/me/interests",
+  "PUT api/v1/me/interests",
   "GET api/v1/me/review-settings",
   "PUT api/v1/me/review-settings",
   "GET api/v1/me/learner-profile",

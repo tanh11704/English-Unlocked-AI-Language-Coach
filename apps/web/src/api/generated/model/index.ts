@@ -14,6 +14,7 @@ export * from './cardKind';
 export * from './deck';
 export * from './deckInput';
 export * from './dueReview';
+export * from './learnerInterests';
 export * from './learnerProfile';
 export * from './loginRequest';
 export * from './problemDetail';

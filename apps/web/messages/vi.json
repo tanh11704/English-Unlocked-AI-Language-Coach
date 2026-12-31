@@ -1,4 +1,20 @@
 {
+  "interests": {
+    "title": "Chủ đề quan tâm",
+    "hint": "Chọn ít nhất 3 chủ đề hoặc nhập một chủ đề riêng.",
+    "custom": "Chủ đề riêng",
+    "save": "Lưu chủ đề",
+    "saved": "Đã lưu chủ đề. Xem gợi ý trong Luyện AI.",
+    "loading": "Đang tải chủ đề…",
+    "loadError": "Chưa tải được chủ đề.",
+    "flex": "Gợi ý Flex Talk",
+    "empty": "Vào Cá nhân để chọn chủ đề bạn muốn nói.",
+    "tech": "Công nghệ",
+    "music": "Âm nhạc",
+    "football": "Bóng đá",
+    "travel": "Du lịch",
+    "food": "Đồ ăn"
+  },
   "review": {
     "typing": "Nhập từ tiếng Anh",
     "check": "Kiểm tra",
