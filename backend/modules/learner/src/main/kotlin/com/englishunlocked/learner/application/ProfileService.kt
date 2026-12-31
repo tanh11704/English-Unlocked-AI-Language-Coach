@@ -35,9 +35,10 @@ class ProfileService(
     fun save(
         id: LearnerId,
         profile: Profile,
-    ) {
+    ): Profile {
         requireActive(id)
         profiles.save(id, profile)
+        return checkNotNull(profiles.find(id))
     }
 
     private fun requireActive(id: LearnerId) {

@@ -2,6 +2,23 @@ import XCTest
 @testable import EnglishUnlocked
 
 final class LearnerDraftTests: XCTestCase {
+  func testCoachingPreferencesRoundTrip() throws {
+    var draft = LearnerDraft()
+    draft.profile.goals = ["CONVERSATION"]
+    XCTAssertEqual(draft.personality, .FRIENDLY_MENTOR)
+    XCTAssertEqual(draft.roastLevel, 1)
+    XCTAssertEqual(LearningProfile.personalityIdPayload.allCases.count, 8)
+    for style in LearningProfile.personalityIdPayload.allCases {
+      for level in 0...3 {
+        draft.personality = style
+        draft.roastLevel = level
+        let saved = LearnerDraft(try XCTUnwrap(draft.validated))
+        XCTAssertEqual(saved.personality, style)
+        XCTAssertEqual(saved.roastLevel, level)
+      }
+    }
+  }
+
   func testGoalsAndTimeBounds() {
     var draft = LearnerDraft()
     XCTAssertNil(draft.validated)

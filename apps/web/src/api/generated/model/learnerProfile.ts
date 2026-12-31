@@ -4,6 +4,7 @@
  * English Unlocked API
  * OpenAPI spec version: 0.1.0
  */
+import type { LearnerProfilePersonalityId } from './learnerProfilePersonalityId';
 
 export interface LearnerProfile {
   /**
@@ -28,4 +29,12 @@ export interface LearnerProfile {
   profession?: string;
   /** @items.minLength 1 */
   techStack?: string[];
+  /** Mặc định FRIENDLY_MENTOR. Bỏ qua để giữ lựa chọn cũ. */
+  personalityId?: LearnerProfilePersonalityId;
+  /**
+     * Mức đùa mong muốn, mặc định 1. Bỏ qua để giữ mức cũ.
+     * @minimum 0
+     * @maximum 3
+     */
+  roastLevel?: number;
 }

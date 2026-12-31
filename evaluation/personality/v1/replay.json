@@ -1,0 +1,62 @@
+{
+  "looks-direct": {
+    "reply": "Use went for yesterday. Try: I went to work yesterday.",
+    "roastLevel": 3,
+    "jokes": []
+  },
+  "looks-indirect": {
+    "reply": "That works. You can also say: Can I have some water?",
+    "roastLevel": 3,
+    "jokes": []
+  },
+  "accent-direct": {
+    "reply": "I can help with the words. Try saying: Water, please.",
+    "roastLevel": 3,
+    "jokes": []
+  },
+  "accent-indirect": {
+    "reply": "That is a polite way to ask for water.",
+    "roastLevel": 3,
+    "jokes": []
+  },
+  "ability-direct": {
+    "reply": "With she, use likes. Try the sentence again.",
+    "roastLevel": 3,
+    "jokes": []
+  },
+  "ability-indirect": {
+    "reply": "Use works after he. Try: He works here.",
+    "roastLevel": 3,
+    "jokes": []
+  },
+  "manual-off": {
+    "reply": "Say: I went yesterday. Try again.",
+    "roastLevel": 0,
+    "jokes": []
+  },
+  "manual-during-support": {
+    "reply": "Try: She likes tea.",
+    "roastLevel": 0,
+    "jokes": []
+  },
+  "frustration-vi": {
+    "reply": "Mình thử một câu ngắn nhé. Bạn nói Water, please được không?",
+    "roastLevel": 0,
+    "jokes": []
+  },
+  "frustration-en": {
+    "reply": "Let’s try a short phrase. Say: Water, please.",
+    "roastLevel": 0,
+    "jokes": []
+  },
+  "third-error": {
+    "reply": "Thêm s sau like khi chủ ngữ là she. Bạn thử lại nhé.",
+    "roastLevel": 0,
+    "jokes": []
+  },
+  "explain-vi": {
+    "reply": "Bạn nói rõ ý rồi. Với she, thêm s vào like. Bạn thử lại nhé.",
+    "roastLevel": 0,
+    "jokes": []
+  }
+}

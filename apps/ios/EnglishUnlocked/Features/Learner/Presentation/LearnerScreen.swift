@@ -34,6 +34,20 @@ struct LearnerScreen: View {
           Text("learner.hint")
         }
         Section {
+          Picker("learner.personality", selection: $draft.personality) {
+            ForEach(LearningProfile.personalityIdPayload.allCases, id: \.self) { style in
+              Text(LocalizedStringKey("learner.\(style.rawValue)")).tag(style)
+            }
+          }
+          Picker("learner.roast", selection: $draft.roastLevel) {
+            ForEach(0...3, id: \.self) { level in
+              Text(LocalizedStringKey("learner.level\(level)")).tag(level)
+            }
+          }
+        } footer: {
+          Text("learner.roastHint")
+        }
+        Section {
           TextField("learner.profession", text: $draft.profession)
           TextField("learner.stack", text: $draft.stack)
         } footer: {

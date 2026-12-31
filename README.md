@@ -33,6 +33,84 @@ Kiểm tra lint:
 ./gradlew ktlintFormat detekt
 ```
 
+## Cấu hình Live Evaluation cho Personality
+
+Chạy từ gốc repo trong cùng một terminal Bash hoặc Zsh. Nếu chỉ cần kiểm thử
+ngoại tuyến, chạy `AI_EVAL_LIVE=0 mise exec -- ./gradlew aiEval --agent=personality --suite=full`.
+Chế độ này dùng phản hồi mẫu và không cần bốn biến dưới đây.
+
+### 1. Chuẩn bị PostgreSQL và API key
+
+Với máy local, làm theo [hướng dẫn hạ tầng](infra/README.md) để khởi động
+PostgreSQL và chạy backend với profile local cho Flyway áp dụng migration.
+Nếu dùng DB có sẵn, thay URL và tên tài khoản mẫu bằng thông tin của môi trường đánh giá.
+
+| Biến | Giá trị cần dùng |
+|---|---|
+| `AI_EVAL_JDBC_URL` | URL JDBC của PostgreSQL, ví dụ `jdbc:postgresql://127.0.0.1:5432/english`. Không nhúng mật khẩu vào URL. |
+| `AI_EVAL_DB_USER` | Tài khoản PostgreSQL có quyền đọc `ai.ai_model_config`, `ai.budget` và `ai.ai_usage_log`. Compose local dùng `english`. |
+| `AI_EVAL_DB_PASSWORD` | Mật khẩu của tài khoản trên. Với Compose local, dùng `POSTGRES_PASSWORD` đã đặt khi khởi tạo volume. |
+| `AI_OPENAI_API_KEY` | Khóa API của dự án OpenAI được phép gọi model đã cấu hình. Có thể tạo tại [API keys](https://platform.openai.com/api-keys). |
+
+Kiểm tra trong PostgreSQL bằng truy vấn chỉ đọc sau.
+
+```sql
+SELECT task, provider, model, enabled FROM ai.ai_model_config WHERE task = 'CHAT_FAST';
+```
+
+Cần một dòng đang bật với provider `openai`, model khả dụng và đơn giá trong
+`params` theo [hướng dẫn AI Gateway](backend/modules/ai-gateway/README.md).
+Nếu kết quả trống, cần cấu hình task trước khi chạy live.
+
+### 2. Đặt biến cho phiên terminal
+
+Ví dụ sau dùng cấu hình Compose local. Nhập mật khẩu và API key khi terminal
+hỏi. Ký tự nhập sẽ được ẩn. Không ghi khóa vào README, lịch sử lệnh hoặc Git.
+
+```bash
+{
+  unset AI_EVAL_FIXTURE_ENDPOINT AI_EVAL_ROOT
+  export AI_EVAL_JDBC_URL="jdbc:postgresql://127.0.0.1:${POSTGRES_PORT:-5432}/english"
+  export AI_EVAL_DB_USER=english
+  printf 'Mật khẩu PostgreSQL > '
+  IFS= read -rs AI_EVAL_DB_PASSWORD
+  printf '\nOpenAI API key > '
+  IFS= read -rs AI_OPENAI_API_KEY
+  printf '\n'
+  export AI_EVAL_DB_PASSWORD AI_OPENAI_API_KEY
+}
+```
+
+Kiểm tra các biến trong môi trường chạy mà không in giá trị. Nếu thiếu biến,
+đặt lại trong chính terminal này. Lệnh kiểm tra chỉ xác nhận biến có nội dung.
+
+```bash
+mise exec -- python3 - <<'PY'
+import os
+names = ("AI_EVAL_JDBC_URL", "AI_EVAL_DB_USER", "AI_EVAL_DB_PASSWORD", "AI_OPENAI_API_KEY")
+missing = [name for name in names if not os.getenv(name, "").strip()]
+if missing:
+    raise SystemExit("Thiếu " + ", ".join(missing))
+print("Đã đặt đủ 4 biến.")
+PY
+```
+
+### 3. Chạy đánh giá và dọn biến
+
+**Live có thể phát sinh phí.** Lệnh dưới đây chạy 12 ca. Đổi `full` thành
+`smoke` để chỉ chạy 10 ca đầu. Kiểm tra báo cáo có `provider=live`.
+Prompt v1 vẫn là `DRAFT`. Xem [cách đọc kết quả Safety](evaluation/README.md).
+
+```bash
+AI_EVAL_LIVE=1 mise exec -- ./gradlew aiEval --agent=personality --suite=full
+```
+
+Sau khi chạy xong, xóa các biến khỏi phiên terminal.
+
+```bash
+unset AI_OPENAI_API_KEY AI_EVAL_JDBC_URL AI_EVAL_DB_USER AI_EVAL_DB_PASSWORD
+```
+
 ## CI backend
 
 Hai workflow chạy trên mọi pull request và khi merge lên `main`. Commit mới trên cùng PR hủy lần chạy cũ; mỗi lượt chạy trên `main` có group riêng nên không bị hủy.

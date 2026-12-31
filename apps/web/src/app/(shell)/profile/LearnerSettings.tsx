@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { getLearnerProfile, putLearnerProfile } from "@/api/generated/endpoints/learner/learner";
-import type { LearnerProfile } from "@/api/generated/model";
+import { LearnerProfilePersonalityId, type LearnerProfile } from "@/api/generated/model";
 import { Button } from "@/components/ui/button";
 
 type Profile = LearnerProfile;
@@ -41,6 +41,8 @@ export function LearnerSettings() {
 
 function Editor({ profile }: { profile: Profile }) {
   const t = useTranslations("learner");
+  const [personalityId, setPersonality] = useState(profile.personalityId);
+  const [roastLevel, setRoast] = useState(profile.roastLevel);
   const [minutes, setMinutes] = useState(String(profile.dailyMinutes));
   const [status, setStatus] = useState<"saving" | "saved" | "invalid" | "saveError" | null>(null);
   const saving = status === "saving";
@@ -55,7 +57,7 @@ function Editor({ profile }: { profile: Profile }) {
       return;
     }
     const body = {
-      ...profile, goals, dailyMinutes,
+      ...profile, goals, dailyMinutes, personalityId, roastLevel,
       locale: String(form.get("locale")),
       profession: String(form.get("profession")).trim() || undefined,
       techStack: String(form.get("stack")).split(",").map((v) => v.trim()).filter(Boolean),
@@ -95,6 +97,25 @@ function Editor({ profile }: { profile: Profile }) {
           <input id="daily" className={field} type="number" inputMode="numeric" min={5} max={240}
             value={minutes} onChange={(e) => setMinutes(e.target.value)} aria-describedby="daily-hint" />
           <p className="mt-2 text-sm text-muted-foreground" id="daily-hint">{t("hint")}</p>
+        </div>
+        <label>{t("personality")}
+          <select className={field} value={personalityId ?? "FRIENDLY_MENTOR"}
+            onChange={(event) => setPersonality(LearnerProfilePersonalityId[event.target.value as LearnerProfilePersonalityId])}>
+            {Object.values(LearnerProfilePersonalityId).map((id) => (
+              <option key={id} value={id}>{t(id)}</option>
+            ))}
+          </select>
+        </label>
+        <div>
+          <label>{t("roast")}
+            <select className={field} aria-describedby="roast-hint" value={roastLevel ?? 1}
+              onChange={(event) => setRoast(Number(event.target.value))}>
+              {([0, 1, 2, 3] as const).map((level) => (
+                <option key={level} value={level}>{t(`level${level}`)}</option>
+              ))}
+            </select>
+          </label>
+          <p id="roast-hint" className="mt-2 text-sm text-muted-foreground">{t("roastHint")}</p>
         </div>
         <label>{t("profession")}<input name="profession" className={field} defaultValue={profile.profession} /></label>
         <label>{t("stack")}<input name="stack" className={field} placeholder={t("example")}

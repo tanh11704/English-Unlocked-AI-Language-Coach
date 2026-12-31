@@ -1,4 +1,8 @@
 {
+  "coaching": {
+    "serious": "Keep it serious",
+    "seriousOn": "Jokes are off for this session."
+  },
   "interests": {
     "title": "Interests",
     "hint": "Choose at least 3 topics or enter your own.",
@@ -117,6 +121,22 @@
     "SPEAKING": "Speaking"
   },
   "learner": {
+    "personality": "Coaching style",
+    "roast": "Humor during corrections",
+    "roastHint": "Choose 0 to focus on corrections. The HR recruiter and IELTS examiner always stay serious.",
+    "FRIENDLY_MENTOR": "Friendly Mentor",
+    "SARCASTIC_FRIEND": "Sarcastic Friend",
+    "SENIOR_DEVELOPER": "Senior Developer",
+    "STRICT_TEACHER": "Strict Teacher",
+    "HR_RECRUITER": "HR Recruiter",
+    "TECHNICAL_LEAD": "Technical Lead",
+    "CHILL_BUDDY": "Chill Buddy",
+    "IELTS_EXAMINER": "IELTS Examiner",
+    "level0": "0 · No jokes",
+    "level1": "1 · Light teasing",
+    "level2": "2 · Roast",
+    "level3": "3 · Max",
+
     "title": "Learning profile",
     "goals": "What do you want to do in English?",
     "conversation": "Have everyday conversations",

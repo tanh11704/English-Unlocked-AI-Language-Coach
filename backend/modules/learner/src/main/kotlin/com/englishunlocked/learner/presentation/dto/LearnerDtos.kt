@@ -1,5 +1,6 @@
 package com.englishunlocked.learner.presentation.dto
 
+import com.englishunlocked.learner.domain.Personality
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.ArraySchema
 import io.swagger.v3.oas.annotations.media.Schema
@@ -44,6 +45,15 @@ data class LearnerProfile(
         @Size(min = 1)
         String,
     >? = null,
+    @field:Schema(
+        implementation = Personality::class,
+        description = "Mặc định FRIENDLY_MENTOR. Bỏ qua để giữ lựa chọn cũ.",
+    )
+    @param:JsonProperty("personalityId")
+    val personalityId: String? = null,
+    @field:Schema(minimum = "0", maximum = "3", description = "Mức đùa mong muốn, mặc định 1. Bỏ qua để giữ mức cũ.")
+    @param:JsonProperty("roastLevel")
+    val roastLevel: Int? = null,
 )
 
 @Schema(name = "ReviewSettings")

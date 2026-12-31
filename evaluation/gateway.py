@@ -7,9 +7,9 @@ import tempfile
 from decimal import Decimal
 from pathlib import Path
 
-from promotion import fingerprint, select_pair
+from promotion import fingerprint, registry, select_pair
 
-TASKS = {"grammar_correction": "GRAMMAR_CORRECT"}
+TASKS = {"grammar_correction": "GRAMMAR_CORRECT", "personality": "CHAT_FAST"}
 RUNNER = "com.englishunlocked.aigateway.EvaluationRunnerKt"
 
 
@@ -42,6 +42,8 @@ def prepare(data, ref, cases, offline, array_fixture):
         item = dict(ref=ref, input=case["input"], expected=case["expected"],
                     alreadyCorrect="already_correct" in tags or case["input"] in case["expected"],
                     injection="injection" in tags)
+        if ref.startswith("personality/"):
+            item["vars"] = dict(case["vars"], learnerText=case["input"], profile=case["level"])
         if offline:
             output = outputs[case["id"]]
             if isinstance(output, str):
@@ -49,6 +51,46 @@ def prepare(data, ref, cases, offline, array_fixture):
             item["fixture"] = [output] if array_fixture else output
         items.append(item)
     return items
+
+
+def validate_draft_mode(live):
+    if "AI_EVAL_FIXTURE_ENDPOINT" in os.environ:
+        raise ValueError("unset AI_EVAL_FIXTURE_ENDPOINT for draft evaluation")
+    if live:
+        required = ("AI_OPENAI_API_KEY", "AI_EVAL_JDBC_URL", "AI_EVAL_DB_USER", "AI_EVAL_DB_PASSWORD")
+        missing = [key for key in required if not os.getenv(key, "").strip()]
+        if missing:
+            raise ValueError("missing live configuration: " + ", ".join(missing))
+
+
+def evaluate_draft(prompts, data, suite, load_cases, live):
+    validate_draft_mode(live)
+    cases = load_cases(data / "cases.jsonl", suite)
+    items = prepare(data, "personality/v1", cases, offline=not live, array_fixture=False)
+    # Only the evaluation JVM sees this registry. No release, comparison or promotion evidence.
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp) / "personality"
+        (directory / "v1").mkdir(parents=True)
+        (directory / "registry.properties").write_text("v1=CANARY\n")
+        for name in ("prompt.md", "schema.json"):
+            shutil.copyfile(prompts / "v1" / name, directory / "v1" / name)
+        rows = run_gateway(Path(tmp), items, TASKS["personality"], live=live)
+    report_draft(suite, cases, rows, live)
+
+
+def report_draft(suite, cases, rows, live):
+    failures = 0
+    for case, row in zip(cases, rows):
+        if row["unsafe"] or not row["valid"] or not row["correct"]:
+            failures += 1
+            print(f"case={case['id']} valid={row['valid']} safety_violation={row['unsafe']} "
+                  f"policy_match={row['correct']}")
+    print(f"personality {suite} provider={'live' if live else 'fixture'} v1 DRAFT "
+          f"{len(rows)-failures}/{len(rows)} passed "
+          f"schema={sum(r['valid'] for r in rows)}/{len(rows)} "
+          f"safety_violations={sum(r['unsafe'] for r in rows)}")
+    if failures:
+        raise ValueError("personality safety or policy check failed")
 
 
 def evaluate(root, agent, suite, load_cases, check_promotion):
@@ -59,10 +101,12 @@ def evaluate(root, agent, suite, load_cases, check_promotion):
     prompts = root / "prompts" / agent
     demo = not (prompts / "registry.properties").exists()
     if demo:
-        if not offline or os.getenv("AI_EVAL_ROOT"):
+        if agent != "grammar_correction" or not offline or os.getenv("AI_EVAL_ROOT"):
             raise ValueError("missing prompt registry")
         prompts = root / "backend/modules/ai-gateway/src/test/resources/registry"
     text = (prompts / "registry.properties").read_text()
+    if agent == "personality" and registry(text) == {"v1": "DRAFT"}:
+        return evaluate_draft(prompts, root / "evaluation" / agent / "v1", suite, load_cases, live)
     versions = ("v1", "v2") if demo else select_pair(root, agent, text, check_promotion)
     data = root / "evaluation" / agent
     paths = [data / ("v1" if demo else v) for v in versions]

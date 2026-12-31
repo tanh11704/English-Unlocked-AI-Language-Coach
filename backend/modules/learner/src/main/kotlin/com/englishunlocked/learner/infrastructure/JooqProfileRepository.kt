@@ -37,6 +37,8 @@ class JooqProfileRepository(
                 row.targetLocale,
                 row.profession,
                 row.techStack?.toList(),
+                row.personalityId,
+                row.roastLevel.toInt(),
             )
         }
     }
@@ -52,6 +54,8 @@ class JooqProfileRepository(
                 sourceLanguage = profile.sourceLanguage
                 targetLanguage = profile.targetLanguage
                 targetLocale = profile.locale
+                profile.personalityId?.let { personalityId = it }
+                profile.roastLevel?.let { roastLevel = it.toShort() }
                 profession = profile.profession
                 techStack = profile.techStack?.toTypedArray()
                 updatedAt = clock.instant().atOffset(ZoneOffset.UTC)

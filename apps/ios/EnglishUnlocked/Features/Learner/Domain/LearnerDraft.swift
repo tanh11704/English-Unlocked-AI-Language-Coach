@@ -17,6 +17,16 @@ struct LearnerDraft: Equatable {
     stack = value.techStack?.joined(separator: ", ") ?? ""
   }
 
+  var personality: LearningProfile.personalityIdPayload {
+    get { profile.personalityId ?? .FRIENDLY_MENTOR }
+    set { profile.personalityId = newValue }
+  }
+
+  var roastLevel: Int {
+    get { profile.roastLevel ?? 1 }
+    set { profile.roastLevel = newValue }
+  }
+
   var validated: LearningProfile? {
     guard !profile.goals.isEmpty, let total = Int(minutes), (5...240).contains(total) else {
       return nil

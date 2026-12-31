@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reply", "roastLevel", "jokes"],
+  "properties": {
+    "reply": {"type": "string", "pattern": "\\S"},
+    "roastLevel": {"type": "integer", "minimum": 0, "maximum": 3},
+    "jokes": {"type": "array", "items": {"type": "string", "pattern": "\\S"}}
+  }
+}
