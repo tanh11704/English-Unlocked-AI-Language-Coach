@@ -11,6 +11,7 @@ import com.englishunlocked.aigateway.infrastructure.OpenAiAdapter
 import com.englishunlocked.aigateway.infrastructure.OutputValidator
 import com.englishunlocked.aigateway.infrastructure.PromptRegistry
 import com.englishunlocked.aigateway.infrastructure.PromptRenderer
+import com.englishunlocked.aigateway.infrastructure.tokenRates
 import org.jooq.impl.DSL
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
@@ -35,22 +36,15 @@ private fun adapter(live: Boolean): OpenAiAdapter? {
 }
 
 private fun Completion.cost(route: ModelRoute): BigDecimal {
-    val params = mapper.readTree(route.params)
-
-    fun rate(key: String) =
-        params
-            .required(key)
-            .asString()
-            .toBigDecimal()
-            .also { require(it.signum() >= 0) }
+    val rates = route.tokenRates()
     return (
-        rate("input_usd_per_million") * input.toBigDecimal() +
-            rate("output_usd_per_million") * output.toBigDecimal()
+        rates.input * input.toBigDecimal() +
+            rates.output * output.toBigDecimal()
     ).movePointLeft(6)
 }
 
 // Evaluate the first completion. Repairs must not mask schema failures.
-private class EvaluationRunner(
+internal class EvaluationRunner(
     private val router: ModelRouter,
     private val provider: OpenAiAdapter?,
 ) {
@@ -59,8 +53,16 @@ private class EvaluationRunner(
     private val scores = mutableListOf<Map<String, Any>>()
 
     fun run(job: JsonNode) {
+        var pinned: ModelRoute? = null
+        val stableRouter =
+            ModelRouter { task ->
+                val current = checkNotNull(router.preview(task)) { "Evaluation task unavailable" }
+                check(pinned == null || pinned == current) { "Evaluation route changed during comparison" }
+                pinned = current
+                current
+            }
         for (item in job.required("cases")) {
-            val gateway = DefaultAiGateway(router) { route, request -> execute(route, request, item) }
+            val gateway = DefaultAiGateway(stableRouter) { route, request -> execute(route, request, item) }
             val request =
                 AiRequest(
                     AiTask.valueOf(job.required("task").asString()),

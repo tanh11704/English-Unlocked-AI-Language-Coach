@@ -53,7 +53,12 @@ Task Gradle luôn tính lại kết quả từ gateway.
 Chỉ bật `AI_EVAL_LIVE=1` khi được phép gọi dịch vụ có tính phí. Cần registry
 thật, `AI_EVAL_JDBC_URL`, `AI_EVAL_DB_USER`, `AI_EVAL_DB_PASSWORD` và
 `AI_OPENAI_API_KEY` từ môi trường bảo mật. JooqModelRouter đọc model và giá
-từ `ai_model_config`. Chi phí tính theo token trả về. Harness không ghi usage
+từ `ai_model_config` và kiểm tra ngân sách GLOBAL trước mỗi case. Tài khoản
+đánh giá cần đọc được `ai.budget` và `ai.ai_usage_log` sau migration EUALC-35.
+Runner giữ cùng provider, model và params trong một lượt so sánh. Nếu cấu hình
+hoặc ngân sách buộc đổi route, runner dừng trước lần gọi kế tiếp và không
+xuất bằng chứng mới. Bước kiểm tra này không ghi `ai.budget_audit`.
+Chi phí tính theo token trả về. Harness không ghi usage
 vào database production. Khi chạy full cho cặp ACTIVE và CANARY, chuẩn bị ít
 nhất 50 case injection và 15% case đa đáp án.
 

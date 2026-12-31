@@ -51,3 +51,15 @@ Từ root, chạy `mise exec -- ./gradlew aiEval --suite=smoke`.
 [Hướng dẫn evaluation](../../../evaluation/README.md) mô tả fixture, cấu hình live
 và điều kiện promote. Runner nằm trên test classpath, dùng gateway và chấm
 phản hồi đầu tiên theo schema trước repair. Nó không đi kèm jar production.
+
+## Budget Guard · EUALC-35
+
+[Thiết kế và quyết định ngưỡng](../../../docs/specs/EUALC-35.md). Sau migration, bảng `ai.budget` trống nên gateway giữ nguyên hành vi cũ. Để bật kiểm soát chi phí cho một kỳ, cấu hình các bước sau.
+
+1. Tạo cấu hình đích đang bật trong `ai.ai_model_config`. Chọn model tương thích với prompt và schema gốc, có đơn giá thấp hơn. Gateway so sánh giá trên một triệu token trong `params`. Cả hai đơn giá phải không tăng và ít nhất một giá phải giảm. Nếu giá bằng nhau hoặc một giá tăng, gateway dừng trước khi gọi và không ghi audit chuyển model. Tên provider được so sánh không phân biệt chữ hoa thường.
+2. Đặt `degrade_to` của task gốc bằng **tên task đích**. Cấu hình cả `OUTPUT_REPAIR` nếu cần sửa output khi vượt ngân sách.
+3. Đặt `limit_usd` cho `DAILY` hoặc `MONTHLY` theo lịch UTC dựa trên thời gian PostgreSQL. Dùng `GLOBAL` với `scope_ref` null hoặc `USER` với UUID chuẩn của người dùng. Lượt gọi thiếu userId chỉ xét GLOBAL.
+
+Trước mỗi lượt, nếu có hạn mức bị vượt (> 100%), router chọn đích một lần và ghi quyết định vào `ai.budget_audit`. Nếu đích thiếu, bị tắt hoặc trùng provider và model gốc, gateway dừng trước khi gọi provider. Lượt chính trả null, lượt sửa báo output không hợp lệ. Chi phí vẫn ghi theo task gốc với model thực dùng. Các lượt đang xử lý chưa có chi phí trong log nên ngân sách không phải trần chi tiêu tuyệt đối.
+
+Chạy `mise exec -- ./gradlew :modules:ai-gateway:check :modules:ai-gateway:jacocoTestReport :app:test` với Docker để kiểm tra migration, routing, coverage domain và ArchUnit.

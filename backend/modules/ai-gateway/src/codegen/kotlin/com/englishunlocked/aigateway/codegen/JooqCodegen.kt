@@ -48,7 +48,7 @@ private fun configuration(
                     Database()
                         .withName("org.jooq.meta.postgres.PostgresDatabase")
                         .withInputSchema("ai")
-                        .withIncludes("ai_model_config|ai_usage_log"),
+                        .withIncludes("ai_model_config|ai_usage_log|budget|budget_audit"),
                 ).withGenerate(
                     Generate()
                         .withJavaTimeTypes(true)
