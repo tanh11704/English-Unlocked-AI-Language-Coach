@@ -124,7 +124,7 @@ struct MicCheckView: View {
       Text(verbatim: MicCheckContent.samplePrompt)
         .font(DesignTokens.Typography.title)
         .foregroundStyle(DesignTokens.Color.foreground)
-        .accessibilityRepresentation { EnglishSpeechLabel() }
+        .accessibilityRepresentation { EnglishSpeechLabel(spoken: MicCheckContent.samplePromptSpoken) }
       paragraph("micCheck.blankHint")
         .accessibilityLabel(Text("micCheck.blankHintSpoken"))
       paragraph("micCheck.anyLanguage")
@@ -196,17 +196,4 @@ struct MicCheckView: View {
     let text = raw ? keyOrText : LocalizedKey(keyOrText).text
     AccessibilityNotification.Announcement(text).post()
   }
-}
-
-/// Phần tử VoiceOver cho câu mẫu: đọc "Hello, my name is" bằng giọng tiếng Anh, không đọc dấu "…".
-private struct EnglishSpeechLabel: UIViewRepresentable {
-  func makeUIView(context: Context) -> UILabel {
-    let label = UILabel()
-    label.text = MicCheckContent.samplePrompt
-    label.accessibilityAttributedLabel = MicCheckContent.samplePromptAccessibilityLabel
-    label.accessibilityLanguage = MicCheckContent.speechLanguage
-    return label
-  }
-
-  func updateUIView(_ label: UILabel, context: Context) {}
 }

@@ -66,6 +66,12 @@ Chạy `mise exec -- ./gradlew :modules:ai-gateway:check :modules:ai-gateway:jac
 
 ## Cấu hình Personality · EUALC-28
 
+Với `CHAT_FAST` và `personality/*`, `ProfileAwareGateway` trong `:app` thay
+`personalityId` và `roastLevel` của caller bằng giá trị đã lưu trong hồ sơ khi request có
+`userId` ([EUALC-29](../../../docs/specs/EUALC-29.md)). Giá trị của caller chỉ được dùng khi
+thiếu `userId` hoặc người học chưa có hồ sơ. Tài khoản không hoạt động nhận lỗi 401
+trước khi gọi model.
+
 Với `CHAT_FAST` và `personality/v1`, caller cung cấp `personalityId`, `roastLevel`,
 `turnsSinceLastJoke` (khoảng cách từ lượt đùa gần nhất, dùng 3 nếu chưa đùa)
 và `clearErrorCount` từ trạng thái phiên. Không lấy các bộ đếm từ văn bản người học.

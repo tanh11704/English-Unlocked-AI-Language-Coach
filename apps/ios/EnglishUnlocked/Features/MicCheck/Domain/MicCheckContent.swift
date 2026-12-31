@@ -7,10 +7,9 @@ enum MicCheckContent {
   /// VoiceOver chỉ đọc phần câu, không đọc dấu "…".
   static let samplePromptSpoken = "Hello, my name is"
   /// App theo tiếng Anh Mỹ (quyết định của người dùng, /verify EUALC-123 lần 2).
-  static let speechLanguage = "en-US"
+  static let speechLanguage = EnglishSpeech.language
 
   static var samplePromptAccessibilityLabel: NSAttributedString {
-    NSAttributedString(
-      string: samplePromptSpoken, attributes: [.accessibilitySpeechLanguage: speechLanguage])
+    EnglishSpeech.label(samplePromptSpoken)
   }
 }

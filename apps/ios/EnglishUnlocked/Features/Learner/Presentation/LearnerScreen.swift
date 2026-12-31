@@ -36,14 +36,22 @@ struct LearnerScreen: View {
         Section {
           Picker("learner.personality", selection: $draft.personality) {
             ForEach(LearningProfile.personalityIdPayload.allCases, id: \.self) { style in
-              Text(LocalizedStringKey("learner.\(style.rawValue)")).tag(style)
+              Text(LocalizedStringKey("learner." + style.rawValue)).tag(style)
             }
           }
           Picker("learner.roast", selection: $draft.roastLevel) {
             ForEach(0...3, id: \.self) { level in
-              Text(LocalizedStringKey("learner.level\(level)")).tag(level)
+              Text(LocalizedStringKey("learner.level" + String(level))).tag(level)
             }
           }
+          VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("learner.preview").font(DesignTokens.Typography.headline).accessibilityAddTraits(.isHeader)
+            english(String(localized: "preview.sample")).foregroundStyle(DesignTokens.Color.mutedForeground)
+            english(String(localized: "preview.correction")).bold()
+            Text(feedback).accessibilityIdentifier("preview.feedback")
+          }
+          .font(DesignTokens.Typography.body)
+          .foregroundStyle(DesignTokens.Color.foreground)
         } footer: {
           Text("learner.roastHint")
         }
@@ -90,6 +98,20 @@ struct LearnerScreen: View {
     .onChange(of: message) {
       if let message { AccessibilityNotification.Announcement(message.text).post() }
     }
+  }
+
+  /// Câu tiếng Anh được VoiceOver đọc bằng giọng Anh.
+  private func english(_ sentence: String) -> some View {
+    Text(verbatim: sentence).accessibilityRepresentation { EnglishSpeechLabel(spoken: sentence) }
+  }
+
+  private var feedback: String {
+    let style = draft.personality
+    var lines = [NSLocalizedString("preview." + style.rawValue, comment: "")]
+    if style != .HR_RECRUITER && style != .IELTS_EXAMINER && draft.roastLevel > 0 {
+      lines.append(NSLocalizedString("preview.joke" + String(draft.roastLevel), comment: ""))
+    }
+    return lines.joined(separator: "\n")
   }
 
   private func goal(_ code: String, _ title: LocalizedStringKey) -> some View {

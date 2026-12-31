@@ -34,3 +34,11 @@ Chạy `mise exec -- ./gradlew :modules:learner:check :app:test --tests '*Learne
 `personalityId` và `roastLevel`. Client cũ có thể bỏ qua cả hai trường khi PUT.
 Mã ngoài danh sách hoặc mức ngoài 0–3 trả `400 INVALID_REQUEST`.
 Web và iOS hiển thị lựa chọn trong Hồ sơ học tập và lưu cùng các mục tiêu.
+
+Theo [EUALC-29](../../../docs/specs/EUALC-29.md), web và iOS hiển thị ví dụ sửa lỗi
+ngay khi chọn phong cách hoặc mức đùa. Thay đổi bản xem trước không ghi hồ sơ.
+
+`ProfileService` triển khai hợp đồng công khai `learner.api.CoachingPreferencesQueries`
+để `:app` lấy phong cách và mức đùa đã lưu cho lượt trò chuyện kế tiếp. Kết quả là `null` khi
+chưa có mục tiêu học, kể cả khi đã lưu `review-settings`. Tài khoản không hoạt động
+bị từ chối với `UNAUTHENTICATED`.

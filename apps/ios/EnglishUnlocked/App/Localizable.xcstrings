@@ -953,6 +953,23 @@
         }
       }
     },
+    "learner.preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction preview"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem trước cách sửa lỗi"
+          }
+        }
+      }
+    },
     "learner.profession": {
       "extractionState": "manual",
       "localizations": {
@@ -1850,6 +1867,227 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tiến độ"
+          }
+        }
+      }
+    },
+    "preview.CHILL_BUDDY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I get it! Just swap “go” for “went” because it happened yesterday."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nghe là biết chuyện hôm qua rồi. Đổi “go” thành “went” là ổn nhé!"
+          }
+        }
+      }
+    },
+    "preview.FRIENDLY_MENTOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good use of “Yesterday”! It’s in the past, so change “go” to “went”. Try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn dùng “Yesterday” đúng rồi! Chuyện đã qua nên đổi “go” thành “went”. Thử nói lại nhé."
+          }
+        }
+      }
+    },
+    "preview.HR_RECRUITER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You made the timing clear. When describing yesterday’s work, use “went” instead of “go”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã nêu rõ thời gian. Khi kể việc hôm qua, hãy dùng “went” thay cho “go”."
+          }
+        }
+      }
+    },
+    "preview.IELTS_EXAMINER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The meaning is clear. For grammar, use the simple past with “Yesterday”. Change “go” to “went”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ý rõ ràng. Về ngữ pháp, “Yesterday” cần thì quá khứ đơn. Dùng “went” thay cho “go”."
+          }
+        }
+      }
+    },
+    "preview.SARCASTIC_FRIEND": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yesterday” is right. Let’s get “go” into the past too. Use “went”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yesterday” chuẩn rồi. Giờ cho “go” về quá khứ thành “went” nhé."
+          }
+        }
+      }
+    },
+    "preview.SENIOR_DEVELOPER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yesterday” works. One small fix for the past tense is to replace “go” with “went”."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yesterday” đúng rồi. Chỉ cần sửa một chỗ để câu ở thì quá khứ, đổi “go” thành “went”."
+          }
+        }
+      }
+    },
+    "preview.STRICT_TEACHER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yesterday” signals the past. Use “went” instead of “go”. Repeat the sentence."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Yesterday” chỉ quá khứ. Dùng “went” thay cho “go”. Đọc lại cả câu."
+          }
+        }
+      }
+    },
+    "preview.TECHNICAL_LEAD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The timing is clear. Change “go” to “went” to match “Yesterday”, then check the sentence."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời điểm đã rõ. Đổi “go” thành “went” cho khớp với “Yesterday”, rồi kiểm tra lại câu."
+          }
+        }
+      }
+    },
+    "preview.correction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday I went to work."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday I went to work."
+          }
+        }
+      }
+    },
+    "preview.joke1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Go” is a little late for yesterday."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Go” hơi trễ hẹn với hôm qua rồi."
+          }
+        }
+      }
+    },
+    "preview.joke2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Go” is still downloading yesterday’s update!"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Go” vẫn đang tải bản cập nhật của hôm qua!"
+          }
+        }
+      }
+    },
+    "preview.joke3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Go” booked a ticket for yesterday and boarded the train to tomorrow!"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Go” đặt vé về hôm qua mà leo nhầm tàu tới ngày mai!"
+          }
+        }
+      }
+    },
+    "preview.sample": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday I go to work."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday I go to work."
           }
         }
       }

@@ -35,7 +35,7 @@ data class AiRequest(
     val vars: Map<String, String> = emptyMap(),
 )
 
-internal val AiRequest.isPersonality: Boolean
+val AiRequest.isPersonality: Boolean
     get() = promptRef.startsWith("personality/")
 
 interface AiGateway {

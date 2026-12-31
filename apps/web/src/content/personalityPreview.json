@@ -1,0 +1,30 @@
+{
+  "sample": "Yesterday I go to work.",
+  "correction": "Yesterday I went to work.",
+  "vi": {
+    "FRIENDLY_MENTOR": "Bạn dùng “Yesterday” đúng rồi! Chuyện đã qua nên đổi “go” thành “went”. Thử nói lại nhé.",
+    "SARCASTIC_FRIEND": "“Yesterday” chuẩn rồi. Giờ cho “go” về quá khứ thành “went” nhé.",
+    "SENIOR_DEVELOPER": "“Yesterday” đúng rồi. Chỉ cần sửa một chỗ để câu ở thì quá khứ, đổi “go” thành “went”.",
+    "STRICT_TEACHER": "“Yesterday” chỉ quá khứ. Dùng “went” thay cho “go”. Đọc lại cả câu.",
+    "HR_RECRUITER": "Bạn đã nêu rõ thời gian. Khi kể việc hôm qua, hãy dùng “went” thay cho “go”.",
+    "TECHNICAL_LEAD": "Thời điểm đã rõ. Đổi “go” thành “went” cho khớp với “Yesterday”, rồi kiểm tra lại câu.",
+    "CHILL_BUDDY": "Nghe là biết chuyện hôm qua rồi. Đổi “go” thành “went” là ổn nhé!",
+    "IELTS_EXAMINER": "Ý rõ ràng. Về ngữ pháp, “Yesterday” cần thì quá khứ đơn. Dùng “went” thay cho “go”.",
+    "joke1": "“Go” hơi trễ hẹn với hôm qua rồi.",
+    "joke2": "“Go” vẫn đang tải bản cập nhật của hôm qua!",
+    "joke3": "“Go” đặt vé về hôm qua mà leo nhầm tàu tới ngày mai!"
+  },
+  "en": {
+    "FRIENDLY_MENTOR": "Good use of “Yesterday”! It’s in the past, so change “go” to “went”. Try again.",
+    "SARCASTIC_FRIEND": "“Yesterday” is right. Let’s get “go” into the past too. Use “went”.",
+    "SENIOR_DEVELOPER": "“Yesterday” works. One small fix for the past tense is to replace “go” with “went”.",
+    "STRICT_TEACHER": "“Yesterday” signals the past. Use “went” instead of “go”. Repeat the sentence.",
+    "HR_RECRUITER": "You made the timing clear. When describing yesterday’s work, use “went” instead of “go”.",
+    "TECHNICAL_LEAD": "The timing is clear. Change “go” to “went” to match “Yesterday”, then check the sentence.",
+    "CHILL_BUDDY": "I get it! Just swap “go” for “went” because it happened yesterday.",
+    "IELTS_EXAMINER": "The meaning is clear. For grammar, use the simple past with “Yesterday”. Change “go” to “went”.",
+    "joke1": "“Go” is a little late for yesterday.",
+    "joke2": "“Go” is still downloading yesterday’s update!",
+    "joke3": "“Go” booked a ticket for yesterday and boarded the train to tomorrow!"
+  }
+}

@@ -1,5 +1,6 @@
 package com.englishunlocked.learner.infrastructure
 
+import com.englishunlocked.learner.api.CoachingPreferences
 import com.englishunlocked.learner.application.ProfileRepository
 import com.englishunlocked.learner.domain.LearnerId
 import com.englishunlocked.learner.domain.Profile
@@ -16,6 +17,17 @@ class JooqProfileRepository(
     private val contexts: ObjectProvider<DSLContext>,
     private val clock: Clock,
 ) : ProfileRepository {
+    override fun coachingPreferences(id: LearnerId): CoachingPreferences? {
+        val db = contexts.getObject()
+        // A settings-only row is not an onboarded profile.
+        return db
+            .select(LEARNER_PROFILE.PERSONALITY_ID, LEARNER_PROFILE.ROAST_LEVEL)
+            .from(LEARNER_PROFILE)
+            .where(LEARNER_PROFILE.USER_ID.eq(id.value))
+            .andExists(db.selectOne().from(LEARNING_GOAL).where(LEARNING_GOAL.USER_ID.eq(id.value)))
+            .fetchOne { CoachingPreferences(it.value1(), it.value2().toInt()) }
+    }
+
     override fun find(id: LearnerId): Profile? {
         val db = contexts.getObject()
         val row = db.selectFrom(LEARNER_PROFILE).where(LEARNER_PROFILE.USER_ID.eq(id.value)).fetchOne() ?: return null

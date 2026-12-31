@@ -123,6 +123,7 @@
   "learner": {
     "personality": "Coaching style",
     "roast": "Humor during corrections",
+    "preview": "Correction preview",
     "roastHint": "Choose 0 to focus on corrections. The HR recruiter and IELTS examiner always stay serious.",
     "FRIENDLY_MENTOR": "Friendly Mentor",
     "SARCASTIC_FRIEND": "Sarcastic Friend",

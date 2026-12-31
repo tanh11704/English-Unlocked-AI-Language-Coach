@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { getLearnerProfile, putLearnerProfile } from "@/api/generated/endpoints/learner/learner";
 import { LearnerProfilePersonalityId, type LearnerProfile } from "@/api/generated/model";
+import { PersonalityPreview } from "./PersonalityPreview";
 import { Button } from "@/components/ui/button";
 
 type Profile = LearnerProfile;
@@ -117,6 +118,7 @@ function Editor({ profile }: { profile: Profile }) {
           </label>
           <p id="roast-hint" className="mt-2 text-sm text-muted-foreground">{t("roastHint")}</p>
         </div>
+        <PersonalityPreview style={personalityId ?? "FRIENDLY_MENTOR"} level={roastLevel ?? 1} />
         <label>{t("profession")}<input name="profession" className={field} defaultValue={profile.profession} /></label>
         <label>{t("stack")}<input name="stack" className={field} placeholder={t("example")}
           defaultValue={profile.techStack?.join(", ")} /></label>

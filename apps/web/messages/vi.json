@@ -123,6 +123,7 @@
   "learner": {
     "personality": "Phong cách hướng dẫn",
     "roast": "Mức đùa khi sửa lỗi",
+    "preview": "Xem trước cách sửa lỗi",
     "roastHint": "Chọn mức 0 nếu bạn muốn tập trung vào lời sửa. Nhà tuyển dụng và giám khảo IELTS luôn giữ giọng nghiêm túc.",
     "FRIENDLY_MENTOR": "Người hướng dẫn thân thiện",
     "SARCASTIC_FRIEND": "Bạn hay cà khịa",
