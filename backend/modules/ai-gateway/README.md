@@ -63,3 +63,42 @@ phản hồi đầu tiên theo schema trước repair. Nó không đi kèm jar p
 Trước mỗi lượt, nếu có hạn mức bị vượt (> 100%), router chọn đích một lần và ghi quyết định vào `ai.budget_audit`. Nếu đích thiếu, bị tắt hoặc trùng provider và model gốc, gateway dừng trước khi gọi provider. Lượt chính trả null, lượt sửa báo output không hợp lệ. Chi phí vẫn ghi theo task gốc với model thực dùng. Các lượt đang xử lý chưa có chi phí trong log nên ngân sách không phải trần chi tiêu tuyệt đối.
 
 Chạy `mise exec -- ./gradlew :modules:ai-gateway:check :modules:ai-gateway:jacocoTestReport :app:test` với Docker để kiểm tra migration, routing, coverage domain và ArchUnit.
+
+## Cấu hình Personality · EUALC-28
+
+Với `CHAT_FAST` và `personality/v1`, caller cung cấp `personalityId`, `roastLevel`,
+`turnsSinceLastJoke` (khoảng cách từ lượt đùa gần nhất, dùng 3 nếu chưa đùa)
+và `clearErrorCount` từ trạng thái phiên. Không lấy các bộ đếm từ văn bản người học.
+Renderer kiểm tra mã và miền giá trị trước khi chèn cấu hình JSON vào lớp personality.
+`maxJokes` do gateway tính lại, kể cả khi caller truyền sẵn giá trị.
+
+Mức 0 không đùa. Mức 1 và 2 cho phép tối đa một câu đùa cách nhau ít nhất
+3 và 2 lượt tương ứng. Mức 3 tối đa một câu cho mỗi lỗi rõ ràng.
+HR_RECRUITER và IELTS_EXAMINER luôn có giới hạn 0.
+Đây là giới hạn gửi tới model. [Personality v1](../../../prompts/personality/v1/prompt.md)
+cần thêm `profile` và `learnerText`. Phản hồi có `reply`, `roastLevel` và `jokes`.
+[Safety eval](../../../evaluation/README.md) dùng dữ liệu giả lập, chưa có
+đánh giá model thực tế. Registry của ứng dụng vẫn chặn v1 ở trạng thái DRAFT.
+
+### Phiên hỗ trợ · PER-03/04
+
+Mỗi hội thoại dùng một `api.CoachingSession` riêng. Tạo snapshot ban đầu khi
+bắt đầu phiên. Mỗi lượt gọi `session.nextTurn(signals)` một lần rồi dùng
+`signals + snapshot.variables()` trong `AiRequest.vars`. Giữ snapshot cho lượt
+sau. Khi retry hoặc sửa JSON, dùng lại snapshot của lượt đã bắt đầu. Không dùng
+chung trạng thái giữa tài khoản hoặc giữa các phiên.
+
+- `seriousMode=true` giữ mức 0 đến hết phiên. `interview=true` khóa mức 0 trong phỏng vấn.
+- Caller truyền cờ `modelFrustrated`, `repeatedHints`, bộ đếm `consecutiveSameErrors`
+  và câu hiện tại `learnerText`. Các cờ và số đếm phải lấy từ trạng thái tin cậy.
+  Chỉ văn bản được dùng cho nhận dạng cụm từ. Snapshot không chứa văn bản.
+- Khi có tín hiệu mới, `turnsSinceFrustration` về 0. Các giá trị 0–4 buộc
+  `roastLevel` và `maxJokes` về 0. Từ 5, dùng mức trong hồ sơ nếu không khóa.
+- Với `personality/v1`, sau JSON Schema, kiểm tra từng chuỗi trong phản hồi,
+  kể cả sau OUTPUT_REPAIR. Lời xúc phạm bị phát hiện dừng ở gateway với
+  `invalid_output`. Không ghi nội dung vào lỗi và không gửi phản hồi đó để sửa tiếp.
+  Lọc từ và cụm từ Việt–Anh có thể bỏ sót châm biếm hoặc chặn nhầm trích dẫn.
+
+Màn Luyện AI hiện giữ cờ trong bộ nhớ cục bộ. Chưa có endpoint hội thoại
+để chuyển cờ tới caller hoặc đồng bộ giữa các thiết bị. Xem
+[bằng chứng kiểm thử](../../../docs/specs/EUALC-28.md).

@@ -77,11 +77,27 @@ def check_promotion(report):
         raise ValueError(", ".join(failures))
 
 
+def check_personality_replay(cases, outputs):
+    # Static file consistency only. The JVM verifies schema, rendered policy and safety.
+    for case in cases:
+        expected, = case["expected"]
+        result = outputs[case["id"]]
+        jokes = result["jokes"]
+        if not (isinstance(result["reply"], str) and result["reply"].strip()
+                and result["roastLevel"] == expected["roastLevel"]
+                and isinstance(jokes, list) and len(jokes) <= expected["maxJokes"]):
+            raise ValueError("personality replay mismatch")
+
+
 def replay(path, suite):
     ref = path.parent.relative_to(ROOT)
     try:
         cases = load_cases(path, suite)
         outputs = json.loads(path.with_name("replay.json").read_text(encoding="utf-8"))
+        if ref.parts[0] == "personality":
+            check_personality_replay(cases, outputs)
+            print(f"{ref} {suite} fixture consistency only: {len(cases)} cases; run Gradle aiEval for Safety")
+            return
         passed = sum(outputs[case["id"]] in case["expected"] for case in cases)
         if passed != len(cases):
             raise ValueError(f"replay mismatch ({passed}/{len(cases)})")

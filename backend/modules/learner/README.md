@@ -27,3 +27,10 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 [Thiết kế và AC1](../../../docs/specs/EUALC-27.md) dùng GET và PUT `/api/v1/me/interests`. Chủ JWT chọn từ ba tag khác nhau hoặc nhập một chủ đề riêng. Danh sách mã được hỗ trợ gồm `tech`, `travel`, `football`, `food`, `music`. `custom` chỉ dùng nội bộ trong bảng `learner.learner_interest`. Dữ liệu độc lập với hồ sơ và cài đặt ôn tập. Flex Talk hiển thị lại những lựa chọn đã lưu.
 
 Chạy `mise exec -- ./gradlew :modules:learner:check :app:test --tests '*LearnerInterestsIT'` để kiểm tra quy tắc, hợp đồng và lưu trữ.
+
+## Phong cách hướng dẫn · EUALC-28
+
+[Thiết kế PER-01/02](../../../docs/specs/EUALC-28.md) mở rộng hồ sơ bằng
+`personalityId` và `roastLevel`. Client cũ có thể bỏ qua cả hai trường khi PUT.
+Mã ngoài danh sách hoặc mức ngoài 0–3 trả `400 INVALID_REQUEST`.
+Web và iOS hiển thị lựa chọn trong Hồ sơ học tập và lưu cùng các mục tiêu.

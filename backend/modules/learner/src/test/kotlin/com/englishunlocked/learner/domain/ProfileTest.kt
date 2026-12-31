@@ -41,4 +41,19 @@ class ProfileTest {
         assertThrows<InvalidRequestException> { profile.copy(locale = "") }
         assertThrows<InvalidRequestException> { profile.copy(techStack = listOf(" ")) }
     }
+
+    @Test
+    fun validatesCoachingPreferences() {
+        for (style in Personality.entries) {
+            for (level in 0..3) {
+                val edited = profile.copy(personalityId = style.name, roastLevel = level)
+                assertEquals(style.name, edited.personalityId)
+                assertEquals(level, edited.roastLevel)
+            }
+        }
+        assertThrows<InvalidRequestException> { profile.copy(personalityId = "UNKNOWN") }
+        for (level in listOf(-1, 4)) {
+            assertThrows<InvalidRequestException> { profile.copy(roastLevel = level) }
+        }
+    }
 }

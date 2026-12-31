@@ -60,3 +60,36 @@ for (const width of [375, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+for (const width of [375, 1280]) {
+  test(`lưu phong cách và mức đùa rồi mở lại ở ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 820 });
+    let profile: unknown;
+    await page.route("**/bff/api/v1/me/learner-profile", (route) => {
+      if (route.request().method() === "PUT") profile = route.request().postDataJSON();
+      return route.fulfill(profile ? { json: profile } : { status: 204 });
+    });
+    await page.goto("/login?next=%2Fprofile");
+    await page.getByLabel("Email").fill("an@example.com");
+    await page.getByLabel("Mật khẩu").fill("mat-khau-dung");
+    await page.getByRole("button", { name: "Đăng nhập" }).click();
+    const open = page.getByRole("button", { name: "Hồ sơ học tập" });
+    await open.click();
+    await page.getByLabel("Giao tiếp hằng ngày").check();
+    const style = page.getByLabel("Phong cách hướng dẫn");
+    const level = page.getByLabel("Mức đùa khi sửa lỗi");
+    await expect(style.locator("option")).toHaveCount(8);
+    await expect(level.locator("option")).toHaveCount(4);
+    await expect(style).toHaveValue("FRIENDLY_MENTOR");
+    await expect(level).toHaveValue("1");
+    await style.selectOption("CHILL_BUDDY");
+    await level.selectOption("0");
+    await page.getByRole("button", { name: "Lưu hồ sơ" }).click();
+    await expect(page.getByText("Đã lưu hồ sơ học tập.")).toBeVisible();
+    expect(profile).toMatchObject({ personalityId: "CHILL_BUDDY", roastLevel: 0 });
+    await page.reload();
+    await open.click();
+    await expect(style).toHaveValue("CHILL_BUDDY");
+    await expect(level).toHaveValue("0");
+  });
+}

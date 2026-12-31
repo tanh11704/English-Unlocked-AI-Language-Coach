@@ -2,12 +2,18 @@ package com.englishunlocked.aigateway.infrastructure
 
 import com.englishunlocked.aigateway.api.AiRequest
 import com.englishunlocked.aigateway.api.AiTask
+import com.englishunlocked.aigateway.api.CoachingSession
+import com.englishunlocked.aigateway.api.isPersonality
+import com.englishunlocked.aigateway.domain.CoachingSafety.SUPPORT_TURNS
+import com.englishunlocked.aigateway.domain.CoachingSafety.flag
+import com.englishunlocked.aigateway.domain.TeachingStyle
 import tools.jackson.databind.json.JsonMapper
 
 internal class RenderedPrompt(
     val system: String,
     val user: String,
     val schema: String,
+    val policy: Map<String, String>? = null,
 )
 
 internal class PromptRenderer {
@@ -19,25 +25,48 @@ internal class PromptRenderer {
         version: PromptVersion,
         request: AiRequest,
     ): RenderedPrompt {
+        val policy = if (request.isPersonality) personalityPolicy(request) else null
+        val values = if (policy == null) request.vars else request.vars + policy
         val instructions =
-            variable.replace(assemble(version)) { match ->
+            variable.replace(assemble(version, policy)) { match ->
                 val key = match.groupValues[1]
-                require(key in request.vars) { "Missing required prompt variable" }
+                require(key in values) { "Missing required prompt variable" }
                 "user_content[\"$key\"]"
             }
         require("{{" !in instructions) { "Malformed prompt variable" }
-        val context = if (request.task == AiTask.CHAT_FAST) budget(request.vars) else request.vars
-        return RenderedPrompt(instructions + "\n\n" + version.schema, wrap(context), version.schema)
+        val context = if (request.task == AiTask.CHAT_FAST) budget(values) else values
+        return RenderedPrompt(instructions + "\n\n" + version.schema, wrap(context), version.schema, policy)
     }
 
-    private fun assemble(version: PromptVersion): String {
+    private fun personalityPolicy(request: AiRequest): Map<String, String> {
+        require(request.task == AiTask.CHAT_FAST)
+        val vars = request.vars
+        val style = TeachingStyle.valueOf(vars.getValue("personalityId"))
+        val session = CoachingSession(vars.flag("seriousMode"), vars["turnsSinceFrustration"]?.toInt() ?: SUPPORT_TURNS)
+        val level = session.effectiveLevel(vars)
+        val limit =
+            style.maxJokes(
+                level,
+                vars.getValue("turnsSinceLastJoke").toInt(),
+                vars.getValue("clearErrorCount").toInt(),
+            )
+        return mapOf("personalityId" to style.name, "roastLevel" to level.toString(), "maxJokes" to limit.toString())
+    }
+
+    private fun assemble(
+        version: PromptVersion,
+        policy: Map<String, String>?,
+    ): String {
         val template = version.template.trim().replace("\r\n", "\n")
         require(template.isNotBlank()) { "Empty prompt" }
         if (version.legacy) return template
         val blocks = template.lines()
         val sections = if ("---" in blocks) template.split("\n---\n") else blocks
         require(sections.size == Layer.entries.size && sections.none { it.isBlank() }) { "Incomplete prompt layers" }
-        return sections.joinToString("\n\n")
+        return Layer.entries.joinToString("\n\n") { layer ->
+            val block = sections[layer.ordinal]
+            if (layer == Layer.PERSONALITY && policy != null) block + "\n" + json.writeValueAsString(policy) else block
+        }
     }
 
     private enum class Layer { BASE, METHOD, PERSONALITY, PROFILE, MEMORY, TOPIC, CORRECTION }

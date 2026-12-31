@@ -1,4 +1,8 @@
 {
+  "coaching": {
+    "serious": "Nghiêm túc giúp tôi",
+    "seriousOn": "Đã tắt đùa trong phiên này."
+  },
   "interests": {
     "title": "Chủ đề quan tâm",
     "hint": "Chọn ít nhất 3 chủ đề hoặc nhập một chủ đề riêng.",
@@ -117,6 +121,22 @@
     "SPEAKING": "Nói"
   },
   "learner": {
+    "personality": "Phong cách hướng dẫn",
+    "roast": "Mức đùa khi sửa lỗi",
+    "roastHint": "Chọn mức 0 nếu bạn muốn tập trung vào lời sửa. Nhà tuyển dụng và giám khảo IELTS luôn giữ giọng nghiêm túc.",
+    "FRIENDLY_MENTOR": "Người hướng dẫn thân thiện",
+    "SARCASTIC_FRIEND": "Bạn hay cà khịa",
+    "SENIOR_DEVELOPER": "Lập trình viên kỳ cựu",
+    "STRICT_TEACHER": "Giáo viên nghiêm khắc",
+    "HR_RECRUITER": "Nhà tuyển dụng",
+    "TECHNICAL_LEAD": "Trưởng nhóm kỹ thuật",
+    "CHILL_BUDDY": "Bạn đồng hành thoải mái",
+    "IELTS_EXAMINER": "Giám khảo IELTS",
+    "level0": "0 · Không đùa",
+    "level1": "1 · Cà khịa nhẹ",
+    "level2": "2 · Roast",
+    "level3": "3 · Tối đa",
+
     "title": "Hồ sơ học tập",
     "goals": "Bạn muốn làm gì bằng tiếng Anh?",
     "conversation": "Giao tiếp hằng ngày",

@@ -2,6 +2,7 @@ package com.englishunlocked.aigateway.infrastructure
 
 import com.englishunlocked.aigateway.api.AiRequest
 import com.englishunlocked.aigateway.api.AiTask
+import com.englishunlocked.aigateway.api.isPersonality
 import com.englishunlocked.aigateway.application.ModelRoute
 import com.englishunlocked.aigateway.application.ModelRouter
 import java.math.RoundingMode
@@ -64,6 +65,9 @@ internal class RecordedProvider(
             completion = result
             status = "invalid_output"
             val valid = validator.accepts(result.content)
+            if (valid && request.isPersonality) {
+                validator.requireSafeFeedback(result.content)
+            }
             if (valid) status = "success"
             return Attempt(result.content, valid)
         }

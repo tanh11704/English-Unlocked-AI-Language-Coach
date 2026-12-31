@@ -3,6 +3,7 @@ import SwiftUI
 struct InterestScreen: View {
   let repository: LearnerRepository
   let editing: Bool
+  @State private var seriousMode = false
   @State private var draft = InterestDraft()
   @State private var loaded = false
   @State private var failed = false
@@ -11,6 +12,11 @@ struct InterestScreen: View {
 
   var body: some View {
     Form {
+      if !editing {
+        Section {
+          SeriousHelpButton(seriousMode: $seriousMode)
+        }
+      }
       if failed {
         Text("interests.loadError")
         Button("learner.retry") { Task { await load() } }
@@ -86,5 +92,20 @@ struct InterestScreen: View {
       try await repository.saveInterests(topics)
       message = LocalizedKey("interests.saved")
     } catch { message = LocalizedKey("learner.saveError") }
+  }
+}
+
+struct SeriousHelpButton: View {
+  @Binding var seriousMode: Bool
+
+  var body: some View {
+    if seriousMode {
+      Text("coaching.seriousOn")
+    } else {
+      Button("coaching.serious") {
+        seriousMode = true
+        AccessibilityNotification.Announcement(LocalizedKey("coaching.seriousOn").text).post()
+      }
+    }
   }
 }

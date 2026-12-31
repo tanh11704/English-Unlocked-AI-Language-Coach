@@ -73,6 +73,58 @@ class LearnerProfileIT(
     private fun readProfile() = mvc.get(path) { header("Authorization", authorization) }
 
     @Test
+    fun personalityDefaultsForNewProfile() {
+        save().andExpect { status { isOk() } }
+        readProfile().andExpect {
+            status { isOk() }
+            jsonPath("$.personalityId") { value("FRIENDLY_MENTOR") }
+            jsonPath("$.roastLevel") { value(1) }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "FRIENDLY_MENTOR", "SARCASTIC_FRIEND", "SENIOR_DEVELOPER", "STRICT_TEACHER",
+            "HR_RECRUITER", "TECHNICAL_LEAD", "CHILL_BUDDY", "IELTS_EXAMINER",
+        ],
+    )
+    fun personalityRoundTrip(id: String) {
+        save(work = """, "personalityId":"$id"""").andExpect { status { isOk() } }
+        readProfile().andExpect {
+            status { isOk() }
+            jsonPath("$.personalityId") { value(id) }
+        }
+    }
+
+    @Test
+    fun personalityRejectsUnknownId() {
+        save(work = """, "personalityId":"UNKNOWN"""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errorCode") { value("INVALID_REQUEST") }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [0, 1, 2, 3])
+    fun roastLevelRoundTrip(level: Int) {
+        save(work = """, "roastLevel":$level""").andExpect { status { isOk() } }
+        readProfile().andExpect {
+            status { isOk() }
+            jsonPath("$.roastLevel") { value(level) }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = [-1, 4])
+    fun roastLevelRejectsOutOfRange(level: Int) {
+        save(work = """, "roastLevel":$level""").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.errorCode") { value("INVALID_REQUEST") }
+        }
+    }
+
+    @Test
     fun ac1PersistsMultipleGoals() {
         save(goals = """["CONVERSATION","INTERVIEW"]""").andExpect { status { isOk() } }
         readProfile().andExpect {
@@ -141,5 +193,19 @@ class LearnerProfileIT(
                 contentType = MediaType.APPLICATION_JSON
                 content = "{}"
             }.andExpect { status { isUnauthorized() } }
+    }
+
+    @Test
+    fun personalitySurvivesUpdatesFromOlderClients() {
+        save(work = """, "personalityId":"CHILL_BUDDY", "roastLevel":0""").andExpect { status { isOk() } }
+        save(minutes = 45).andExpect {
+            status { isOk() }
+            jsonPath("$.personalityId") { value("CHILL_BUDDY") }
+            jsonPath("$.roastLevel") { value(0) }
+        }
+        readProfile().andExpect {
+            jsonPath("$.dailyMinutes") { value(45) }
+            jsonPath("$.roastLevel") { value(0) }
+        }
     }
 }

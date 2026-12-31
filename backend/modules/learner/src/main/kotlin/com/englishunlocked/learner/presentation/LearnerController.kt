@@ -64,11 +64,7 @@ class LearnerController(
     )
     fun getLearnerProfile(): ResponseEntity<LearnerProfile> {
         val profile = service.find(currentLearner()) ?: return ResponseEntity.noContent().build()
-        return ResponseEntity.ok(
-            with(profile) {
-                LearnerProfile(goals, dailyMinutes, sourceLanguage, targetLanguage, locale, profession, techStack)
-            },
-        )
+        return ResponseEntity.ok(profile.toDto())
     }
 
     @PutMapping("/api/v1/me/learner-profile")
@@ -124,9 +120,31 @@ class LearnerController(
     ): ResponseEntity<LearnerProfile> {
         val profile =
             with(learnerProfile) {
-                Profile(goals, dailyMinutes, sourceLanguage, targetLanguage, locale, profession, techStack)
+                Profile(
+                    goals,
+                    dailyMinutes,
+                    sourceLanguage,
+                    targetLanguage,
+                    locale,
+                    profession,
+                    techStack,
+                    personalityId,
+                    roastLevel,
+                )
             }
-        service.save(currentLearner(), profile)
-        return ResponseEntity.ok(learnerProfile)
+        return ResponseEntity.ok(service.save(currentLearner(), profile).toDto())
     }
+
+    private fun Profile.toDto() =
+        LearnerProfile(
+            goals,
+            dailyMinutes,
+            sourceLanguage,
+            targetLanguage,
+            locale,
+            profession,
+            techStack,
+            personalityId,
+            roastLevel,
+        )
 }

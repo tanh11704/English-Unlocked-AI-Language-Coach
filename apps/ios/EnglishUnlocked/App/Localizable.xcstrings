@@ -69,6 +69,40 @@
         }
       }
     },
+    "coaching.serious": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it serious"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nghiêm túc giúp tôi"
+          }
+        }
+      }
+    },
+    "coaching.seriousOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jokes are off for this session."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tắt đùa trong phiên này."
+          }
+        }
+      }
+    },
     "comingSoon.ai": {
       "extractionState": "manual",
       "localizations": {
@@ -511,6 +545,142 @@
         }
       }
     },
+    "learner.CHILL_BUDDY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chill Buddy"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đồng hành thoải mái"
+          }
+        }
+      }
+    },
+    "learner.FRIENDLY_MENTOR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friendly Mentor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Người hướng dẫn thân thiện"
+          }
+        }
+      }
+    },
+    "learner.HR_RECRUITER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HR Recruiter"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhà tuyển dụng"
+          }
+        }
+      }
+    },
+    "learner.IELTS_EXAMINER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IELTS Examiner"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giám khảo IELTS"
+          }
+        }
+      }
+    },
+    "learner.SARCASTIC_FRIEND": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcastic Friend"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn hay cà khịa"
+          }
+        }
+      }
+    },
+    "learner.SENIOR_DEVELOPER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senior Developer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lập trình viên kỳ cựu"
+          }
+        }
+      }
+    },
+    "learner.STRICT_TEACHER": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strict Teacher"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giáo viên nghiêm khắc"
+          }
+        }
+      }
+    },
+    "learner.TECHNICAL_LEAD": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Technical Lead"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trưởng nhóm kỹ thuật"
+          }
+        }
+      }
+    },
     "learner.accent": {
       "extractionState": "manual",
       "localizations": {
@@ -647,6 +817,74 @@
         }
       }
     },
+    "learner.level0": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 · No jokes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 · Không đùa"
+          }
+        }
+      }
+    },
+    "learner.level1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 · Light teasing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 · Cà khịa nhẹ"
+          }
+        }
+      }
+    },
+    "learner.level2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · Roast"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · Roast"
+          }
+        }
+      }
+    },
+    "learner.level3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · Max"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · Tối đa"
+          }
+        }
+      }
+    },
     "learner.loadError": {
       "extractionState": "manual",
       "localizations": {
@@ -698,6 +936,23 @@
         }
       }
     },
+    "learner.personality": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coaching style"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phong cách hướng dẫn"
+          }
+        }
+      }
+    },
     "learner.profession": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +983,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Thử lại"
+          }
+        }
+      }
+    },
+    "learner.roast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humor during corrections"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức đùa khi sửa lỗi"
+          }
+        }
+      }
+    },
+    "learner.roastHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose 0 to focus on corrections. The HR recruiter and IELTS examiner always stay serious."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn mức 0 nếu bạn muốn tập trung vào lời sửa. Nhà tuyển dụng và giám khảo IELTS luôn giữ giọng nghiêm túc."
           }
         }
       }
