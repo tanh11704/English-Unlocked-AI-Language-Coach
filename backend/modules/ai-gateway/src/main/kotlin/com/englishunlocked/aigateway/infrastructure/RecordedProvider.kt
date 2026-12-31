@@ -4,7 +4,6 @@ import com.englishunlocked.aigateway.api.AiRequest
 import com.englishunlocked.aigateway.api.AiTask
 import com.englishunlocked.aigateway.application.ModelRoute
 import com.englishunlocked.aigateway.application.ModelRouter
-import tools.jackson.databind.json.JsonMapper
 import java.math.RoundingMode
 import kotlin.time.TimeSource
 
@@ -13,7 +12,6 @@ internal class RecordedProvider(
     private val recorder: UsageRecorder,
     private val router: ModelRouter = ModelRouter { null },
 ) {
-    private val json = JsonMapper.builder().build()
     private val registry = PromptRegistry()
     private val renderer = PromptRenderer()
 
@@ -27,7 +25,7 @@ internal class RecordedProvider(
         val first = attempt(route, request, prompt, validator)
         if (first.valid) return first.content
         check(request.task != AiTask.OUTPUT_REPAIR) { "Invalid AI output" }
-        val repairRoute = checkNotNull(router.route(AiTask.OUTPUT_REPAIR)) { "Invalid AI output" }
+        val repairRoute = checkNotNull(router.route(AiTask.OUTPUT_REPAIR, request.userId)) { "Invalid AI output" }
         val repairRequest = request.copy(task = AiTask.OUTPUT_REPAIR)
         val repairPrompt = renderer.repair(prompt, first.content)
         val repaired = attempt(repairRoute, repairRequest, repairPrompt, validator)
@@ -46,10 +44,7 @@ internal class RecordedProvider(
         prompt: RenderedPrompt,
         validator: OutputValidator,
     ): Attempt {
-        val params = json.readTree(route.params)
-        val inputRate = params.required("input_usd_per_million").asString().toBigDecimal()
-        val outputRate = params.required("output_usd_per_million").asString().toBigDecimal()
-        require(inputRate.signum() >= 0 && outputRate.signum() >= 0)
+        val rates = route.tokenRates()
         val start = TimeSource.Monotonic.markNow()
         var completion: Completion? = null
         var status = "provider_error"
@@ -58,7 +53,7 @@ internal class RecordedProvider(
             AutoCloseable {
                 val input = completion?.input ?: 0
                 val output = completion?.output ?: 0
-                val total = inputRate * input.toBigDecimal() + outputRate * output.toBigDecimal()
+                val total = rates.input * input.toBigDecimal() + rates.output * output.toBigDecimal()
                 val cost = total.movePointLeft(USD_SCALE).setScale(USD_SCALE, RoundingMode.HALF_UP)
                 val latency = start.elapsedNow().inWholeMilliseconds.toInt()
                 val usage = Usage(request.task, route, input, output, latency, cost, status)

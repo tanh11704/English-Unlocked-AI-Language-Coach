@@ -1,6 +1,7 @@
 import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
+    jacoco
     id("eu.module-conventions")
 }
 
@@ -65,4 +66,32 @@ rootProject.tasks.named<Exec>("aiEval") {
     doFirst {
         environment("AI_EVAL_CLASSPATH", evaluationClasspath.asPath)
     }
+}
+
+val domainClasses =
+    sourceSets.main.get().output.classesDirs.asFileTree.matching {
+        include("com/englishunlocked/aigateway/domain/**")
+    }
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(domainClasses)
+    reports.xml.required.set(true)
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(domainClasses)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+tasks.check {
+    dependsOn(tasks.jacocoTestCoverageVerification)
 }
