@@ -1,5 +1,18 @@
 {
   "review": {
+    "typing": "Nhập từ tiếng Anh",
+    "check": "Kiểm tra",
+    "exact": "Chính xác",
+    "near": "Gần đúng",
+    "incorrect": "Chưa đúng",
+    "suggestHard": "Gợi ý: Hard",
+    "typed": "Bạn gõ",
+    "expected": "Đáp án đúng",
+    "missing": "Thiếu chữ {added}",
+    "extra": "Thừa chữ {removed}",
+    "replace": "Thay chữ {removed} bằng {added}",
+    "space": "dấu cách",
+    "compare": "So sánh các phần được đánh dấu.",
     "title": "Ôn tập",
     "hint": "Thử nhớ trước khi xem đáp án",
     "show": "Xem đáp án",

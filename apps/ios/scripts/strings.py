@@ -13,6 +13,19 @@ APP = ROOT / "apps/ios/EnglishUnlocked/App"
 WEB = ROOT / "apps/web/messages"
 
 FROM_WEB = [
+    "review.typing",
+    "review.check",
+    "review.exact",
+    "review.near",
+    "review.incorrect",
+    "review.suggestHard",
+    "review.typed",
+    "review.expected",
+    "review.missing",
+    "review.extra",
+    "review.replace",
+    "review.space",
+    "review.compare",
     "review.title",
     "review.hint",
     "review.show",
