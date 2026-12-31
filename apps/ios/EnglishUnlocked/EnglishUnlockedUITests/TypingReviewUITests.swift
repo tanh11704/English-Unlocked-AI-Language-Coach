@@ -31,7 +31,11 @@ final class TypingReviewUITests: XCTestCase {
     app.buttons["Lưu thẻ"].tap()
     let card = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "apple")).firstMatch
     XCTAssertTrue(card.waitForExistence(timeout: 10))
-    app.navigationBars.buttons.firstMatch.tap()
+    // Xcode 27.2 on CI does not always expose the system back button to XCTest.
+    let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+    let across = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
+    edge.press(forDuration: 0.05, thenDragTo: across)
+    XCTAssertTrue(create.waitForExistence(timeout: 10))
     let start = app.buttons["Ôn tập"]
     XCTAssertTrue(start.waitForExistence(timeout: 5))
     start.tap()
