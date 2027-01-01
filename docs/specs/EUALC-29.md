@@ -33,7 +33,7 @@ mise exec -- pnpm --dir apps/web test:e2e personality-preview.spec.ts
 ```
 
 Trên iOS dùng `xcodebuild test` với scheme `EnglishUnlocked` và
-`-only-testing:EnglishUnlockedUITests/PersonalityPreviewUITests/testPreviewChangesBeforeSaving`.
+`-only-testing:EnglishUnlockedUITests/PersonalityPreviewUITests/testPreviewLabelsSentencesAndChangesBeforeSaving`.
 Kiểm tra thủ công thêm độ dễ hiểu của từng giọng phản hồi và độ nổi bật
 của câu đúng khi tăng cỡ chữ. Chưa đánh giá với người học thật.
 

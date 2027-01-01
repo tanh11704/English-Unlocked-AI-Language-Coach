@@ -84,5 +84,6 @@ Lần đầu XCUITest mất focus bàn phím ở ô tên bộ thẻ trước khi
 - TypingAnswerTests/testSpellingAndChangedRange đạt cả 6 trường hợp.
 - AC1 · testAC1SuggestHardAndAllowGood đạt trong 87,138 giây.
 - AC2 · testAC2ShowMissingLetterAfterSubmission đạt trong 57,423 giây.
+- Từ 01/01/2027, hai test này gộp thành `testShowMissingLetterSuggestHardAndAllowGood` để iOS CI mở app ít lần hơn, các điều kiểm tra giữ nguyên.
 - `python3 apps/ios/scripts/strings.py --check` đạt.
 - Hồi quy với `test-without-building -only-testing:EnglishUnlockedTests -only-testing:EnglishUnlockedUITests/ReviewUITests` đạt 132/132 unit test và testRecallBeforeRating (51,199 giây). Không chạy toàn bộ UI suite. Chưa kiểm tra thủ công VoiceOver và Dynamic Type.

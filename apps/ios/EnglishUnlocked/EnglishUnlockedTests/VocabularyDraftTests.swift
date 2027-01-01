@@ -14,6 +14,34 @@ final class VocabularyDraftTests: XCTestCase {
     XCTAssertEqual(input.back, "nước")
   }
 
+  /// Nghĩa tiếng Việt quyết định thẻ có được ôn bằng cách gõ đáp án hay không.
+  func testVietnameseMeaningSurvivesSaveReloadAndEdit() async throws {
+    let repository = VocabularyRepository(
+      auth: AuthSession(repository: StubAuthRepository(), store: InMemoryTokenStore(), onSessionExpired: {}),
+      url: nil)
+    var deckDraft = VocabularyDraft(deck: nil)
+    deckDraft.fields = ["name": "Fruit"]
+    try await repository.saveDeck(deckDraft)
+    let decks = try await repository.decks()
+    let deck = try XCTUnwrap(decks.first)
+
+    var draft = VocabularyDraft(card: nil)
+    draft.fields = ["front": "apple", "back": "noun", "meaningVi": " quả táo "]
+    try await repository.saveCard(draft, in: deck.id)
+    let saved = try await repository.cards(deck.id)
+    XCTAssertEqual(saved.map(\.meaningVi), ["quả táo"])
+    let due = try await repository.dueReviews()
+    XCTAssertEqual(due.map(\.card.meaningVi), ["quả táo"])
+
+    var reopened = VocabularyDraft(card: try XCTUnwrap(saved.first))
+    XCTAssertEqual(reopened.fields["meaningVi"], "quả táo")
+    reopened.fields["back"] = "a fruit"
+    try await repository.saveCard(reopened, in: deck.id)
+    let edited = try await repository.cards(deck.id)
+    XCTAssertEqual(edited.map(\.back), ["a fruit"])
+    XCTAssertEqual(edited.map(\.meaningVi), ["quả táo"])
+  }
+
   func testEditingPreservesVocabularyDetails() throws {
     let card = Flashcard(id: "card", itemId: "item", cardType: .MEANING,
       front: "drinking water", back: "nước uống", lemma: "water", kind: .PHRASE,
