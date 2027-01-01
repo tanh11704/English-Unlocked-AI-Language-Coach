@@ -14,6 +14,16 @@ final class VocabularyDraftTests: XCTestCase {
     XCTAssertEqual(input.back, "nước")
   }
 
+  /// Nghĩa tiếng Việt quyết định thẻ có được ôn bằng cách gõ đáp án hay không.
+  func testVietnameseMeaningIsSavedAndReopened() throws {
+    var draft = VocabularyDraft(card: nil)
+    draft.fields = ["front": "apple", "back": "noun", "meaningVi": " quả táo "]
+    XCTAssertEqual(try XCTUnwrap(draft.input).meaningVi, "quả táo")
+    let card = Flashcard(id: "card", itemId: "item", cardType: .MEANING,
+      front: "apple", back: "noun", lemma: "apple", kind: .WORD, meaningVi: "quả táo")
+    XCTAssertEqual(try XCTUnwrap(VocabularyDraft(card: card).input).meaningVi, "quả táo")
+  }
+
   func testEditingPreservesVocabularyDetails() throws {
     let card = Flashcard(id: "card", itemId: "item", cardType: .MEANING,
       front: "drinking water", back: "nước uống", lemma: "water", kind: .PHRASE,

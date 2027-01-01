@@ -53,22 +53,17 @@ final class ReviewFlowUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["Đã ôn hết thẻ đến hạn"].waitForExistence(timeout: 5))
   }
 
-  func testInputIsFocusedOnEveryCard() {
+  func testInputIsFocusedAndKeyboardDoesNotCoverActions() {
     let app = openReview(["quả táo", "quyển sách"])
     assertFocused(input(app), "Thẻ đầu cần sẵn sàng để gõ")
-    answerCurrentCard(app)
-    assertFocused(input(app), "Thẻ kế tiếp cần sẵn sàng để gõ")
-  }
-
-  func testKeyboardDoesNotCoverActions() {
-    let app = openReview(["quả táo"])
-    assertFocused(input(app), "Bàn phím cần mở sẵn")
     let keyboard = app.keyboards.firstMatch
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
     XCTAssertTrue(app.staticTexts["quả táo"].isHittable)
     for name in ["Kiểm tra", "Chưa nhớ, xem đáp án"] {
       XCTAssertLessThanOrEqual(app.buttons[name].frame.maxY, keyboard.frame.minY, "Bàn phím che \(name)")
     }
+    answerCurrentCard(app)
+    assertFocused(input(app), "Thẻ kế tiếp cần sẵn sàng để gõ")
   }
 
   func testProgressAndNextStep() {

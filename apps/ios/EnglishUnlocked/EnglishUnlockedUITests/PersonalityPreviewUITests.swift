@@ -2,20 +2,7 @@ import XCTest
 
 final class PersonalityPreviewUITests: XCTestCase {
   @MainActor
-  func testPreviewLabelsSentences() {
-    continueAfterFailure = false
-    let app = launchLearn()
-    app.buttons["Cá nhân"].tap()
-    app.buttons["Hồ sơ học tập"].tap()
-    let sample = app.staticTexts["Câu mẫu cần sửa"]
-    for _ in 0..<3 where !sample.exists { app.swipeUp() }
-    XCTAssertTrue(app.staticTexts["Yesterday I go to work."].waitForExistence(timeout: 5))
-    XCTAssertTrue(sample.exists, "Cần phân biệt câu sai với câu đúng")
-    XCTAssertTrue(app.staticTexts["Câu đã sửa"].exists)
-  }
-
-  @MainActor
-  func testPreviewChangesBeforeSaving() {
+  func testPreviewLabelsSentencesAndChangesBeforeSaving() {
     continueAfterFailure = false
     let app = launchLearn()
     app.buttons["Cá nhân"].tap()
@@ -34,6 +21,8 @@ final class PersonalityPreviewUITests: XCTestCase {
     ).firstMatch
     XCTAssertTrue(sample.waitForExistence(timeout: 5), "Thiếu câu mẫu Yesterday I go to work.")
     XCTAssertTrue(reply.waitForExistence(timeout: 5), "Câu sửa cần là phần tử riêng để đọc bằng giọng Anh")
+    XCTAssertTrue(app.staticTexts["Câu mẫu cần sửa"].exists, "Cần phân biệt câu sai với câu đúng")
+    XCTAssertTrue(app.staticTexts["Câu đã sửa"].exists)
     let explanation = app.staticTexts["preview.feedback"]
     XCTAssertTrue(explanation.waitForExistence(timeout: 5))
     let styles = [

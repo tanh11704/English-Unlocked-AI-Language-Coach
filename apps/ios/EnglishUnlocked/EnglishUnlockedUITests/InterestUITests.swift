@@ -32,14 +32,9 @@ final class InterestUITests: XCTestCase {
 
   /// PER-03 quay lại cùng màn trò chuyện (EUALC-36).
   @MainActor
-  func testSeriousHelpIsHiddenUntilChatExists() {
+  func testSeriousHelpIsHiddenAndTopicsOpenInOneTap() {
     let app = openAi()
     XCTAssertFalse(app.buttons["Nghiêm túc giúp tôi"].exists, "Chưa có trò chuyện thì nút này không có tác dụng")
-  }
-
-  @MainActor
-  func testChooseTopicsInOneTap() {
-    let app = openAi()
     let note = "Trò chuyện với AI sắp có. Bây giờ, hãy chọn một chủ đề và tự nói thử 1–2 câu."
     XCTAssertTrue(app.staticTexts[note].waitForExistence(timeout: 5), "Cần nói rõ trò chuyện sắp có")
     app.buttons["Chọn chủ đề"].tap()
