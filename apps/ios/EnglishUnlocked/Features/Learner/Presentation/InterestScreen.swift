@@ -3,7 +3,6 @@ import SwiftUI
 struct InterestScreen: View {
   let repository: LearnerRepository
   let editing: Bool
-  @State private var seriousMode = false
   @State private var draft = InterestDraft()
   @State private var loaded = false
   @State private var failed = false
@@ -14,7 +13,10 @@ struct InterestScreen: View {
     Form {
       if !editing {
         Section {
-          SeriousHelpButton(seriousMode: $seriousMode)
+          Text("interests.chatSoon")
+          NavigationLink("interests.choose") {
+            InterestScreen(repository: repository, editing: true)
+          }
         }
       }
       if failed {
@@ -95,6 +97,7 @@ struct InterestScreen: View {
   }
 }
 
+/// PER-03. Chưa gắn vào màn Luyện AI, chờ màn trò chuyện (EUALC-36).
 struct SeriousHelpButton: View {
   @Binding var seriousMode: Bool
 

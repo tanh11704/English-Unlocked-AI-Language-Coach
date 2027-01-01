@@ -19,6 +19,35 @@ final class LearnerDraftTests: XCTestCase {
     }
   }
 
+  func testPreviewForEveryStyleAndLevel() throws {
+    let path = try XCTUnwrap(Bundle.main.path(forResource: "vi", ofType: "lproj"))
+    let vietnamese = try XCTUnwrap(Bundle(path: path))
+    let jokes = [
+      "“Go” hơi trễ hẹn với hôm qua rồi.",
+      "“Go” vẫn đang tải bản cập nhật của hôm qua!",
+      "“Go” đặt vé về hôm qua mà leo nhầm tàu tới ngày mai!",
+    ]
+    var draft = LearnerDraft()
+    var seriousReplies = Set<String>()
+    for style in LearningProfile.personalityIdPayload.allCases {
+      let alwaysSerious = style == .HR_RECRUITER || style == .IELTS_EXAMINER
+      draft.personality = style
+      var replies = Set<String>()
+      for level in 0...3 {
+        draft.roastLevel = level
+        let lines = draft.previewKeys.map { vietnamese.localizedString(forKey: $0, value: "", table: nil) }
+        let name = "\(style.rawValue) \(level)"
+        XCTAssertFalse(lines.contains(""), "Thiếu chuỗi: \(name)")
+        XCTAssertTrue(lines[0].contains("went"), name)
+        XCTAssertEqual(Array(lines.dropFirst()), alwaysSerious || level == 0 ? [] : [jokes[level - 1]], name)
+        replies.insert(lines.joined(separator: "\n"))
+        if level == 0 { seriousReplies.insert(lines[0]) }
+      }
+      XCTAssertEqual(replies.count, alwaysSerious ? 1 : 4, style.rawValue)
+    }
+    XCTAssertEqual(seriousReplies.count, 8)
+  }
+
   func testGoalsAndTimeBounds() {
     var draft = LearnerDraft()
     XCTAssertNil(draft.validated)

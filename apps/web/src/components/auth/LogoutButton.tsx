@@ -6,6 +6,7 @@ import { useState } from "react";
 import { logoutSession } from "@/api/client";
 import { notifyLogout, SESSION_CLEARED_HEADER } from "@/api/logout";
 import { Button } from "@/components/ui/button";
+import { leavingPage } from "@/lib/leavingPage";
 
 export function LogoutButton() {
   const t = useTranslations("profile");
@@ -24,6 +25,7 @@ export function LogoutButton() {
       }
       client.clear();
       notifyLogout();
+      leavingPage.allowed = true;
       window.location.replace(localOnly ? "/login?logout=local" : "/login");
     } catch {
       setState("failed");
@@ -32,7 +34,7 @@ export function LogoutButton() {
 
   return (
     <>
-      <Button variant="outline" onClick={logout} disabled={state === "pending"}>
+      <Button variant="outline" data-leaves-page onClick={logout} disabled={state === "pending"}>
         {t("logout")}
       </Button>
       {state === "failed" && <p role="alert">{t("logoutFailed")}</p>}

@@ -3,6 +3,8 @@ import SwiftUI
 struct VocabularyScreen: View {
   let repository: VocabularyRepository
   var deck: Deck?
+  /// Trang chủ bật cờ này rồi tạo lại màn, để form tạo bộ thẻ mở ngay khi màn xuất hiện.
+  var creatingDeck: Binding<Bool> = .constant(false)
   @State private var decks: [Deck] = []
   @State private var cards: [Flashcard] = []
   @State private var draft: VocabularyDraft?
@@ -63,7 +65,7 @@ struct VocabularyScreen: View {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
               Text(LocalizedKey("vocab." + card.cardType.rawValue)).font(.caption)
               Text(verbatim: card.front).font(.headline).foregroundStyle(DesignTokens.Color.foreground)
-              Text(verbatim: card.back).foregroundStyle(.secondary)
+              Text(verbatim: card.back).foregroundStyle(DesignTokens.Color.mutedForeground)
               if card.cardType == .LISTENING { Text("vocab.noAudio").font(.caption) }
             }
           }
@@ -74,7 +76,13 @@ struct VocabularyScreen: View {
       }
       if deleteFailed { Text("vocab.failed").foregroundStyle(.red) }
     }
-    .task { await load() }
+    .task {
+      if creatingDeck.wrappedValue {
+        creatingDeck.wrappedValue = false
+        draft = VocabularyDraft(deck: nil)
+      }
+      await load()
+    }
     .sheet(item: $draft) { value in
       VocabularyEditor(draft: value, isDeck: deck == nil) { edited in
         if let deck { try await repository.saveCard(edited, in: deck.id) }

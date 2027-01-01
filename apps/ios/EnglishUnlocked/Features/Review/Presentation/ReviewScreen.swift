@@ -6,6 +6,8 @@ struct ReviewScreen: View {
 
   let repository: VocabularyRepository
   @State private var cards: [Components.Schemas.DueReview] = []
+  @State private var total = 0
+  @State private var reviewed = false
   @State private var revealed = false
   @State private var draft = ""
   @State private var answer: TypingAnswer?
@@ -13,14 +15,16 @@ struct ReviewScreen: View {
   @State private var failure: LocalizedStringKey?
   @State private var pending: Input?
   @State private var showSettings = false
+  @FocusState private var typingFocused: Bool
   @Environment(\.locale) private var locale
 
   var body: some View {
     ScrollView {
       VStack(spacing: 20) {
         if let current = cards.first {
-          let meaning = current.card.meaningVi?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-          let typing = current.card.cardType == .MEANING && !meaning.isEmpty
+          let meaning = meaning(of: current)
+          let typing = !meaning.isEmpty
+          Text(verbatim: progress).font(.callout.monospacedDigit())
           Text(LocalizedStringKey(revealed ? "vocab." + current.card.cardType.rawValue : "review.hint"))
             .foregroundStyle(.secondary)
           VStack(spacing: 24) {
@@ -28,6 +32,8 @@ struct ReviewScreen: View {
               .font(.largeTitle.bold())
             if let answer {
               TypingFeedback(answer: answer)
+            } else if typing && revealed {
+              SkippedFeedback(lemma: current.card.lemma)
             } else if typing {
               TextField("review.typing", text: $draft)
                 .textFieldStyle(.roundedBorder)
@@ -35,6 +41,8 @@ struct ReviewScreen: View {
                 .autocorrectionDisabled()
                 .submitLabel(.done)
                 .onSubmit { check(current.card.lemma) }
+                .focused($typingFocused)
+                .onAppear { typingFocused = true }
             } else if revealed {
               Divider()
               Text(verbatim: current.card.back).font(.title2)
@@ -42,13 +50,15 @@ struct ReviewScreen: View {
           }
           .multilineTextAlignment(.center)
           .padding(24)
-          .frame(maxWidth: .infinity, minHeight: 220)
+          .frame(maxWidth: .infinity, minHeight: typing && !revealed ? nil : 220)
           .background(.background, in: RoundedRectangle(cornerRadius: 22))
           if revealed {
             let times = current.intervals
+            // Bỏ qua phần gõ nghĩa là chưa nhớ, nên chỉ chấm được Again.
+            let ratings = typing && answer == nil ? [Rating.AGAIN] : Rating.allCases
             let seconds = [times.again, times.hard, times.good, times.easy]
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140))], spacing: 12) {
-              ForEach(Array(Rating.allCases.enumerated()), id: \.element) { index, rating in
+              ForEach(Array(ratings.enumerated()), id: \.element) { index, rating in
                 Button {
                   let input = Input(clientReviewId: UUID().uuidString, cardId: current.card.id, rating: rating)
                   pending = input
@@ -68,17 +78,14 @@ struct ReviewScreen: View {
               }
             }
             .disabled(busy || pending != nil)
-          } else if typing {
-            Button("review.check") { check(current.card.lemma) }
-              .buttonStyle(.borderedProminent).controlSize(.large)
-              .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-          } else {
+          } else if !typing {
             Button("review.show") { revealed = true }
               .buttonStyle(.borderedProminent).controlSize(.large)
           }
         } else if !busy && failure == nil {
           Image(systemName: "checkmark.circle").font(.largeTitle).accessibilityHidden(true)
-          Text("review.done").font(.headline)
+          Text(reviewed ? "review.done" : "review.nothingDue").font(.headline)
+          if reviewed { Text("review.doneNext").multilineTextAlignment(.center) }
         }
         if busy { ProgressView("vocab.loading") }
         if let failure {
@@ -92,8 +99,15 @@ struct ReviewScreen: View {
       }
       .padding()
     }
+    // Ghim ngoài vùng cuộn để bàn phím không che, kể cả trên iPhone màn thấp.
+    .safeAreaInset(edge: .bottom) {
+      if let current = cards.first, !revealed, !meaning(of: current).isEmpty {
+        typingActions(current.card.lemma)
+      }
+    }
     .background(DesignTokens.Color.background)
     .navigationTitle("review.title")
+    .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         Button { showSettings = true } label: {
@@ -111,6 +125,39 @@ struct ReviewScreen: View {
       }
     }
     .task { await load() }
+  }
+
+  private var progress: String {
+    LocalizedKey("review.progress").text
+      .replacingOccurrences(of: "{current}", with: String(total - cards.count + 1))
+      .replacingOccurrences(of: "{total}", with: String(total))
+  }
+
+  /// Nghĩa dùng để gợi nhớ khi gõ đáp án. Rỗng thì lật thẻ như thường.
+  private func meaning(of review: Components.Schemas.DueReview) -> String {
+    guard review.card.cardType == .MEANING else { return "" }
+    return review.card.meaningVi?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+  }
+
+  private func typingActions(_ lemma: String) -> some View {
+    let skip = Button("review.skip") {
+      revealed = true
+      let spoken = LocalizedKey("review.skipped").text + " " + lemma
+      AccessibilityNotification.Announcement(spoken).post()
+    }
+    .buttonStyle(.bordered)
+    let submit = Button("review.check") { check(lemma) }
+      .buttonStyle(.borderedProminent)
+      .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    // Chữ lớn không vừa một hàng thì xếp dọc.
+    return ViewThatFits(in: .horizontal) {
+      HStack(spacing: DesignTokens.Spacing.sm) { skip; submit }.fixedSize()
+      VStack(spacing: DesignTokens.Spacing.xs) { submit; skip }
+    }
+    .controlSize(.large)
+    .padding(DesignTokens.Spacing.sm)
+    .frame(maxWidth: .infinity)
+    .background(DesignTokens.Color.background)
   }
 
   private func check(_ lemma: String) {
@@ -140,7 +187,10 @@ struct ReviewScreen: View {
     busy = true
     failure = nil
     defer { busy = false }
-    do { cards = try await repository.dueReviews() }
+    do {
+      cards = try await repository.dueReviews()
+      total = cards.count
+    }
     catch { failure = "vocab.loadError" }
   }
 
@@ -151,6 +201,7 @@ struct ReviewScreen: View {
     do {
       try await repository.submitReview(input)
       pending = nil
+      reviewed = true
       resetAnswer()
       cards.removeFirst()
       if cards.isEmpty { await load() }

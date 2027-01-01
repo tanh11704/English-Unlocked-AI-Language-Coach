@@ -8,7 +8,8 @@ import { getReviewSettings, putReviewSettings } from "@/api/generated/endpoints/
 import { listDueReviews, submitReview } from "@/api/generated/endpoints/review/review";
 import type { DueReview, ReviewInput } from "@/api/generated/model";
 import { Button } from "@/components/ui/button";
-import { TypingFeedback } from "./TypingFeedback";
+import { cn } from "@/lib/utils";
+import { SkippedFeedback, TypingFeedback } from "./TypingFeedback";
 import { typingAnswer } from "./typingAnswer";
 
 type Review = DueReview;
@@ -110,6 +111,8 @@ export function ReviewScreen({ close }: { close: () => void }) {
   const t = useTranslations("review");
   const vocab = useTranslations("vocab");
   const [queue, setQueue] = useState<Review[]>();
+  const [total, setTotal] = useState(0);
+  const [reviewed, setReviewed] = useState(false);
   const [draft, setDraft] = useState("");
   const [answer, setAnswer] = useState<ReturnType<typeof typingAnswer>>();
   const [revealed, reveal] = useState(false);
@@ -121,6 +124,7 @@ export function ReviewScreen({ close }: { close: () => void }) {
   const locked = useRef(false);
   const current = queue?.[0];
   const meaning = current?.card.cardType === "MEANING" ? current.card.meaningVi?.trim() : undefined;
+  const skipped = !!meaning && revealed && !answer;
 
   function checkAnswer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -140,8 +144,10 @@ export function ReviewScreen({ close }: { close: () => void }) {
     listDueReviews({ cache: "no-store", signal: controller.signal })
       .then((data) => {
         if (controller.signal.aborted) return;
-        if (data) setQueue(data);
-        else setError("load");
+        if (data) {
+          setQueue(data);
+          setTotal(data.length);
+        } else setError("load");
       })
       .catch(() => { if (!controller.signal.aborted) setError("load"); });
     return () => controller.abort();
@@ -169,6 +175,7 @@ export function ReviewScreen({ close }: { close: () => void }) {
     try {
       await submitReview(input);
       pending.current = null;
+      setReviewed(true);
       resetAnswer();
       if (queue && queue.length > 1) setQueue(queue.slice(1));
       else refresh();
@@ -212,11 +219,20 @@ export function ReviewScreen({ close }: { close: () => void }) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <Button variant="outline" onClick={close} disabled={saving}><ArrowLeft />{vocab("backList")}</Button>
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
+      <header className="flex items-center justify-between gap-3">
+        <Button variant="outline" onClick={close} disabled={saving}>
+          <ArrowLeft aria-hidden="true" /><span className="sr-only sm:not-sr-only">{vocab("backList")}</span>
+        </Button>
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          {current && !settingsOpen && (
+            <p className="text-sm tabular-nums text-muted-foreground">
+              {t("progress", { current: total - queue.length + 1, total })}
+            </p>
+          )}
+        </div>
         <Button variant="outline" onClick={() => setSettingsOpen(true)} disabled={saving || settingsOpen}>
-          <SlidersHorizontal aria-hidden="true" />{t("settings")}
+          <SlidersHorizontal aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t("settings")}</span>
         </Button>
       </header>
       {settingsOpen ? (
@@ -225,32 +241,35 @@ export function ReviewScreen({ close }: { close: () => void }) {
         {!queue && !error && <p role="status">{vocab("loading")}</p>}
         {queue?.length === 0 && <div role="status" className="grid justify-items-center gap-4 rounded-2xl bg-surface p-10">
           <CheckCircle2 className="size-10 text-primary" aria-hidden="true" />
-          <h2 className="text-xl font-semibold">{t("done")}</h2>
+          <h2 className="text-xl font-semibold">{t(reviewed ? "done" : "nothingDue")}</h2>
+          {reviewed && <p>{t("doneNext")}</p>}
         </div>}
         {current && <>
           <article aria-live="polite" className="grid min-h-64 content-center gap-6 rounded-2xl border border-border bg-surface p-6 text-center shadow-sm">
             <p className="text-sm font-semibold text-primary">{revealed ? vocab(current.card.cardType) : t("hint")}</p>
-            <h2 className="whitespace-pre-wrap break-words text-3xl font-bold">{meaning || current.card.front}</h2>
+            <h2 id="review-prompt" className="whitespace-pre-wrap break-words text-3xl font-bold">{meaning || current.card.front}</h2>
             {meaning && !revealed && (
               <form className="mx-auto grid w-full max-w-sm gap-4" onSubmit={checkAnswer}>
                 <label className="grid gap-2 text-left font-medium">
                   {t("typing")}
-                  <input className={selectField} value={draft} onChange={(event) => setDraft(event.target.value)}
+                  <input key={current.card.id} autoFocus aria-describedby="review-prompt" className={selectField} value={draft} onChange={(event) => setDraft(event.target.value)}
                     autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} lang="en" />
                 </label>
                 <Button type="submit" disabled={!draft.trim()}>{t("check")}</Button>
+                <Button type="button" variant="outline" onClick={() => reveal(true)}>{t("skip")}</Button>
               </form>
             )}
             {answer && <TypingFeedback answer={answer} />}
-            {revealed && !answer && <p className="whitespace-pre-wrap break-words border-t border-border pt-6 text-xl">{current.card.back}</p>}
+            {skipped && <SkippedFeedback lemma={current.card.lemma} />}
+            {revealed && !meaning && <p className="whitespace-pre-wrap break-words border-t border-border pt-6 text-xl">{current.card.back}</p>}
           </article>
           <div ref={controls} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {!revealed && !meaning && (
               <Button className="col-span-full" onClick={() => reveal(true)}>{t("show")}</Button>
             )}
-            {revealed && ratings.map((key, index) => {
+            {revealed && ratings.slice(0, skipped ? 1 : undefined).map((key, index) => {
               const rating = key.toUpperCase() as Input["rating"];
-              return <Button key={key} variant="outline" className="min-w-0 flex-col gap-1 px-2 py-4"
+              return <Button key={key} variant="outline" className={cn("min-w-0 flex-col gap-1 px-2 py-3", skipped && "col-span-full")}
                 disabled={saving || !!error} aria-keyshortcuts={String(index + 1)}
                 onClick={() => save({ cardId: current.card.id, rating, clientReviewId: crypto.randomUUID() })}>
                 <span className="text-lg">{t(rating)}</span>

@@ -52,7 +52,7 @@ final class TypingReviewUITests: XCTestCase {
   func testAC1SuggestHardAndAllowGood() {
     let app = answer("aple")
     XCTAssertTrue(app.staticTexts["Gần đúng"].waitForExistence(timeout: 5))
-    XCTAssertTrue(app.staticTexts["Gợi ý: Hard"].exists)
+    XCTAssertTrue(app.staticTexts["Gợi ý: Nhớ nhưng khó (Hard)"].exists)
     let good = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Good")).firstMatch
     good.tap()
     XCTAssertTrue(app.staticTexts["Đã ôn hết thẻ đến hạn"].waitForExistence(timeout: 5))

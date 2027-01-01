@@ -2,6 +2,7 @@
 Thêm `--check` để chỉ kiểm tra file đã commit khớp nguồn (dùng trong CI).
 
 Chuỗi trùng với web lấy từ apps/web/messages/{vi,en}.json để hai nền tảng dùng cùng microcopy đã duyệt.
+Nội dung xem trước cách sửa lỗi (EUALC-29) lấy từ apps/web/src/content/personalityPreview.json.
 Chuỗi riêng của iOS (theo đánh giá của english-teacher, EUALC-123) khai báo trong IOS_ONLY.
 """
 import json
@@ -15,6 +16,10 @@ WEB = ROOT / "apps/web/messages"
 FROM_WEB = [
     "coaching.serious",
     "coaching.seriousOn",
+    "home.create",
+    "home.nothingDue",
+    "interests.chatSoon",
+    "interests.choose",
     "interests.title",
     "interests.hint",
     "interests.custom",
@@ -45,7 +50,12 @@ FROM_WEB = [
     "review.title",
     "review.hint",
     "review.show",
+    "review.skip",
+    "review.skipped",
+    "review.progress",
     "review.done",
+    "review.doneNext",
+    "review.nothingDue",
     "review.AGAIN",
     "review.HARD",
     "review.GOOD",
@@ -124,6 +134,9 @@ FROM_WEB = [
     "vocab.SPEAKING",
     "learner.personality",
     "learner.roast",
+    "learner.preview",
+    "learner.sampleLabel",
+    "learner.correctionLabel",
     "learner.roastHint",
     "learner.FRIENDLY_MENTOR",
     "learner.SARCASTIC_FRIEND",
@@ -270,6 +283,12 @@ def build():
     vi = json.loads((WEB / "vi.json").read_text())
     en = json.loads((WEB / "en.json").read_text())
     entries = {key: (lookup(vi, key), lookup(en, key)) for key in FROM_WEB}
+    preview = json.loads((WEB.parent / "src/content/personalityPreview.json").read_text())
+    for key in ("sample", "correction"):
+        entries[f"preview.{key}"] = (preview[key], preview[key])
+    assert preview["vi"].keys() == preview["en"].keys()
+    for key, value in preview["vi"].items():
+        entries[f"preview.{key}"] = (value, preview["en"][key])
     overlap = set(entries) & set(IOS_ONLY)
     assert not overlap, overlap
     entries.update(IOS_ONLY)

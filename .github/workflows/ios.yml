@@ -7,6 +7,7 @@ on:
       - api/API_SPEC.yaml
       - packages/design-tokens/**
       - apps/web/messages/**
+      - apps/web/src/content/personalityPreview.json
       - .github/workflows/ios.yml
       - .github/scripts/ios-ci.sh
       - .github/scripts/select_xcode.py
@@ -19,6 +20,7 @@ on:
       - api/API_SPEC.yaml
       - packages/design-tokens/**
       - apps/web/messages/**
+      - apps/web/src/content/personalityPreview.json
       - .github/workflows/ios.yml
       - .github/scripts/ios-ci.sh
       - .github/scripts/select_xcode.py

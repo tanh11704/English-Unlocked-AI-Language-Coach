@@ -4,13 +4,15 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { getLearnerProfile, putLearnerProfile } from "@/api/generated/endpoints/learner/learner";
 import { LearnerProfilePersonalityId, type LearnerProfile } from "@/api/generated/model";
+import { PersonalityPreview } from "./PersonalityPreview";
 import { Button } from "@/components/ui/button";
+import { useUnsavedChanges } from "@/components/unsaved/useUnsavedChanges";
 
 type Profile = LearnerProfile;
 const initial: Profile = {
   goals: [], dailyMinutes: 30, sourceLanguage: "vi", targetLanguage: "en", locale: "en-US",
 };
-const field = "mt-1 min-h-12 w-full rounded-lg border border-border bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring";
+const field = "mt-1 min-h-12 w-full rounded-lg border border-input-border bg-background px-3 focus-visible:ring-2 focus-visible:ring-ring";
 
 export function LearnerSettings() {
   const t = useTranslations("learner");
@@ -46,6 +48,12 @@ function Editor({ profile }: { profile: Profile }) {
   const [minutes, setMinutes] = useState(String(profile.dailyMinutes));
   const [status, setStatus] = useState<"saving" | "saved" | "invalid" | "saveError" | null>(null);
   const saving = status === "saving";
+  const unsaved = useUnsavedChanges();
+
+  function edited() {
+    setStatus(null);
+    unsaved.setDirty(true);
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,13 +74,15 @@ function Editor({ profile }: { profile: Profile }) {
     try {
       const data = await putLearnerProfile(body);
       setStatus(data ? "saved" : "saveError");
+      if (data) unsaved.setDirty(false);
     } catch {
       setStatus("saveError");
     }
   }
 
-  return (
-    <form onSubmit={save} noValidate onChange={() => setStatus(null)} className="border-y border-border py-5">
+  return <>
+    {unsaved.dialog}
+    <form onSubmit={save} noValidate onChange={edited} className="border-y border-border py-5">
       <fieldset disabled={saving} className="flex min-w-0 flex-col gap-5">
         <legend className="mb-4 text-lg font-bold">{t("title")}</legend>
         <fieldset>
@@ -91,7 +101,7 @@ function Editor({ profile }: { profile: Profile }) {
             {[20, 30, 60, 90].map((n) => (
               <Button type="button" key={n} aria-pressed={Number(minutes) === n}
                 variant={Number(minutes) === n ? "default" : "outline"}
-                onClick={() => { setMinutes(String(n)); setStatus(null); }}>{n}</Button>
+                onClick={() => { setMinutes(String(n)); edited(); }}>{n}</Button>
             ))}
           </div>
           <input id="daily" className={field} type="number" inputMode="numeric" min={5} max={240}
@@ -117,6 +127,7 @@ function Editor({ profile }: { profile: Profile }) {
           </label>
           <p id="roast-hint" className="mt-2 text-sm text-muted-foreground">{t("roastHint")}</p>
         </div>
+        <PersonalityPreview style={personalityId ?? "FRIENDLY_MENTOR"} level={roastLevel ?? 1} />
         <label>{t("profession")}<input name="profession" className={field} defaultValue={profile.profession} /></label>
         <label>{t("stack")}<input name="stack" className={field} placeholder={t("example")}
           defaultValue={profile.techStack?.join(", ")} /></label>
@@ -138,5 +149,5 @@ function Editor({ profile }: { profile: Profile }) {
         {status && !saving && <p role={status === "saved" ? "status" : "alert"}>{t(status)}</p>}
       </fieldset>
     </form>
-  );
+  </>;
 }

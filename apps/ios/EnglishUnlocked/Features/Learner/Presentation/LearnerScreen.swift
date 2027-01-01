@@ -36,14 +36,24 @@ struct LearnerScreen: View {
         Section {
           Picker("learner.personality", selection: $draft.personality) {
             ForEach(LearningProfile.personalityIdPayload.allCases, id: \.self) { style in
-              Text(LocalizedStringKey("learner.\(style.rawValue)")).tag(style)
+              Text(LocalizedStringKey("learner." + style.rawValue)).tag(style)
             }
           }
           Picker("learner.roast", selection: $draft.roastLevel) {
             ForEach(0...3, id: \.self) { level in
-              Text(LocalizedStringKey("learner.level\(level)")).tag(level)
+              Text(LocalizedStringKey("learner.level" + String(level))).tag(level)
             }
           }
+          VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("learner.preview").font(DesignTokens.Typography.headline).accessibilityAddTraits(.isHeader)
+            caption("learner.sampleLabel")
+            english(String(localized: "preview.sample"))
+            caption("learner.correctionLabel")
+            english(String(localized: "preview.correction")).bold()
+            Text(feedback).accessibilityIdentifier("preview.feedback")
+          }
+          .font(DesignTokens.Typography.body)
+          .foregroundStyle(DesignTokens.Color.foreground)
         } footer: {
           Text("learner.roastHint")
         }
@@ -90,6 +100,19 @@ struct LearnerScreen: View {
     .onChange(of: message) {
       if let message { AccessibilityNotification.Announcement(message.text).post() }
     }
+  }
+
+  private func caption(_ key: LocalizedStringKey) -> some View {
+    Text(key).font(DesignTokens.Typography.callout).foregroundStyle(DesignTokens.Color.mutedForeground)
+  }
+
+  /// Câu tiếng Anh được VoiceOver đọc bằng giọng Anh.
+  private func english(_ sentence: String) -> some View {
+    Text(verbatim: sentence).accessibilityRepresentation { EnglishSpeechLabel(spoken: sentence) }
+  }
+
+  private var feedback: String {
+    draft.previewKeys.map { NSLocalizedString($0, comment: "") }.joined(separator: "\n")
   }
 
   private func goal(_ code: String, _ title: LocalizedStringKey) -> some View {

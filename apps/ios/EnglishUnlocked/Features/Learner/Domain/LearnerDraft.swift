@@ -27,6 +27,15 @@ struct LearnerDraft: Equatable {
     set { profile.roastLevel = newValue }
   }
 
+  /// Khóa chuỗi của phần xem trước cách sửa lỗi. Nhà tuyển dụng và giám khảo IELTS không đùa.
+  var previewKeys: [String] {
+    var keys = ["preview." + personality.rawValue]
+    if personality != .HR_RECRUITER && personality != .IELTS_EXAMINER && roastLevel > 0 {
+      keys.append("preview.joke" + String(roastLevel))
+    }
+    return keys
+  }
+
   var validated: LearningProfile? {
     guard !profile.goals.isEmpty, let total = Int(minutes), (5...240).contains(total) else {
       return nil

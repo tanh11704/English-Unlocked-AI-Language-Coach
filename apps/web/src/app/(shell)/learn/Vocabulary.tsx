@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowLeft, BookOpen, ChevronRight, Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { useUnsavedChanges } from "@/components/unsaved/useUnsavedChanges";
 import { ReviewScreen } from "./ReviewScreen";
 import { ApiError } from "@/api/errors";
 import { createCard, deleteCard, listCards, updateCard } from "@/api/generated/endpoints/card/card";
@@ -59,6 +60,7 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
   const [busy, setBusy] = useState(false);
   const [types, setTypes] = useState<CardType[]>(["MEANING"]);
   const [error, setError] = useState<"chooseType" | "needsExample" | "invalid" | "duplicate" | "failed">();
+  const unsaved = useUnsavedChanges();
   const item = action.entry;
   const card = item && "front" in item ? item : undefined;
   const collection = item && "name" in item ? item : undefined;
@@ -88,8 +90,9 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
     }
   }
 
-  return (
-    <form onSubmit={submit} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+  return <>
+    {unsaved.dialog}
+    <form onSubmit={submit} onChange={() => unsaved.setDirty(true)} className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
       <h1 className="mb-5 text-xl font-bold">{t(title)}</h1>
       <fieldset disabled={busy} className="grid min-w-0 gap-4 font-medium">
         {removing ? (
@@ -144,23 +147,28 @@ function Editor({ deck, action, close, saved, sharedCloze }: {
         )}
         {error && <p role="alert">{t(error)}</p>}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={close}>{t("cancel")}</Button>
+          <Button type="button" variant="outline" onClick={() => unsaved.confirm(close)}>{t("cancel")}</Button>
           <Button type="submit">{t(busy ? "saving" : removing ? "delete" : deck ? "save" : "saveDeck")}</Button>
         </div>
       </fieldset>
     </form>
-  );
+  </>;
 }
 
-export function Vocabulary() {
+export function Vocabulary({ start }: { start?: "review" | "deck" }) {
   const review = useTranslations("review");
-  const [reviewing, setReviewing] = useState(false);
+  const [reviewing, setReviewing] = useState(start === "review");
   const t = useTranslations("vocab");
   const [deck, setDeck] = useState<Deck>();
-  const [action, setAction] = useState<Action>();
+  const [action, setAction] = useState<Action | undefined>(start === "deck" ? { mode: "edit" } : undefined);
   const [entries, setEntries] = useState<Entry[]>();
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
+
+  // `?start=` chỉ dùng một lần, để tải lại trang không mở lại form hoặc lượt ôn.
+  useEffect(() => {
+    if (start) window.history.replaceState(null, "", "/learn");
+  }, [start]);
 
   useEffect(() => {
     let active = true;

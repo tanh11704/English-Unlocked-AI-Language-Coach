@@ -31,6 +31,12 @@ class IosCiTest(unittest.TestCase):
                          ".github/scripts/select_simulator.py"):
                 self.assertIn(path, paths, f"{event} thiếu {path}")
 
+    def test_runs_when_web_sources_of_ios_strings_change(self):
+        for event in ("push", "pull_request"):
+            paths = self.workflow["on"][event]["paths"]
+            for path in ("apps/web/messages/**", "apps/web/src/content/personalityPreview.json"):
+                self.assertIn(path, paths, f"{event} thiếu {path}")
+
     def test_macos_job_with_timeout_and_read_only_token(self):
         self.assertEqual(self.workflow.get("permissions"), {"contents": "read"})
         for job in self.workflow["jobs"].values():

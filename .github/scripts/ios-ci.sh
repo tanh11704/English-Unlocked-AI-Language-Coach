@@ -27,8 +27,9 @@ if (( XCODE_MAJOR < MIN_XCODE_MAJOR )); then
   exit 1
 fi
 DERIVED="${DERIVED_DATA:-$PWD/build/DerivedData}"
+# Chỉ build kiến trúc của máy đang chạy. Mặc định Xcode build cả x86_64 cho swift-openapi-generator và bản Release.
 COMMON=(-project EnglishUnlocked.xcodeproj -scheme EnglishUnlocked -derivedDataPath "$DERIVED"
-  -skipPackagePluginValidation)
+  -skipPackagePluginValidation ARCHS="$(uname -m)")
 
 SDK_VERSION="$(xcrun --sdk iphonesimulator --show-sdk-version)"
 SIMULATOR_ID="${SIMULATOR_ID:-$(xcrun simctl list -j devices runtimes available |

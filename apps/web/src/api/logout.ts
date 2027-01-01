@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { leavingPage } from "@/lib/leavingPage";
 
 export const SESSION_CLEARED_HEADER = "X-EU-Session-Cleared";
 const channelName = "eu-logout";
@@ -30,7 +31,10 @@ export function notifyLogout() {
 export function listenForLogout(client: QueryClient) {
   function signedOut() {
     client.clear();
-    if (window.location.pathname !== "/login") window.location.replace("/login");
+    if (window.location.pathname === "/login") return;
+    // Phiên đã xóa: không để nội dung chưa lưu giữ hồ sơ lại trên màn hình.
+    leavingPage.allowed = true;
+    window.location.replace("/login");
   }
 
   channel = openChannel();
