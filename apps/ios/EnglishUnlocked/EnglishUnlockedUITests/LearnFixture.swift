@@ -3,10 +3,13 @@ import XCTest
 extension XCTestCase {
   /// The simulator may keep the previous Debug session in Keychain across launches.
   @MainActor
-  func launchLearn() -> XCUIApplication {
+  func launchLearn(cards: [(word: String, meaning: String)] = []) -> XCUIApplication {
     let app = XCUIApplication()
     let credential = UUID().uuidString
     app.launchEnvironment["EUALC_UI_TEST_PASSWORD"] = credential
+    if !cards.isEmpty {
+      app.launchEnvironment["EUALC_UI_TEST_CARDS"] = cards.map { "\($0.word)=\($0.meaning)" }.joined(separator: ";")
+    }
     app.launchArguments = ["-AppleLanguages", "(vi)", "-AppleLocale", "vi_VN"]
     app.launch()
 

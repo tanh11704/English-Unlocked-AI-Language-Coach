@@ -22,8 +22,8 @@ struct ReviewScreen: View {
     ScrollView {
       VStack(spacing: 20) {
         if let current = cards.first {
-          let meaning = current.card.meaningVi?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-          let typing = current.card.cardType == .MEANING && !meaning.isEmpty
+          let meaning = meaning(of: current)
+          let typing = !meaning.isEmpty
           Text(verbatim: progress).font(.callout.monospacedDigit())
           Text(LocalizedStringKey(revealed ? "vocab." + current.card.cardType.rawValue : "review.hint"))
             .foregroundStyle(.secondary)
@@ -50,7 +50,6 @@ struct ReviewScreen: View {
           }
           .multilineTextAlignment(.center)
           .padding(24)
-          // Lúc gõ, thẻ gọn lại để bàn phím không che hai nút bên dưới.
           .frame(maxWidth: .infinity, minHeight: typing && !revealed ? nil : 220)
           .background(.background, in: RoundedRectangle(cornerRadius: 22))
           if revealed {
@@ -79,17 +78,7 @@ struct ReviewScreen: View {
               }
             }
             .disabled(busy || pending != nil)
-          } else if typing {
-            Button("review.check") { check(current.card.lemma) }
-              .buttonStyle(.borderedProminent).controlSize(.large)
-              .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("review.skip") {
-              revealed = true
-              let spoken = LocalizedKey("review.skipped").text + " " + current.card.lemma
-              AccessibilityNotification.Announcement(spoken).post()
-            }
-              .buttonStyle(.bordered).controlSize(.large)
-          } else {
+          } else if !typing {
             Button("review.show") { revealed = true }
               .buttonStyle(.borderedProminent).controlSize(.large)
           }
@@ -109,6 +98,12 @@ struct ReviewScreen: View {
         }
       }
       .padding()
+    }
+    // Ghim ngoài vùng cuộn để bàn phím không che, kể cả trên iPhone màn thấp.
+    .safeAreaInset(edge: .bottom) {
+      if let current = cards.first, !revealed, !meaning(of: current).isEmpty {
+        typingActions(current.card.lemma)
+      }
     }
     .background(DesignTokens.Color.background)
     .navigationTitle("review.title")
@@ -136,6 +131,33 @@ struct ReviewScreen: View {
     LocalizedKey("review.progress").text
       .replacingOccurrences(of: "{current}", with: String(total - cards.count + 1))
       .replacingOccurrences(of: "{total}", with: String(total))
+  }
+
+  /// Nghĩa dùng để gợi nhớ khi gõ đáp án. Rỗng thì lật thẻ như thường.
+  private func meaning(of review: Components.Schemas.DueReview) -> String {
+    guard review.card.cardType == .MEANING else { return "" }
+    return review.card.meaningVi?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+  }
+
+  private func typingActions(_ lemma: String) -> some View {
+    let skip = Button("review.skip") {
+      revealed = true
+      let spoken = LocalizedKey("review.skipped").text + " " + lemma
+      AccessibilityNotification.Announcement(spoken).post()
+    }
+    .buttonStyle(.bordered)
+    let submit = Button("review.check") { check(lemma) }
+      .buttonStyle(.borderedProminent)
+      .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    // Chữ lớn không vừa một hàng thì xếp dọc.
+    return ViewThatFits(in: .horizontal) {
+      HStack(spacing: DesignTokens.Spacing.sm) { skip; submit }.fixedSize()
+      VStack(spacing: DesignTokens.Spacing.xs) { submit; skip }
+    }
+    .controlSize(.large)
+    .padding(DesignTokens.Spacing.sm)
+    .frame(maxWidth: .infinity)
+    .background(DesignTokens.Color.background)
   }
 
   private func check(_ lemma: String) {

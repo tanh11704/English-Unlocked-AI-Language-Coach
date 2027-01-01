@@ -6,47 +6,11 @@ final class ReviewFlowUITests: XCTestCase {
 
   private func openReview(_ meanings: [String]) -> XCUIApplication {
     continueAfterFailure = false
-    let app = launchLearn()
-    let create = app.buttons["Tạo bộ thẻ"]
-    XCTAssertTrue(create.waitForExistence(timeout: 10))
-    XCTAssertTrue(create.wait(for: \.isEnabled, toEqual: true, timeout: 10))
-    if !meanings.isEmpty {
-      create.tap()
-      let name = app.textFields["Tên bộ thẻ"]
-      XCTAssertTrue(name.waitForExistence(timeout: 5))
-      name.tap()
-      name.typeText("Words")
-      app.buttons["Lưu bộ thẻ"].tap()
-      let deck = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Words")).firstMatch
-      XCTAssertTrue(deck.waitForExistence(timeout: 10))
-      deck.tap()
-      for meaning in meanings { addCard(app, word: words[meaning]!, meaning: meaning) }
-      let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
-      let across = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5))
-      edge.press(forDuration: 0.05, thenDragTo: across)
-      XCTAssertTrue(create.waitForExistence(timeout: 10))
-    }
+    let app = launchLearn(cards: meanings.map { (words[$0]!, $0) })
     let start = app.buttons["Ôn tập"]
-    XCTAssertTrue(start.waitForExistence(timeout: 5))
+    XCTAssertTrue(start.waitForExistence(timeout: 10))
     start.tap()
     return app
-  }
-
-  private func addCard(_ app: XCUIApplication, word: String, meaning: String) {
-    let add = app.buttons["Thêm thẻ"]
-    XCTAssertTrue(add.waitForExistence(timeout: 5))
-    add.tap()
-    XCTAssertTrue(app.buttons["Lưu thẻ"].waitForExistence(timeout: 5))
-    for (label, value) in [("Mặt trước", word), ("Mặt sau", "noun"), ("Nghĩa tiếng Việt", meaning)] {
-      if !app.textViews[label].exists && !app.textFields[label].exists { app.swipeUp() }
-      let field = app.textViews[label].exists ? app.textViews[label] : app.textFields[label]
-      XCTAssertTrue(field.waitForExistence(timeout: 5), label)
-      field.tap()
-      field.typeText(value)
-    }
-    app.buttons["Lưu thẻ"].tap()
-    let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", word)).firstMatch
-    XCTAssertTrue(row.waitForExistence(timeout: 10))
   }
 
   private func rating(_ app: XCUIApplication, _ name: String) -> XCUIElement {
@@ -60,7 +24,8 @@ final class ReviewFlowUITests: XCTestCase {
   private func assertFocused(_ field: XCUIElement, _ message: String) {
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
-    XCTAssertEqual(XCTWaiter().wait(for: [focused], timeout: 5), .completed, message)
+    // Máy CI có lúc mất hơn 4 giây cho một lần đọc trạng thái.
+    XCTAssertEqual(XCTWaiter().wait(for: [focused], timeout: 20), .completed, message)
   }
 
   private func answerCurrentCard(_ app: XCUIApplication) {

@@ -16,6 +16,18 @@ actor VocabularyRepository {
   init(auth: AuthSession, url: URL?) {
     self.auth = auth
     self.url = url
+    #if DEBUG
+      // Thẻ mẫu cho UI test, dạng "apple=quả táo;book=quyển sách", để test ôn tập không phải gõ tay từng thẻ.
+      if url == nil, let seed = ProcessInfo.processInfo.environment["EUALC_UI_TEST_CARDS"] {
+        let deck = Deck(id: UUID().uuidString, name: "Words", description: nil)
+        previewDecks = [deck]
+        previewCards[deck.id] = seed.split(separator: ";").map { entry in
+          let pair = entry.split(separator: "=", maxSplits: 1).map(String.init)
+          return Flashcard(id: UUID().uuidString, itemId: UUID().uuidString, cardType: .MEANING,
+            front: pair[0], back: "noun", lemma: pair[0], kind: .WORD, meaningVi: pair.last)
+        }
+      }
+    #endif
   }
 
   private func request<T: Sendable>(_ action: @Sendable (Client) async throws -> T) async throws -> T {

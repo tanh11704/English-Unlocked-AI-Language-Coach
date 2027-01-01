@@ -37,7 +37,8 @@ Trên iOS dùng `xcodebuild test` với scheme `EnglishUnlocked` và
 Kiểm tra thủ công thêm độ dễ hiểu của từng giọng phản hồi và độ nổi bật
 của câu đúng khi tăng cỡ chữ. Chưa đánh giá với người học thật.
 
-Sau triển khai, Vitest và XCUITest duyệt đủ 32 tổ hợp. Playwright kiểm tra
+Sau triển khai, Vitest và unit test iOS (`LearnerDraftTests`) duyệt đủ 32 tổ hợp. XCUITest chỉ kiểm tra hai ô chọn
+đổi được phần xem trước, để iOS CI nằm trong giới hạn 30 phút. Playwright kiểm tra
 đổi giọng và mức đùa trước khi lưu. Sửa cách tạo khóa bản dịch động của
 hai Picker để iOS đọc tên lựa chọn thay vì mã nội bộ. Hồi quy web đạt
 304 test Vitest và 5 test Playwright liên quan, lint và TypeScript đạt.
@@ -112,7 +113,8 @@ Mỗi hành vi có test đỏ trước khi viết code, trừ màu mặt sau th�
 Red lát E đo được tương phản viền 1,42:1 ở giao diện sáng và 1,72:1 ở giao diện tối.
 Các lỗi phát hiện thêm khi làm và khi reviewer rà soát cũng có test đỏ trước khi sửa:
 
-- Bàn phím iOS che nút “Chưa nhớ, xem đáp án”.
+- Bàn phím iOS che nút “Chưa nhớ, xem đáp án”. iOS CI trên iPhone màn thấp cho thấy lần sửa
+  đầu chưa đủ, nên hai nút được ghim ngay trên bàn phím.
 - Hộp thoại hiện hai lần khi hai form cùng chưa lưu.
 - Đăng xuất khi chưa lưu có thể giữ hồ sơ trên màn hình dù phiên đã xóa, kể cả từ tab khác.
 - Trang chủ iOS mở tab Học nhưng kẹt ở màn ôn tập cũ.

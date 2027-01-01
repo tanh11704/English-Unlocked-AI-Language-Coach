@@ -112,12 +112,7 @@ struct LearnerScreen: View {
   }
 
   private var feedback: String {
-    let style = draft.personality
-    var lines = [NSLocalizedString("preview." + style.rawValue, comment: "")]
-    if style != .HR_RECRUITER && style != .IELTS_EXAMINER && draft.roastLevel > 0 {
-      lines.append(NSLocalizedString("preview.joke" + String(draft.roastLevel), comment: ""))
-    }
-    return lines.joined(separator: "\n")
+    draft.previewKeys.map { NSLocalizedString($0, comment: "") }.joined(separator: "\n")
   }
 
   private func goal(_ code: String, _ title: LocalizedStringKey) -> some View {

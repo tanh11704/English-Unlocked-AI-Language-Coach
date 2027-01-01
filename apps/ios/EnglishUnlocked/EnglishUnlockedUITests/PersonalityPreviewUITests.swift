@@ -36,37 +36,32 @@ final class PersonalityPreviewUITests: XCTestCase {
     XCTAssertTrue(reply.waitForExistence(timeout: 5), "Câu sửa cần là phần tử riêng để đọc bằng giọng Anh")
     let explanation = app.staticTexts["preview.feedback"]
     XCTAssertTrue(explanation.waitForExistence(timeout: 5))
-    let jokes = [
-      "“Go” hơi trễ hẹn với hôm qua rồi.",
-      "“Go” vẫn đang tải bản cập nhật của hôm qua!",
-      "“Go” đặt vé về hôm qua mà leo nhầm tàu tới ngày mai!",
-    ]
     let styles = [
       "Người hướng dẫn thân thiện", "Bạn hay cà khịa", "Lập trình viên kỳ cựu",
       "Giáo viên nghiêm khắc", "Nhà tuyển dụng", "Trưởng nhóm kỹ thuật",
       "Bạn đồng hành thoải mái", "Giám khảo IELTS",
     ]
     let levels = ["0 · Không đùa", "1 · Cà khịa nhẹ", "2 · Cà khịa nhiều hơn (Roast)", "3 · Tối đa"]
-    var seriousReplies = Set<String>()
-    for name in styles {
-      let alwaysSerious = name == "Nhà tuyển dụng" || name == "Giám khảo IELTS"
-      style.tap()
+    func choose(_ name: String, from picker: XCUIElement, options: [String]) {
+      picker.tap()
+      XCTAssertTrue(app.buttons[name].waitForExistence(timeout: 5), name)
+      for option in options { XCTAssertTrue(app.buttons[option].exists, "Thiếu lựa chọn \(option)") }
       app.buttons[name].tap()
-      var replies = Set<String>()
-      for (index, choice) in levels.enumerated() {
-        level.tap()
-        app.buttons[choice].tap()
-        XCTAssertTrue(sample.exists)
-        XCTAssertTrue(reply.waitForExistence(timeout: 3))
-        let feedback = explanation.label
-        for (jokeIndex, joke) in jokes.enumerated() {
-          XCTAssertEqual(feedback.contains(joke), !alwaysSerious && jokeIndex + 1 == index, "\(name) \(choice)")
-        }
-        replies.insert(feedback)
-        if index == 0 { seriousReplies.insert(feedback) }
-      }
-      XCTAssertEqual(replies.count, alwaysSerious ? 1 : 4, name)
     }
-    XCTAssertEqual(seriousReplies.count, 8)
+    func shows(_ text: String) {
+      let updated = expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: explanation)
+      XCTAssertEqual(XCTWaiter().wait(for: [updated], timeout: 10), .completed, "Cần hiện: \(text)")
+      XCTAssertTrue(sample.exists)
+      XCTAssertTrue(reply.exists)
+    }
+
+    // Đủ 32 tổ hợp được kiểm tra nhanh ở LearnerDraftTests. Ở đây chỉ cần biết hai ô chọn đổi được phần xem trước.
+    let friend = "“Yesterday” chuẩn rồi. Giờ cho “go” về quá khứ thành “went” nhé."
+    choose("Bạn hay cà khịa", from: style, options: styles)
+    shows(friend + "\n“Go” hơi trễ hẹn với hôm qua rồi.")
+    choose("3 · Tối đa", from: level, options: levels)
+    shows(friend + "\n“Go” đặt vé về hôm qua mà leo nhầm tàu tới ngày mai!")
+    choose("Nhà tuyển dụng", from: style, options: [])
+    shows("Bạn đã nêu rõ thời gian. Khi kể việc hôm qua, hãy dùng “went” thay cho “go”.")
   }
 }
