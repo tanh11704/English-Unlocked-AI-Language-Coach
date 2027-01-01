@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { InterestSettings } from "../Interests";
 import { LearnerSettings } from "./LearnerSettings";
 
-export function ProfileSummary() {
+export function ProfileSummary({ editInterests }: { editInterests: boolean }) {
   const section = useRef<HTMLElement>(null);
   useEffect(() => {
     // Back có thể khôi phục DOM cũ mà không gửi request qua middleware.
@@ -33,7 +33,7 @@ export function ProfileSummary() {
   return (
     <section ref={section} className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6">
       <h1 className="text-xl font-bold">{nav("profile")}</h1>
-      <ProfileName />
+      <ProfileName editInterests={editInterests} />
       <Button asChild variant="outline" className="self-start">
         <Link href="/mic-check">
           <Mic aria-hidden="true" />
@@ -44,7 +44,7 @@ export function ProfileSummary() {
   );
 }
 
-function ProfileName() {
+function ProfileName({ editInterests }: { editInterests: boolean }) {
   const t = useTranslations("profile");
   const { data, isLoading, errorMessage, sessionExpired, retry } = useMe();
 
@@ -67,7 +67,7 @@ function ProfileName() {
     <>
       <p className="wrap-anywhere text-lg font-semibold">{data?.displayName}</p>
       {data && <LearnerSettings key={data.id} />}
-      {data && <InterestSettings key={data.id} />}
+      {data && <InterestSettings key={data.id} initiallyOpen={editInterests} />}
     </>
   );
 }

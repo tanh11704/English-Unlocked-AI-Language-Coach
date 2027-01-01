@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export const SeriousMode = createContext(false);
 
+/** PER-03. Chưa gắn vào trang Luyện AI, chờ màn trò chuyện (EUALC-36). */
 export function CoachingSession({ children }: { children: ReactNode }) {
   const t = useTranslations("coaching");
   const [seriousMode, setSeriousMode] = useState(false);

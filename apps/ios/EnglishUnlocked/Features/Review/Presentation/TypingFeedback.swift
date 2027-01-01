@@ -50,3 +50,15 @@ struct TypingFeedback: View {
       .replacingOccurrences(of: "{added}", with: label(answer.added))
   }
 }
+
+struct SkippedFeedback: View {
+  let lemma: String
+
+  var body: some View {
+    VStack(spacing: DesignTokens.Spacing.xs) {
+      Text("review.skipped").bold()
+      Text("review.expected").font(.caption)
+      Text(verbatim: lemma).font(.title2.bold())
+    }
+  }
+}

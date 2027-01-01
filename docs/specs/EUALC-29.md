@@ -83,3 +83,49 @@ Refactor: truy vấn chỉ lấy hai trường cần thiết. Hồi quy phát hi
 
 Test AC1 trên web và iOS kiểm tra đúng câu đùa của từng mức thay vì chỉ đếm số phản hồi.
 Giọng đọc VoiceOver trên máy thật chưa được kiểm tra thủ công.
+
+## Sửa trải nghiệm học sau rà soát UX
+
+Người dùng chọn sửa trong cùng PR, commit riêng, và duyệt Red theo từng lát.
+Không đổi API, dữ liệu hay FSRS. english-teacher đã góp ý cách hỏi và câu chữ.
+
+| Lát | Hành vi | Nền tảng |
+|---|---|---|
+| A. Ôn tập | “Chưa nhớ, xem đáp án” khi ô còn trống. Con trỏ có sẵn ở từng thẻ. “Thẻ 1/2” chỉ tăng khi lưu thành công. Ôn xong gợi ý nói một câu. Bốn nút chấm không bị che ở 375 px | Web, iOS |
+| B. Trang chủ | Một lần chạm để ôn tập hoặc tạo bộ thẻ đầu tiên. Chưa có thẻ đến hạn thì mời thêm thẻ. Lỗi tải thì mời thử lại, không suy ra là chưa có bộ thẻ | Web, iOS |
+| C. Luyện AI | Nói rõ trò chuyện sắp có, “Chọn chủ đề” mở thẳng form | Web, iOS |
+| D. Nội dung chưa lưu | Hỏi trước khi Hủy, đổi tab, đăng xuất, tải lại hoặc đóng trang. Phiên đã xóa thì luôn rời trang, không hỏi | Web |
+| E. Dễ đọc | Viền ô nhập trong Cá nhân đạt 3:1, mặt sau thẻ đậm hơn, nhãn Hard và Roast có tiếng Việt | Web, iOS |
+| F. Bản xem trước | Nhãn câu cần sửa và câu đã sửa. Giáo viên nghiêm khắc nêu một điểm đúng trước khi sửa | Web, iOS |
+
+### Quyết định của người dùng
+
+- Sau “Chưa nhớ, xem đáp án” chỉ chấm được Again. Đây là ngoại lệ của
+  [EUALC-34](https://tanh11704.atlassian.net/browse/EUALC-34), nơi người học tự
+  chọn mức, vì chấm Hard trở lên cho từ vừa quên làm lịch ôn sai.
+- “Nghiêm túc giúp tôi” (PER-03, EUALC-28) tạm ẩn vì chưa có trò chuyện để áp dụng.
+  Component vẫn giữ. EUALC-36 cần gắn lại nút và viết lại test đầu cuối.
+
+### Bằng chứng
+
+Mỗi hành vi có test đỏ trước khi viết code, trừ màu mặt sau thẻ trên iOS (so ảnh).
+Red lát E đo được tương phản viền 1,42:1 ở giao diện sáng và 1,72:1 ở giao diện tối.
+Các lỗi phát hiện thêm khi làm và khi reviewer rà soát cũng có test đỏ trước khi sửa:
+
+- Bàn phím iOS che nút “Chưa nhớ, xem đáp án”.
+- Hộp thoại hiện hai lần khi hai form cùng chưa lưu.
+- Đăng xuất khi chưa lưu có thể giữ hồ sơ trên màn hình dù phiên đã xóa, kể cả từ tab khác.
+- Trang chủ iOS mở tab Học nhưng kẹt ở màn ôn tập cũ.
+- Tải lại trang sau khi hủy tạo bộ thẻ lại mở form.
+
+```sh
+mise exec -- pnpm --dir apps/web test
+mise exec -- pnpm --dir apps/web test:e2e
+.github/scripts/ios-ci.sh
+```
+
+Chưa chặn nút Back của trình duyệt khi có nội dung chưa lưu. Đổi tab đúng lúc đang lưu
+vẫn bị hỏi dù yêu cầu có thể thành công.
+Thông báo VoiceOver sau “Chưa nhớ” trên iOS chưa có test tự động.
+Trạng thái lỗi tải của Trang chủ iOS chưa có test tự động.
+Chưa kiểm tra VoiceOver trên máy thật và chưa đánh giá với người học A0–A1.

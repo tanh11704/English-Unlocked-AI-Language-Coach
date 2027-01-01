@@ -13,7 +13,9 @@ export function PersonalityPreview({ style, level }: Props) {
   return (
     <section className="space-y-2 rounded-lg border border-border bg-surface p-4">
       <h2 className="font-semibold">{t("preview")}</h2>
-      <p lang="en" className="text-muted-foreground">{preview.sample}</p>
+      <p className="text-sm text-muted-foreground">{t("sampleLabel")}</p>
+      <p lang="en">{preview.sample}</p>
+      <p className="text-sm text-muted-foreground">{t("correctionLabel")}</p>
       <div role="status" aria-atomic="true" className="space-y-1">
         <p lang="en" className="font-semibold">{preview.correction}</p>
         <p>{copy[style]}{joke && <> {joke}</>}</p>

@@ -46,7 +46,9 @@ struct LearnerScreen: View {
           }
           VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("learner.preview").font(DesignTokens.Typography.headline).accessibilityAddTraits(.isHeader)
-            english(String(localized: "preview.sample")).foregroundStyle(DesignTokens.Color.mutedForeground)
+            caption("learner.sampleLabel")
+            english(String(localized: "preview.sample"))
+            caption("learner.correctionLabel")
             english(String(localized: "preview.correction")).bold()
             Text(feedback).accessibilityIdentifier("preview.feedback")
           }
@@ -98,6 +100,10 @@ struct LearnerScreen: View {
     .onChange(of: message) {
       if let message { AccessibilityNotification.Announcement(message.text).post() }
     }
+  }
+
+  private func caption(_ key: LocalizedStringKey) -> some View {
+    Text(key).font(DesignTokens.Typography.callout).foregroundStyle(DesignTokens.Color.mutedForeground)
   }
 
   /// Câu tiếng Anh được VoiceOver đọc bằng giọng Anh.

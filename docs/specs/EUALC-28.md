@@ -134,6 +134,9 @@ xác nhận ngay, không mở hộp thoại và không cập nhật hồ sơ.
 
 ### Phạm vi tích hợp
 
+Nút “Nghiêm túc giúp tôi” hiện được ẩn đến khi có trò chuyện (EUALC-36) và
+`testSeriousHelpInOneTap` đã được thay. Xem [EUALC-29](EUALC-29.md).
+
 Trên web, cờ tắt tồn tại trong vòng đời CoachingSession tại trang Luyện AI.
 Trên iOS, cờ thuộc màn Luyện AI. Cả hai hoạt động độc lập với tải chủ đề.
 Chưa có phiên hội thoại thật để chuyển cờ từ client tới gateway. Bộ kiểm thử

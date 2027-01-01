@@ -4,6 +4,8 @@
     "seriousOn": "Đã tắt đùa trong phiên này."
   },
   "interests": {
+    "chatSoon": "Trò chuyện với AI sắp có. Bây giờ, hãy chọn một chủ đề và tự nói thử 1–2 câu.",
+    "choose": "Chọn chủ đề",
     "title": "Chủ đề quan tâm",
     "hint": "Chọn ít nhất 3 chủ đề hoặc nhập một chủ đề riêng.",
     "custom": "Chủ đề riêng",
@@ -25,7 +27,7 @@
     "exact": "Chính xác",
     "near": "Gần đúng",
     "incorrect": "Chưa đúng",
-    "suggestHard": "Gợi ý: Hard",
+    "suggestHard": "Gợi ý: Nhớ nhưng khó (Hard)",
     "typed": "Bạn gõ",
     "expected": "Đáp án đúng",
     "missing": "Thiếu chữ {added}",
@@ -36,7 +38,12 @@
     "title": "Ôn tập",
     "hint": "Thử nhớ trước khi xem đáp án",
     "show": "Xem đáp án",
+    "skip": "Chưa nhớ, xem đáp án",
+    "skipped": "Không sao. Đọc đáp án rồi ôn lại từ này sau nhé.",
+    "progress": "Thẻ {current}/{total}",
     "done": "Đã ôn hết thẻ đến hạn",
+    "doneNext": "Thử nói một câu với một từ vừa ôn nhé.",
+    "nothingDue": "Hiện chưa có thẻ đến hạn.",
     "AGAIN": "Again",
     "HARD": "Hard",
     "GOOD": "Good",
@@ -135,7 +142,9 @@
     "IELTS_EXAMINER": "Giám khảo IELTS",
     "level0": "0 · Không đùa",
     "level1": "1 · Cà khịa nhẹ",
-    "level2": "2 · Roast",
+    "level2": "2 · Cà khịa nhiều hơn (Roast)",
+    "sampleLabel": "Câu mẫu cần sửa",
+    "correctionLabel": "Câu đã sửa",
     "level3": "3 · Tối đa",
 
     "title": "Hồ sơ học tập",
@@ -186,6 +195,16 @@
   },
   "theme": {
     "dark": "Chế độ tối"
+  },
+  "unsaved": {
+    "title": "Bỏ thay đổi chưa lưu?",
+    "body": "Nội dung bạn vừa nhập sẽ không được lưu.",
+    "keep": "Tiếp tục sửa",
+    "discard": "Bỏ thay đổi"
+  },
+  "home": {
+    "create": "Tạo bộ thẻ đầu tiên",
+    "nothingDue": "Hiện chưa có thẻ đến hạn. Bạn có thể thêm một từ muốn dùng."
   },
   "comingSoon": {
     "title": "Phần này đang được chuẩn bị",

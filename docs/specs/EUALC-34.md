@@ -2,7 +2,7 @@
 
 [Jira US-VOC-10](https://tanh11704.atlassian.net/browse/EUALC-34) · [Ôn tập](EUALC-32.md) · [Learning Methodology](https://tanh11704.atlassian.net/wiki/spaces/ENGLISH/pages/98691)
 
-Người dùng duyệt phương án A và gộp duyệt Red AC1 + AC2. Với thẻ MEANING có nghĩa tiếng Việt, dùng meaningVi để gợi nhớ và lemma làm đáp án. Bỏ khoảng trắng hai đầu và bỏ qua hoa thường khi so sánh. Chỉ gợi ý Hard cho lỗi cách đáp án đúng một phép sửa nếu đáp án dài từ 5 ký tự. Người học quyết định rating. Giữ nguyên API, dữ liệu và FSRS. Chấm theo thời gian nằm ngoài phạm vi đã chọn.
+Người dùng duyệt phương án A và gộp duyệt Red AC1 + AC2. Với thẻ MEANING có nghĩa tiếng Việt, dùng meaningVi để gợi nhớ và lemma làm đáp án. Bỏ khoảng trắng hai đầu và bỏ qua hoa thường khi so sánh. Chỉ gợi ý Hard cho lỗi cách đáp án đúng một phép sửa nếu đáp án dài từ 5 ký tự. Người học quyết định rating, trừ khi bấm “Chưa nhớ, xem đáp án” thì chỉ còn Again (xem [EUALC-29](EUALC-29.md)). Giữ nguyên API, dữ liệu và FSRS. Chấm theo thời gian nằm ngoài phạm vi đã chọn.
 
 Theo english-teacher, người học A0–A1 cần tự nhớ từ trước khi xem đáp án và có thể chỉ ra ký tự cần sửa mà không phụ thuộc vào màu sắc. Chưa đánh giá trên người học.
 

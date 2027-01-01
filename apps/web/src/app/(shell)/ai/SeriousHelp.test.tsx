@@ -5,7 +5,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
 import { json, mockFetch } from "@/test/fetchMock";
 import viMessages from "../../../../messages/vi.json";
-import Page from "./page";
+import { FlexSuggestions } from "../Interests";
+import { CoachingSession } from "./CoachingSession";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -15,7 +16,7 @@ it("turns off jokes for this session in one tap without confirmation", async () 
   render(
     <NextIntlClientProvider locale="vi" messages={viMessages}>
       <QueryClientProvider client={new QueryClient()}>
-        <Page />
+        <CoachingSession><FlexSuggestions /></CoachingSession>
       </QueryClientProvider>
     </NextIntlClientProvider>,
   );

@@ -1,5 +1,26 @@
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { typingAnswer } from "./typingAnswer";
+
+/** Ô nhập biến mất sau khi trả lời, nên chuyển focus sang kết quả để bàn phím và trình đọc màn hình đi tiếp từ đây. */
+function Result({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return <p ref={ref} tabIndex={-1} className="text-xl font-bold outline-none">{children}</p>;
+}
+
+export function SkippedFeedback({ lemma }: { lemma: string }) {
+  const t = useTranslations("review");
+  return (
+    <div className="grid gap-3 border-t border-border pt-5">
+      <Result>{t("skipped")}</Result>
+      <dl className="grid gap-1 whitespace-pre-wrap break-words">
+        <dt className="text-sm text-muted-foreground">{t("expected")}</dt>
+        <dd aria-label={t("expected")} lang="en" className="text-xl font-bold">{lemma}</dd>
+      </dl>
+    </div>
+  );
+}
 
 export function TypingFeedback({ answer }: { answer: ReturnType<typeof typingAnswer> }) {
   const t = useTranslations("review");
@@ -9,7 +30,7 @@ export function TypingFeedback({ answer }: { answer: ReturnType<typeof typingAns
 
   return (
     <div className="grid gap-3 border-t border-border pt-5">
-      <p className="text-xl font-bold">{t(result)}</p>
+      <Result>{t(result)}</Result>
       {result === "near" && <p className="font-semibold text-primary">{t("suggestHard")}</p>}
       <dl className="grid gap-1 whitespace-pre-wrap break-words">
         <dt className="text-sm text-muted-foreground">{t("typed")}</dt>

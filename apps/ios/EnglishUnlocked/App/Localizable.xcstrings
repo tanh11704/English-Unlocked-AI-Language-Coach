@@ -307,6 +307,74 @@
         }
       }
     },
+    "home.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create your first deck"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo bộ thẻ đầu tiên"
+          }
+        }
+      }
+    },
+    "home.nothingDue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cards are due right now. You can add a word you want to use."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chưa có thẻ đến hạn. Bạn có thể thêm một từ muốn dùng."
+          }
+        }
+      }
+    },
+    "interests.chatSoon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI conversation is coming soon. For now, pick a topic and try saying 1–2 sentences on your own."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trò chuyện với AI sắp có. Bây giờ, hãy chọn một chủ đề và tự nói thử 1–2 câu."
+          }
+        }
+      }
+    },
+    "interests.choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose topics"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn chủ đề"
+          }
+        }
+      }
+    },
     "interests.custom": {
       "extractionState": "manual",
       "localizations": {
@@ -715,6 +783,23 @@
         }
       }
     },
+    "learner.correctionLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrected sentence"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câu đã sửa"
+          }
+        }
+      }
+    },
     "learner.example": {
       "extractionState": "manual",
       "localizations": {
@@ -863,7 +948,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "2 · Roast"
+            "value": "2 · Cà khịa nhiều hơn (Roast)"
           }
         }
       }
@@ -1034,6 +1119,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chọn mức 0 nếu bạn muốn tập trung vào lời sửa. Nhà tuyển dụng và giám khảo IELTS luôn giữ giọng nghiêm túc."
+          }
+        }
+      }
+    },
+    "learner.sampleLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sample sentence to fix"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Câu mẫu cần sửa"
           }
         }
       }
@@ -1979,13 +2081,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Yesterday” signals the past. Use “went” instead of “go”. Repeat the sentence."
+            "value": "“Yesterday” is correct. The verb must be in the past. Use “went”, not “go”. Repeat the sentence."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Yesterday” chỉ quá khứ. Dùng “went” thay cho “go”. Đọc lại cả câu."
+            "value": "“Yesterday” đúng. Động từ phải ở quá khứ. Dùng “went”, không dùng “go”. Đọc lại cả câu."
           }
         }
       }
@@ -2364,6 +2466,23 @@
         }
       }
     },
+    "review.doneNext": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try saying a sentence with a word you just reviewed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử nói một câu với một từ vừa ôn nhé."
+          }
+        }
+      }
+    },
     "review.exact": {
       "extractionState": "manual",
       "localizations": {
@@ -2530,6 +2649,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gần đúng"
+          }
+        }
+      }
+    },
+    "review.nothingDue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cards are due right now."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chưa có thẻ đến hạn."
+          }
+        }
+      }
+    },
+    "review.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card {current} of {total}"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thẻ {current}/{total}"
           }
         }
       }
@@ -2704,6 +2857,40 @@
         }
       }
     },
+    "review.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I don't remember, show answer"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa nhớ, xem đáp án"
+          }
+        }
+      }
+    },
+    "review.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's OK. Read the answer, then review this word again later."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không sao. Đọc đáp án rồi ôn lại từ này sau nhé."
+          }
+        }
+      }
+    },
     "review.space": {
       "extractionState": "manual",
       "localizations": {
@@ -2733,7 +2920,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gợi ý: Hard"
+            "value": "Gợi ý: Nhớ nhưng khó (Hard)"
           }
         }
       }

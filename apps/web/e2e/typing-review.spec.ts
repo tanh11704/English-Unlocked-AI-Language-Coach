@@ -31,7 +31,7 @@ for (const width of [375, 1280]) {
     await expect(input).toHaveValue(" aple ");
     await expect(main.getByText("apple")).toHaveCount(0);
     await input.press("Enter");
-    await expect(main.getByText("Gợi ý: Hard")).toBeVisible();
+    await expect(main.getByText("Gợi ý: Nhớ nhưng khó (Hard)")).toBeVisible();
     await expect(main.locator("ins")).toHaveText("p");
     expect(attempts).toHaveLength(0);
     expect(await main.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
